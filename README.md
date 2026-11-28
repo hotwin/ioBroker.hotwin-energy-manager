@@ -15,6 +15,8 @@ Local electricity monitoring, tariff and cost analysis, and solar and battery re
 
 [Deutsch](doc/de/README.md) · [English setup guide](doc/en/README.md) · [Development](DEVELOPMENT.md) · [Changelog](#changelog)
 
+**Official wiki:** [Böttcher Services – Documentation portal](https://boettcher-services.duckdns.org/wiki/) · [Hotwin Energy Manager user guide (German)](https://boettcher-services.duckdns.org/wiki/hotwin-energy-manager/)
+
 ## Features
 
 ### Energy monitoring

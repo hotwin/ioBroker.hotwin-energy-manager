@@ -13,6 +13,8 @@ Der Energy Manager erfasst Stromverbrauch, Leistung und variable Stromkosten lok
 
 [English](../../README.md) · [Ausführliche Einrichtung](SETUP.md) · [Zweisprachiger Versionsverlauf](../RELEASE-HISTORY.md) · [npm](https://www.npmjs.com/package/iobroker.hotwin-energy-manager)
 
+**Offizielles Wiki:** [Böttcher Services – Dokumentationsportal](https://boettcher-services.duckdns.org/wiki/) · [Hotwin Energy Manager – Benutzerhandbuch](https://boettcher-services.duckdns.org/wiki/hotwin-energy-manager/)
+
 ## Funktionen
 
 ### Stromverbrauch und Geräte
