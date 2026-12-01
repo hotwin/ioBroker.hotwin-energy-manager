@@ -28,6 +28,10 @@ const states = {
     currentMarketPrice: ['Current market price', 'number', 'value', 'ct/kWh'],
     currentGrossPrice: ['Current gross energy rate', 'number', 'value', 'ct/kWh'],
     houseMeterEnergy: ['Main meter reading', 'number', 'value', 'kWh'],
+    houseMeterToday: ['Recorded main meter consumption today', 'number', 'value', 'kWh'],
+    unassignedPower: ['Unassigned power', 'number', 'value.power', 'W'],
+    unassignedToday: ['Compared unassigned energy today', 'number', 'value', 'kWh'],
+    unassignedTodayCost: ['Recorded variable cost of compared unassigned energy today', 'number', 'value', 'EUR'],
     totalPower: ['Measured power', 'number', 'value.power', 'W'],
     consumption: ['Daily consumption ledger', 'string', 'json'],
     costSummary: ['Cost manager summary', 'string', 'json'],
@@ -264,7 +268,13 @@ class EnergyManager extends utils.Adapter {
             }
             rooms.set(device.room, room);
         }
-        const ledger = accumulate(this.ledger, devices, now, tariffCt, 'Europe/Berlin', currentPrice?.start_timestamp ?? null, currentPrice?.end_timestamp ?? null);
+        const collectedAt = Date.now();
+        const accountFromHouse = this.config.compareHousePower === true && Boolean(this.config.houseEnergyId);
+        const accountingMeter = accountFromHouse ? { meterId: this.config.houseEnergyId,
+            energyKWh: meter?.energyKWh, energyTs: meter?.energyTs } : null;
+        const rateValid = currentPrice && currentPrice.start_timestamp <= collectedAt && collectedAt < currentPrice.end_timestamp;
+        const ledger = accumulate(this.ledger, devices, collectedAt, rateValid ? tariffCt : null, 'Europe/Berlin',
+            rateValid ? currentPrice.start_timestamp : null, rateValid ? currentPrice.end_timestamp : null, accountingMeter);
         const priceHistory = new Map(Object.entries(this.ledger?.priceHistory || {}));
         for (const item of prices) {
             const key = String(item.start_timestamp);
@@ -286,6 +296,10 @@ class EnergyManager extends utils.Adapter {
             currentMarketPrice: marketCt,
             currentGrossPrice: tariffCt,
             houseMeterEnergy: houseMeter?.energyKWh ?? null,
+            houseMeterToday: accountFromHouse ? today.houseKWh ?? null : null,
+            unassignedPower: difference?.unassignedW ?? null,
+            unassignedToday: accountFromHouse ? today.unassignedKWh ?? null : null,
+            unassignedTodayCost: accountFromHouse && today.unassignedPricedKWh > 0 ? today.unassignedCostEUR : null,
             energyInsights: JSON.stringify(insights),
             costSummary: JSON.stringify(costs),
             displayPower: Math.abs(totalPower) >= 1000 ? show(totalPower / 1000, 'kW') : show(totalPower, 'W'),
@@ -294,7 +308,7 @@ class EnergyManager extends utils.Adapter {
             displayTariff: show(tariffCt, 'ct/kWh'),
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
-            snapshot: JSON.stringify({ ts: now, version, devices, houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
+            snapshot: JSON.stringify({ ts: now, version, devices, houseMeter, solar, totalPower, houseAccounting: accountFromHouse, marketSource, marketCt, tariffCt, currentPrice,
                 prices: prices.filter(item => item.end_timestamp > now),
                 insights, costs,
                 dashboardView: {
@@ -316,7 +330,9 @@ class EnergyManager extends utils.Adapter {
         this.scheduleDailyHistory(ledger, target);
         if (!this.liveHistoryTask) {
             this.liveHistoryTask = storeLiveHistory(this, target, now, {
-                totalPower, todayEnergy: display.todayEnergy, todayCost: display.todayCost, ...liveValues,
+                totalPower, todayEnergy: display.todayEnergy, todayCost: display.todayCost,
+                houseMeterToday: display.houseMeterToday, unassignedPower: display.unassignedPower,
+                unassignedToday: display.unassignedToday, unassignedTodayCost: display.unassignedTodayCost, ...liveValues,
             }).catch(error => this.log.warn('Live storage: ' + error.message))
                 .finally(() => { this.liveHistoryTask = null; });
         }

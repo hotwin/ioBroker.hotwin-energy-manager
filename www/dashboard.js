@@ -3,7 +3,7 @@
 const translations = {
     en: {
         costs: "Costs",
-        costScope: "Recorded energy from included measurement points only. Actual variable costs exclude unpriced energy and fixed charges.",
+        costScope: "Recorded energy uses included meters or the configured main meter. Device allocation can be incomplete. Variable costs exclude unpriced energy and fixed charges.",
         costProjection: "Cost forecast and advance payments",
         costSeven: "Variable costs · last 7 days",
         energySeven: "Energy · last 7 days",
@@ -41,6 +41,11 @@ const translations = {
         altDifference: "Alternative savings (+) / extra cost (−)",
         headerSubtitle: 'Energy monitoring & electricity costs',
         houseMeter: 'Main electricity meter', measuredDevices: 'Monitored devices',
+        houseTotalToday: 'Total recorded consumption today', houseTotalCost: 'Total recorded variable cost today',
+        unassignedEnergy: 'Unassigned energy (compared)', unassignedCost: 'Unassigned variable cost',
+        houseAccountingNote: 'Totals use the main meter from activation onward. Earlier records remain unchanged.',
+        housePartial: 'Allocation incomplete: missing or incomparable counter intervals. Unassigned values cover comparable intervals only.',
+        restName: 'Unassigned household consumption',
         unassignedPower: 'Unassigned power', meterUnconfigured: 'Select a cumulative Wh or kWh state in the instance settings.',
         meterMissing: 'The configured meter state was not found.',
         meterUnit: 'The configured meter state needs a Wh or kWh unit.',
@@ -75,7 +80,7 @@ const translations = {
         priceSpotLegend: 'Spot price', priceGrossLegend: 'Gross energy rate',
         priceChartLegend: 'Blue · spot price. Green · gross energy rate. ct/kWh.',
         flowDetail: 'Rooms and devices', chartsNoData: 'No measurements for this period.',
-        flowCoverage: 'Device history is available from the start of recording in this version.',
+        flowCoverage: 'Device allocation may differ from the main meter total when readings are missing or overlap.',
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
         editName: 'Edit device name', saveName: 'Save', resetName: 'Restore original name', cancelName: 'Cancel',
         aliasError: 'Could not save the device name. Check your instance configuration permissions.',
@@ -125,7 +130,7 @@ const translations = {
     },
     de: {
         costs: "Kosten",
-        costScope: "Erfasste Energie der einbezogenen Messstellen. Die variablen Ist-Kosten enthalten weder unbewertete Energie noch Fixkosten.",
+        costScope: "Erfasste Energie aus einbezogenen Messstellen oder dem aktivierten Hauptzähler. Die Geräteaufteilung kann unvollständig sein. Variable Ist-Kosten enthalten weder unbewertete Energie noch Fixkosten.",
         costProjection: "Kostenprognose und Abschläge",
         costSeven: "Variable Kosten · letzte 7 Tage",
         energySeven: "Verbrauch · letzte 7 Tage",
@@ -163,6 +168,11 @@ const translations = {
         altDifference: "Alternative Ersparnis (+) / Mehrkosten (−)",
         headerSubtitle: 'Stromverbrauch, Energie und Kosten im Blick',
         houseMeter: 'Hausstromzähler', measuredDevices: 'Erfasste Geräte',
+        houseTotalToday: 'Gesamtverbrauch heute', houseTotalCost: 'Variable Gesamtkosten heute',
+        unassignedEnergy: 'Nicht zugeordneter Verbrauch (verglichen)', unassignedCost: 'Variable Restkosten',
+        houseAccountingNote: 'Seit Aktivierung zählt der Hauptzähler zur Gesamtsumme. Frühere Aufzeichnungen bleiben unverändert.',
+        housePartial: 'Aufteilung unvollständig: fehlende oder nicht vergleichbare Zählerintervalle. Restwerte enthalten nur vergleichbare Intervalle.',
+        restName: 'Nicht zugeordneter Hausverbrauch',
         unassignedPower: 'Nicht zugeordnete Leistung', meterUnconfigured: 'Wähle in den Instanzeinstellungen einen fortlaufenden Zählerstand in Wh oder kWh.',
         meterMissing: 'Der eingestellte Zählerdatenpunkt wurde nicht gefunden.',
         meterUnit: 'Der eingestellte Zählerdatenpunkt benötigt die Einheit Wh oder kWh.',
@@ -197,7 +207,7 @@ const translations = {
         priceSpotLegend: 'Börsenpreis', priceGrossLegend: 'Brutto-Arbeitspreis',
         priceChartLegend: 'Blau · Börsenpreis. Grün · Brutto-Arbeitspreis. ct/kWh.',
         flowDetail: 'Räume und Geräte', chartsNoData: 'Für diesen Zeitraum liegen keine Messwerte vor.',
-        flowCoverage: 'Die Gerätehistorie beginnt mit der Aufzeichnung in dieser Version.',
+        flowCoverage: 'Die Geräteaufteilung kann bei fehlenden oder überlappenden Messwerten von der Hauptzählersumme abweichen.',
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
         editName: 'Gerätenamen bearbeiten', saveName: 'Speichern', resetName: 'Originalnamen wiederherstellen', cancelName: 'Abbrechen',
         aliasError: 'Der Gerätename konnte nicht gespeichert werden. Prüfe deine Berechtigung für die Instanzkonfiguration.',
@@ -371,7 +381,7 @@ function periodBounds(period, now) {
 function recordedDay(key) {
     const day = snapshot?.daily?.[key];
     if (!Number.isFinite(day?.kWh)) return null;
-    return day.kWh > 0 || (day.kWh === 0 && Object.keys(snapshot.deviceDays?.[key] || {}).length) ? day : null;
+    return day.kWh > 0 || (day.kWh === 0 && (day.totalMeasured === true || !day.houseComparisonIncomplete && Object.keys(snapshot.deviceDays?.[key] || {}).length)) ? day : null;
 }
 
 function renderStats() {
@@ -424,7 +434,7 @@ function renderFlow(from, through) {
         for (const [id, record] of Object.entries(records)) {
             if (!Number.isFinite(record.kWh) || record.kWh <= 0) continue;
             const devices = rooms.get(record.room) || new Map();
-            const device = devices.get(id) || { name: names.get(id) || record.name, kWh: 0 };
+            const device = devices.get(id) || { name: id === '@unassigned-house' ? words.restName : names.get(id) || record.name, kWh: 0 };
             device.kWh += record.kWh;
             devices.set(id, device);
             rooms.set(record.room, devices);
@@ -432,7 +442,7 @@ function renderFlow(from, through) {
     }
     const groups = [...rooms].map(([name, devices]) => {
         const entries = [...devices.values()].sort((a, b) => b.kWh - a.kWh);
-        return { name: name || words.unassigned, devices: entries, kWh: entries.reduce((sum, item) => sum + item.kWh, 0) };
+        return { name: name === '@unassigned-house' ? words.restName : name || words.unassigned, devices: entries, kWh: entries.reduce((sum, item) => sum + item.kWh, 0) };
     }).sort((a, b) => b.kWh - a.kWh);
     const total = groups.reduce((sum, room) => sum + room.kWh, 0);
     if (!total) {
@@ -868,10 +878,20 @@ function renderLiveOverview(data) {
     meterStatus.hidden = !meterReason;
     el('meterSummary').hidden = !meter;
     const freshPower = Number.isFinite(meter?.unassignedUntil) && now < meter.unassignedUntil;
+    const day = data.daily?.[dayKey(now)];
+    const accounting = data.houseAccounting === true;
+    el('houseAccountingNote').hidden = !accounting;
+    el('houseAccountingNote').textContent = accounting ? words.houseAccountingNote + (day?.houseComparisonIncomplete ? ' ' + words.housePartial : '') : '';
     renderSummary('meterMetrics', [
         ...(meter?.powerW !== undefined ? [['power', format(meter.powerW, 'W')]] : []),
         ['meter', format(meter?.energyKWh, 'kWh', 3)],
         ...(freshPower ? [['unassignedPower', format(meter.unassignedW, 'W')]] : []),
+        ...(accounting ? [
+            ['houseTotalToday', format(recordedDay(dayKey(now))?.kWh, 'kWh', 3), 'statistics'],
+            ['houseTotalCost', format(day?.pricedKWh > 0 ? day.costEUR : null, '€'), 'costs'],
+            ['unassignedEnergy', format(day?.unassignedKWh, 'kWh', 3)],
+            ['unassignedCost', format(day?.unassignedPricedKWh > 0 ? day.unassignedCostEUR : null, '€')],
+        ] : []),
     ]);
     renderInsights(data.insights, now);
     const nextChange = Math.min(...[current && interval.end_timestamp, meter?.unassignedUntil,
@@ -1049,12 +1069,16 @@ function render() {
         [words.batterySoc, format(data.solar?.batterySoc, '%')],
     ]);
     const today = recordedDay(dayKey(Date.now()));
+    const deviceRecords = Object.entries(data.deviceDays?.[dayKey(Date.now())] || {}).filter(([id]) => id !== '@unassigned-house').map(([, item]) => item);
+    const deviceEnergy = deviceRecords.length ? deviceRecords.reduce((sum, item) => sum + item.kWh, 0) : null;
+    const pricedDevices = deviceRecords.filter(item => item.pricedKWh > 0);
+    const deviceCost = pricedDevices.length ? pricedDevices.reduce((sum, item) => sum + item.costEUR, 0) : null;
     updateStatus();
     renderLiveOverview(data);
     renderSummary('deviceMetrics', [
         ['power', format(data.totalPower, 'W'), 'devices'],
-        ['todayEnergy', format(today?.kWh, 'kWh', 3), 'statistics'],
-        ['todayCost', format(today?.pricedKWh > 0 ? today.costEUR : null, '€'), 'statistics'],
+        ['todayEnergy', format(data.houseAccounting ? deviceEnergy : today?.kWh, 'kWh', 3), 'statistics'],
+        ['todayCost', format(data.houseAccounting ? deviceCost : today?.pricedKWh > 0 ? today.costEUR : null, '€'), 'statistics'],
     ]);
     renderDevices(data.devices || [], data.rooms || []);
     renderRooms(data.rooms || [], data.devices || []);

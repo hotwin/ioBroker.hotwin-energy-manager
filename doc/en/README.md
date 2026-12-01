@@ -56,3 +56,8 @@ If the command reports a partial failure, leave both instances disabled and run 
 ## Shelly: missing live readings
 
 If a discovered Shelly reports 0 W or an outdated switch state despite an active load, first check its original Shelly adapter states and MQTT settings in the device web interface. For Gen2+ devices, the Shelly adapter documentation requires all RPC options, including generic status updates. Its internal MQTT broker uses port 1882 by default. Compare power, switch status and increasing energy counter values on the device and in ioBroker. See the [Shelly adapter MQTT documentation](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/en/protocol-mqtt.md).
+
+
+### Main-meter total accounting
+
+When the unassigned-power comparison is enabled and a cumulative main-meter energy state is configured, new total energy is based on the main meter's increments, including unassigned consumption. Included devices must be downstream of that meter; a grid import meter is not a household consumption meter when solar self-consumption exists. Existing historical totals are retained. Remainder allocation requires comparable counter increments and is marked incomplete when readings are missing or incompatible. Costs are recorded only for known tariff intervals. Switching the total source establishes a new baseline.

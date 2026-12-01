@@ -54,3 +54,8 @@ Meldet der Befehl einen Fehler nach einem Schreibversuch, lass beide Instanzen d
 ## Shelly: fehlende Live-Messwerte
 
 Wenn ein erkannter Shelly trotz aktiver Last 0 W oder einen veralteten Schaltzustand liefert, prüfe zuerst die Originaldatenpunkte im Shelly-Adapter und die MQTT-Einstellungen in der Geräte-Weboberfläche. Bei Gen2+ müssen laut Shelly-Adapter-Dokumentation alle RPC-Optionen einschließlich generischer Statusmeldungen aktiviert sein. Der interne MQTT-Broker verwendet standardmäßig Port 1882. Vergleiche Leistung, Schaltzustand und Zähleranstieg am Gerät mit ioBroker. Siehe [MQTT-Dokumentation des Shelly-Adapters](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/de/protocol-mqtt.md).
+
+
+### Hauptzähler als Gesamtverbrauch
+
+Ist „Nicht zugeordnete Leistung anzeigen“ aktiviert und ein fortlaufender Hauptzähler in Wh/kWh eingerichtet, bestimmt dessen Zuwachs ab Aktivierung den neuen Gesamtverbrauch inklusive nicht zugeordneter Energie. Alle einbezogenen Geräte müssen hinter diesem Zähler liegen; ein reiner Netzbezugszähler ist bei PV-Eigenverbrauch kein Haushaltsverbrauchszähler. Vorherige Aufzeichnungen bleiben erhalten. Bei fehlenden oder nicht vergleichbaren Messwerten wird die Geräteaufteilung als unvollständig markiert. Der Rest wird nur aus vergleichbaren Zählerzuwächsen ermittelt, nicht aus absoluten Zählerständen. Kosten werden nur für bewertbare Tarifintervalle ausgewiesen. Beim Wechsel der Gesamtquelle wird zunächst eine neue Basis gebildet.
