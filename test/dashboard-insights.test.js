@@ -16,7 +16,8 @@ function renderer(lang) {
             children: [], dataset: {}, hidden: false, textContent: '',
             append(...items) { this.children.push(...items); },
             replaceChildren(...items) { this.children = items; },
-            setAttribute() {},
+            setAttribute(key, value) { this[key] = value; },
+            removeAttribute(key) { delete this[key]; },
         };
     }
     function getElementById(id) {
@@ -26,17 +27,23 @@ function renderer(lang) {
     }
     const context = vm.createContext({
         document: { createElement: make, getElementById },
-        location: { search: '', pathname: '/tab.html' }, URLSearchParams,
+        location: { search: '', pathname: '/tab.html', hash: '' }, URLSearchParams,
     });
     const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
     vm.runInContext(
         source.slice(0, source.indexOf('function updateStatus()')) +
+        section('function selectPage()', 'function translate()') +
         section('function cards(', 'function rows(') +
         section('function insightDate(', 'function renderSummary(') +
         '\nlanguage = ' + JSON.stringify(lang) + '; words = translations[language];',
         context,
     );
-    return { render: context.renderInsights, get: getElementById, apply: context.applyDashboardView };
+    const nav = getElementById('navigation');
+    nav.children = ['overview','devices','rooms','statistics','prices','costs','contract','updates'].map(page => ({
+        ...make(), hash: '#' + page,
+    }));
+    return { render: context.renderInsights, get: getElementById, apply: context.applyDashboardView,
+        select: hash => { context.location.hash = hash; context.selectPage(); } };
 }
 
 const now = Date.parse('2026-12-01T12:00:00Z');
@@ -95,4 +102,42 @@ test('instance preferences apply to all views while individual overrides win', (
 test('contract form keeps all existing named fields after grouping', () => {
     const form = markup.slice(markup.indexOf('<form class="surface" id="contractForm"'), markup.indexOf('</form>', markup.indexOf('<form class="surface" id="contractForm"')));
     assert.deepEqual([...form.matchAll(/name="([^"]+)"/g)].map(match => match[1]).sort(), ["advanceMonthly","baseMonthly","concessionCt","contractStart","electricityTaxCt","energyMaxGrossCt","energyMinGrossCt","leviesCt","marketMarkupPercent","markupCt","meterAnnual","networkCt","provider","tariffConfigured","tariffFormula","tariffName","vatPercent"]);
+});
+
+test('navigation hides only fully disabled pages and restores them on configuration changes', () => {
+    const { get, apply, select } = renderer('de');
+    const nav = get('navigation');
+    const link = page => nav.children.find(item => item.hash === '#' + page);
+    apply({ panels: { contractCards: 'hidden', contractForm: 'hidden', updatesPanel: 'hidden', roomCards: 'compact' } });
+    select('#contract');
+    assert.equal(link('contract').hidden, true);
+    assert.equal(link('updates').hidden, true);
+    assert.equal(link('rooms').hidden, false);
+    assert.equal(get('contract').hidden, true);
+    assert.equal(get('overview').hidden, false);
+    assert.equal(link('overview')['aria-current'], 'page');
+    apply({ panels: { contractCards: 'hidden', contractForm: 'normal' } });
+    select('#contract');
+    assert.equal(link('contract').hidden, false);
+    assert.equal(get('contract').hidden, false);
+    assert.equal(link('contract')['aria-current'], 'page');
+    apply({ panels: { contractCards: 'hidden', contractForm: 'hidden' } });
+    select('#contract');
+    assert.equal(link('contract')['aria-current'], undefined);
+});
+
+test('all pages hidden displays recovery guidance without revealing disabled panels', () => {
+    const { get, apply, select } = renderer('en');
+    const panelMap = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
+    apply({ panels: Object.fromEntries(Object.values(panelMap).flat().map(id => [id, 'hidden'])) });
+    select('#overview');
+    assert.equal(get('navigation').hidden, true);
+    assert.equal(get('dashboardEmpty').hidden, false);
+    for (const page of Object.keys(panelMap)) assert.equal(get(page).hidden, true);
+    apply({ panels: { ...Object.fromEntries(Object.values(panelMap).flat().map(id => [id, 'hidden'])), roomCards: 'normal' } });
+    select('#overview');
+    assert.equal(get('navigation').hidden, false);
+    assert.equal(get('dashboardEmpty').hidden, true);
+    assert.equal(get('rooms').hidden, false);
+    assert.equal(get('overview').hidden, true);
 });

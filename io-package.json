@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "hotwin-energy-manager",
-    "version": "0.6.2-dev.6",
+    "version": "0.6.2-dev.7",
     "titleLang": {
       "de": "Energy Manager",
       "en": "Energy Manager",
@@ -46,6 +46,10 @@
       "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
     },
     "news": {
+      "0.6.2-dev.7": {
+        "en": "Test build: hide navigation items for fully hidden dashboard pages and restore access through instance settings.",
+        "de": "Testversion: Menüpunkte für vollständig ausgeblendete Dashboard-Seiten automatisch verbergen."
+      },
       "0.6.2-dev.6": {
         "en": "Test build: instance-wide dashboard display settings and grouped contract editor.",
         "de": "Testversion: Dashboard-Anzeige in Instanzeinstellungen und übersichtliche Vertragsmaske."

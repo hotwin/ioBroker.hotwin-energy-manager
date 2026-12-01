@@ -50,6 +50,7 @@ const translations = {
         priceAwaiting: 'Waiting for prices for the current interval.',
         insightsTitle: 'Energy insights',
         contractIdentity: 'Contract details', contractFixed: 'Fixed costs and advances', contractVariable: 'Variable price components', contractHourly: 'Dynamic energy price',
+        noVisiblePages: 'All dashboard sections are hidden. Enable a section in the adapter instance settings under Dashboard.',
         dashboardView: 'Dashboard display options', dashboardViewHint: 'Change each section separately. Hidden sections only affect the display; data collection continues.', dashboardAllNormal: 'All normal', dashboardAllCompact: 'All compact', contractFormView: 'Contract editor',
         insightsView: 'Energy insights display', insightsNormal: 'Normal', insightsCompact: 'Compact', insightsHidden: 'Hidden',
         insightsWaiting: 'The comparison needs a reading from yesterday and at least three of the seven preceding days.',
@@ -171,6 +172,7 @@ const translations = {
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
         insightsTitle: 'Stromverbrauch im Blick',
         contractIdentity: 'Vertragsdaten', contractFixed: 'Fixkosten und Abschläge', contractVariable: 'Variable Preisbestandteile', contractHourly: 'Dynamischer Energiepreis',
+        noVisiblePages: 'Alle Dashboard-Bereiche sind ausgeblendet. Aktiviere einen Bereich in den Instanzeinstellungen unter Dashboard.',
         dashboardView: 'Dashboard-Einstellungen', dashboardViewHint: 'Jeden Bereich einzeln anpassen. Ausblenden ändert nur die Darstellung; die Datenerfassung läuft weiter.', dashboardAllNormal: 'Alles normal', dashboardAllCompact: 'Alles kompakt', contractFormView: 'Vertrag bearbeiten',
         insightsView: 'Verbrauchsanzeige', insightsNormal: 'Normal', insightsCompact: 'Kompakt', insightsHidden: 'Ausgeblendet',
         insightsWaiting: 'Für den Vergleich fehlen Messwerte von gestern oder von mindestens drei der sieben Tage davor.',
@@ -249,6 +251,8 @@ const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const adminTab = location.pathname.endsWith('/tab.html');
 const pages = ['overview', 'devices', 'rooms', 'statistics', 'prices', 'costs', 'contract', 'updates'];
+const pagePanels = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
+let visiblePages = pages.slice();
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
@@ -290,10 +294,14 @@ function updateStatus() {
 
 function selectPage() {
     const hash = location.hash.slice(1);
-    const active = pages.includes(hash) ? hash : 'overview';
+    const active = visiblePages.includes(hash) ? hash : visiblePages[0];
     for (const page of pages) el(page).hidden = page !== active;
-    for (const link of el('navigation').children) {
-        if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
+    const nav = el('navigation');
+    nav.hidden = !visiblePages.length;
+    el('dashboardEmpty').hidden = visiblePages.length > 0;
+    for (const link of nav.children) {
+        link.hidden = !visiblePages.includes(link.hash.slice(1));
+        if (active && link.hash === '#' + active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
 }
@@ -719,6 +727,7 @@ function applyDashboardView(view) {
     };
     insightsMode = modeFor('energyInsights');
     for (const id of dashboardPanels) el(id).dataset.viewMode = modeFor(id);
+    visiblePages = pages.filter(page => pagePanels[page].some(id => modeFor(id) !== 'hidden'));
 }
 
 function renderInsights(insights, now) {
@@ -775,8 +784,9 @@ function renderInsights(insights, now) {
 
 function renderSummary(id, metrics) {
     el(id).replaceChildren(...metrics.map(([label, value, page]) => {
-        const metric = node(page ? 'a' : 'div', null, 'summary-metric');
-        if (page) metric.href = '#' + page;
+        const linked = visiblePages.includes(page);
+        const metric = node(linked ? 'a' : 'div', null, 'summary-metric');
+        if (linked) metric.href = '#' + page;
         const reading = node('strong', null, 'tile-value');
         const parts = /^(\S+)\s+(\S+)$/.exec(value);
         if (parts) reading.append(parts[1], ' ', node('span', parts[2], 'tile-unit'));
@@ -1005,6 +1015,7 @@ el('costExport').addEventListener('click', () => {
 function render() {
     const data = snapshot || {};
     applyDashboardView(data.dashboardView);
+    selectPage();
     el('solarSection').hidden = !data.solar;
     cards('solarCards', [
         [words.solarPower, format(data.solar?.solarW, 'W')],
