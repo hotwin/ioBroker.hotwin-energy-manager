@@ -524,54 +524,80 @@ function renderPriceHistory(now) {
     const status = el('priceHistoryStatus');
     const start = now - 24 * hourMs;
     const points = (snapshot?.priceHistory || []).filter(item => item.end_timestamp > start && item.start_timestamp < now);
-    canvas.hidden = !points.length;
-    status.textContent = points.length ? dateTime(start) + ' – ' + dateTime(now) : words.chartsNoData;
-    if (!points.length) return;
+    const spot = item => Number.isFinite(item.marketprice) ? item.marketprice / 10 : null;
+    const values = points.flatMap(item => [spot(item), item.tariffCt]).filter(Number.isFinite);
+    canvas.hidden = !values.length;
+    const date = new Intl.DateTimeFormat(language, {
+        timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+    });
+    status.textContent = values.length ? date.format(start) + ' – ' + date.format(now) : words.chartsNoData;
+    if (!values.length) return;
     canvas.setAttribute('aria-label', words.priceHistory + '. ' + words.priceChartLegend + ' ' + status.textContent);
+    // Draw in CSS pixels and scale the backing bitmap for high-DPI displays.
+    // Avoid measuring hidden pages; ResizeObserver redraws when they become visible.
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width < 120 || height < 100) return;
+    const ratio = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
     const ctx = canvas.getContext('2d');
-    const values = points.flatMap(item => [item.marketprice / 10, item.tariffCt]).filter(Number.isFinite);
+    ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = '13px system-ui';
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 1;
     const low = Math.min(0, ...values);
     const high = Math.max(low + 1, ...values);
-    const x = time => 60 + (time - start) / (now - start) * (canvas.width - 75);
-    const baseline = canvas.height - 33;
-    const y = rate => baseline - (rate - low) / (high - low) * (baseline - 20);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '14px system-ui';
+    const labels = Array.from({ length: 5 }, (_, step) => format(low + (high - low) * step / 4, '', 1).trim());
+    const marginLeft = Math.max(42, ...labels.map(label => ctx.measureText(label).width + 14));
+    const right = width - 12;
+    const top = 14;
+    const baseline = height - 31;
+    const x = time => marginLeft + (time - start) / (now - start) * (right - marginLeft);
+    const y = rate => baseline - (rate - low) / (high - low) * (baseline - top);
     for (let step = 0; step <= 4; step++) {
         const rate = low + (high - low) * step / 4;
         ctx.strokeStyle = chartColor('--line');
         ctx.beginPath();
-        ctx.moveTo(60, y(rate));
-        ctx.lineTo(canvas.width - 15, y(rate));
+        ctx.moveTo(marginLeft, y(rate));
+        ctx.lineTo(right, y(rate));
         ctx.stroke();
         ctx.fillStyle = chartColor('--ink');
-        ctx.fillText(format(rate, '', 1).trim(), 4, y(rate) + 4);
+        ctx.fillText(labels[step], 4, y(rate) + 4);
     }
     const clock = new Intl.DateTimeFormat(language, {
         timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     });
-    const ticks = canvas.clientWidth < 520 ? 2 : 4;
+    const ticks = width < 400 ? 2 : width < 750 ? 3 : 4;
     for (let step = 0; step <= ticks; step++) {
         const time = start + (now - start) * step / ticks;
         const left = x(time);
         ctx.strokeStyle = chartColor('--line');
         ctx.beginPath();
-        ctx.moveTo(left, 20);
+        ctx.moveTo(left, top);
         ctx.lineTo(left, baseline + 4);
         ctx.stroke();
         ctx.textAlign = step === 0 ? 'left' : step === ticks ? 'right' : 'center';
         ctx.fillStyle = chartColor('--ink');
-        ctx.fillText(clock.format(time), left, baseline + 24);
+        ctx.fillText(clock.format(time), left, baseline + 23);
     }
     ctx.textAlign = 'left';
-    for (const [color, value] of [[chartColor('--chart-blue'), item => item.marketprice / 10], [chartColor('--chart-green'), item => item.tariffCt]]) {
+    const sorted = [...points].sort((a, b) => a.start_timestamp - b.start_timestamp);
+    for (const [color, value] of [[chartColor('--chart-blue'), spot], [chartColor('--chart-green'), item => item.tariffCt]]) {
         ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         let previous;
-        for (const item of [...points].sort((a, b) => a.start_timestamp - b.start_timestamp)) {
+        for (const item of sorted) {
             const rate = value(item);
-            if (!Number.isFinite(rate)) continue;
+            if (!Number.isFinite(rate)) {
+                previous = undefined;
+                continue;
+            }
             const left = x(Math.max(start, item.start_timestamp));
             if (previous === item.start_timestamp) ctx.lineTo(left, y(rate));
             else ctx.moveTo(left, y(rate));
@@ -1408,7 +1434,15 @@ window.addEventListener('message', event => {
 });
 applyTheme();
 
-window.addEventListener('hashchange', selectPage);
+window.addEventListener('hashchange', () => {
+    selectPage();
+    renderPriceHistory(Date.now());
+});
+if (typeof ResizeObserver !== 'undefined') {
+    const priceResize = new ResizeObserver(() => renderPriceHistory(Date.now()));
+    priceResize.observe(el('priceChart'));
+}
+window.addEventListener('resize', () => renderPriceHistory(Date.now()));
 el('period').addEventListener('change', renderStats);
 contractForm.hidden = !adminTab;
 el('contractWebHint').hidden = adminTab;
