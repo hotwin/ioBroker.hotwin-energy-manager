@@ -39,7 +39,7 @@ test('price chart draws in CSS coordinates at the real size and high-DPI resolut
         assert.equal(canvas.height,height*2);
         assert.deepEqual(calls[0],['setTransform',2,0,0,2,0,0]);
         assert.deepEqual(calls[1],['clearRect',0,0,width,height]);
-        const ticks = calls.filter(call => call[0] === 'fillText' && /\\d{2}:\\d{2}/.test(call[1]));
+        const ticks = calls.filter(call => call[0] === 'fillText' && /[0-9]{2}:[0-9]{2}/.test(call[1]));
         assert.equal(ticks.length,width<400?3:width<750?4:5);
     }
     assert.ok(markup.includes('height: clamp(280px, 30vw, 380px)'));
