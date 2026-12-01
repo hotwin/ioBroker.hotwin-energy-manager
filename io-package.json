@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "hotwin-energy-manager",
-    "version": "0.6.2-dev.2",
+    "version": "0.6.2-dev.3",
     "titleLang": {
       "de": "Energy Manager",
       "en": "Energy Manager",
@@ -46,6 +46,10 @@
       "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
     },
     "news": {
+      "0.6.2-dev.3": {
+        "en": "Test build: responsive energy insight cards and comparison bars.",
+        "de": "Testversion: responsive Verbrauchskacheln und Vergleichsbalken."
+      },
       "0.6.2-dev.2": {
         "en": "Test build: targeted object subscriptions and Shelly MQTT troubleshooting documentation.",
         "de": "Testversion: gezielte Objekt-Abonnements und Hinweise zur Shelly-MQTT-Konfiguration."

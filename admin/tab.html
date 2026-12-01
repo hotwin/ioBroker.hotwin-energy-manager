@@ -88,6 +88,21 @@
         .device-group[open] summary::after { transform: rotate(225deg); }
         .device-group td small { display: block; overflow-wrap: anywhere; }
         .overview-chart, .chart-grid { margin-top: 16px; }
+        .insights-status-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+        #insightsStatus { font-weight: 650; color: var(--muted); }
+        #insightsStatus[data-trend="high"] { color: var(--chart-amber); }
+        #insightsStatus[data-trend="low"], #insightsStatus[data-trend="usual"] { color: var(--chart-green); }
+        .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+        .insights-grid article { min-width: 0; display: grid; align-content: start; gap: 5px; }
+        .insights-grid article p { font-size: 13px; font-weight: 600; }
+        .insights-grid article small { overflow-wrap: anywhere; }
+        .insights-horizon { display: block; margin-top: 8px; }
+        .insights-bars { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+        .insights-bars h3 { font-size: 14px; margin-bottom: 8px; }
+        .insights-bar-row { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) minmax(0, 5rem); gap: 8px; align-items: center; margin: 6px 0; }
+        .insights-bar-row small:last-child { text-align: end; }
+        .insights-bar.actual { accent-color: var(--chart-green); }
+        .insights-bar.average { accent-color: var(--chart-blue); }
         .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 12px; }
         .flow-surface { overflow: auto; }
         .flow-surface canvas { width: 100%; min-width: 620px; display: block; }
@@ -269,9 +284,16 @@
         </section>
         <div id="energyInsights" class="surface overview-chart" hidden>
             <h2 data-text="insightsTitle"></h2>
-            <p id="insightsComparison"></p>
-            <p id="insightsPrice"></p>
-            <p id="insightsTwoHours"></p>
+            <div class="insights-status-line">
+                <p id="insightsStatus"></p>
+                <small id="insightsDeviation"></small>
+            </div>
+            <div id="insightsCards" class="insights-grid"></div>
+            <small class="insights-horizon" data-text="insightsHorizon"></small>
+            <div id="insightsBars" class="insights-bars" hidden>
+                <h3 data-text="insightsBarTitle"></h3>
+                <div id="insightsBarRows"></div>
+            </div>
         </div>
         <div class="surface overview-chart">
             <div class="stats-header">

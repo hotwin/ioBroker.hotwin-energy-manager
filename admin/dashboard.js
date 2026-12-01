@@ -54,9 +54,14 @@ const translations = {
         solarPower: 'Solar generation', feedInPower: 'Grid feed-in', batterySoc: 'Battery state of charge',
         insightsPriceMissing: 'No upcoming interval with a calculated gross rate in the next 24 hours.',
         insightsTrend: { high: 'Unusually high', low: 'Unusually low', usual: 'Within the usual range' },
-        insightsCompare: (day, usage, average, count, trend) =>
-            `${trend}. Recorded on ${day}: ${usage}. Average of ${count} prior days with readings: ${average}.`,
-        insightsRate: (from, to, rate) => `Lowest available gross rate in the next 24 hours: ${rate} (${from} to ${to}).`,
+        insightsYesterday: 'Recorded yesterday',
+        insightsAverage: 'Average consumption',
+        insightsDays: count => count + ' prior days with readings',
+        insightsCheapest: 'Lowest available gross rate',
+        insightsHorizon: 'Upcoming 24 hours · available prices only',
+        insightsWindowMissing: 'No complete upcoming two-hour window with calculated gross rates.',
+        insightsDeviation: value => value + ' vs. average',
+        insightsBarTitle: 'Consumption comparison',
         roomDevices: count => count === 1 ? '1 device' : count + ' devices',
         roomPower: 'Current draw', roomNoReading: 'No power reading',
         roomExcluded: 'Excluded from total',
@@ -167,9 +172,14 @@ const translations = {
         solarPower: 'PV-Erzeugung', feedInPower: 'Netzeinspeisung', batterySoc: 'Batterieladestand',
         insightsPriceMissing: 'Für die nächsten 24 Stunden ist kein kommendes Intervall mit berechnetem Brutto-Arbeitspreis verfügbar.',
         insightsTrend: { high: 'Ungewöhnlich hoch', low: 'Ungewöhnlich niedrig', usual: 'Im üblichen Bereich' },
-        insightsCompare: (day, usage, average, count, trend) =>
-            `${trend}. Am ${day} erfasst: ${usage}. Durchschnitt aus ${count} Vortagen mit Messwerten: ${average}.`,
-        insightsRate: (from, to, rate) => `Günstigster verfügbarer Brutto-Arbeitspreis der nächsten 24 Stunden: ${rate} (${from} bis ${to}).`,
+        insightsYesterday: 'Verbrauch gestern',
+        insightsAverage: 'Durchschnittsverbrauch',
+        insightsDays: count => count + ' Vortage mit Messwerten',
+        insightsCheapest: 'Günstigster verfügbarer Brutto-Arbeitspreis',
+        insightsHorizon: 'Nächste 24 Stunden · nur verfügbare Preise',
+        insightsWindowMissing: 'Kein vollständiges kommendes Zwei-Stunden-Fenster mit berechneten Brutto-Arbeitspreisen verfügbar.',
+        insightsDeviation: value => value + ' gegenüber dem Durchschnitt',
+        insightsBarTitle: 'Verbrauchsvergleich',
         roomDevices: count => count === 1 ? '1 Gerät' : count + ' Geräte',
         roomPower: 'Aktuelle Leistung', roomNoReading: 'Kein Leistungswert',
         roomExcluded: 'Nicht in der Summe',
@@ -676,23 +686,67 @@ function renderRooms(rooms, devices) {
     focus?.focus({ preventScroll: true });
 }
 
+function insightDate(value) {
+    return new Intl.DateTimeFormat(language, {
+        timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric',
+    }).format(new Date(value + 'T12:00:00Z'));
+}
+
+function insightInterval(value) {
+    return new Intl.DateTimeFormat(language, {
+        timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit',
+        hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+    }).format(value);
+}
+
 function renderInsights(insights, now) {
     el('energyInsights').hidden = !insights;
     if (!insights) return;
-    const { comparison, cheapest } = insights;
-    el('insightsComparison').textContent = comparison
-        ? words.insightsCompare(comparison.yesterday, format(comparison.kWh, 'kWh'),
-            format(comparison.average, 'kWh'), comparison.days, words.insightsTrend[comparison.trend])
-        : words.insightsWaiting;
-    el('insightsPrice').textContent = cheapest && cheapest.from > now
-        ? words.insightsRate(dateTime(cheapest.from), dateTime(cheapest.to), format(cheapest.rate, 'ct/kWh'))
-        : words.insightsPriceMissing;
-    const window = insights.cheapestTwoHours;
-    el('insightsTwoHours').textContent = window && window.from > now
-        ? words.twoHourWindow + ' · ' + dateTime(window.from) + ' – ' + dateTime(window.to) +
-            ' · Ø ' + format(window.rate, 'ct/kWh')
-        : '';
-
+    const { comparison, cheapest, cheapestTwoHours } = insights;
+    const valid = comparison && Number.isFinite(comparison.kWh) && comparison.kWh >= 0 &&
+        Number.isFinite(comparison.average) && comparison.average >= 0 &&
+        typeof comparison.yesterday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(comparison.yesterday) &&
+        Number.isFinite(Date.parse(comparison.yesterday));
+    const status = el('insightsStatus');
+    status.textContent = valid ? words.insightsTrend[comparison.trend] || '' : words.insightsWaiting;
+    status.dataset.trend = valid ? comparison.trend : 'unknown';
+    const deviation = valid && comparison.average > 0
+        ? (comparison.kWh - comparison.average) / comparison.average : null;
+    el('insightsDeviation').textContent = Number.isFinite(deviation)
+        ? words.insightsDeviation(deviation.toLocaleString(language, {
+            style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero',
+        })) : '';
+    const isUpcoming = item => item && Number.isFinite(item.from) && Number.isFinite(item.to) &&
+        Number.isFinite(item.rate) && item.from > now && item.to > item.from;
+    const priceCard = (label, item, missing) => [label, isUpcoming(item) ? format(item.rate, 'ct/kWh') : '–',
+        isUpcoming(item) ? insightInterval(item.from) + ' – ' + insightInterval(item.to) : missing];
+    cards('insightsCards', [
+        [words.insightsYesterday, valid ? format(comparison.kWh, 'kWh') : '–',
+            valid ? insightDate(comparison.yesterday) : words.insightsWaiting],
+        [words.insightsAverage, valid ? format(comparison.average, 'kWh') : '–',
+            valid ? words.insightsDays(comparison.days) : words.insightsWaiting],
+        priceCard(words.insightsCheapest, cheapest, words.insightsPriceMissing),
+        priceCard(words.twoHourWindow, cheapestTwoHours, words.insightsWindowMissing),
+    ]);
+    const chart = el('insightsBars');
+    chart.hidden = !valid;
+    const rows = el('insightsBarRows');
+    rows.replaceChildren();
+    if (valid) {
+        const maximum = Math.max(comparison.kWh, comparison.average) || 1;
+        for (const [label, value, type] of [
+            [words.insightsYesterday, comparison.kWh, 'actual'],
+            [words.insightsAverage, comparison.average, 'average'],
+        ]) {
+            const row = node('div', null, 'insights-bar-row');
+            const bar = node('progress', null, 'insights-bar ' + type);
+            bar.max = maximum;
+            bar.value = value;
+            bar.setAttribute('aria-label', label + ': ' + format(value, 'kWh'));
+            row.append(node('small', label), bar, node('small', format(value, 'kWh')));
+            rows.append(row);
+        }
+    }
 }
 
 function renderSummary(id, metrics) {
