@@ -31,9 +31,17 @@ test('duration curve is weighted by measured time and excludes gaps', () => {
     assert.equal(data.duration.at(-1).y, 0);
     assert.equal(context.analysisDistribution({}, 100).duration.length, 0);
 });
-test('all seven charts and separate page exist', () => {
+test('switchable consumption chart, three phases and separate analysis page exist', () => {
     assert.ok(markup.includes('id="analysis" data-page'));
-    for (const id of ['analysisProfileChart','analysisPowerChart','analysisHistogramChart','analysisDurationChart','analysisDayBars','analysisMonthBars','analysisYearBars']) {
+    for (const id of ['analysisProfileChart','analysisSelectedChart','analysisHistogramChart','analysisDurationChart','analysisModes','analysisLineTotal','analysisLineL1','analysisLineL2','analysisLineL3']) {
         assert.ok(markup.includes('id="' + id + '"'));
     }
+});
+
+test('all four display modes share one chart and use independent phase series', () => {
+    for (const mode of ['live', 'month', 'year', 'decade']) assert.ok(markup.includes('data-mode="' + mode + '"'));
+    assert.equal((markup.match(/id="analysisSelectedChart"/g) || []).length, 1);
+    assert.ok(!markup.includes('id="analysisMonthBars"'));
+    assert.ok(source.includes('data.phaseAnalysis[phase]?.[dates.value]'));
+    assert.ok(source.includes('const min = Math.min(0, ...finite.map(point => point.y))'));
 });

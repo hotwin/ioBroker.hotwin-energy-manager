@@ -2,7 +2,7 @@
 
 const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
 const { publishPeriods, publishMonthlyArchive, monthlyTotalEnergy } = require('./lib/period-totals');
-const { selectPower, recordLoad, loadView } = require('./lib/load-analysis');
+const { selectPower, recordLoad, loadView, recordPhases, phaseView } = require('./lib/load-analysis');
 const MeasurementCache = require('./lib/measurement-cache');
 const utils = require('@iobroker/adapter-core');
 const accumulate = require('./lib/consumption');
@@ -247,10 +247,11 @@ class EnergyManager extends utils.Adapter {
             this.setStateChangedAsync('info.marketPriceAvailable', Boolean(currentPrice), true),
         ]);
         this.measurements.begin();
-        const [devices, meter, solar] = await Promise.all([
+        const [devices, meter, solar, phases] = await Promise.all([
             readDevices(this.measurements),
             readDevices.readHouseMeter(this.measurements),
             readDevices.readSolar(this.measurements),
+            readDevices.readPhasePower(this.measurements),
         ]);
         if (this.stopping) return;
         const difference = meter && this.config.compareHousePower === true
@@ -277,6 +278,7 @@ class EnergyManager extends utils.Adapter {
         const ledger = accumulate(this.ledger, devices, collectedAt, rateValid ? tariffCt : null, 'Europe/Berlin',
             rateValid ? currentPrice.start_timestamp : null, rateValid ? currentPrice.end_timestamp : null, accountingMeter);
         ledger.loadAnalysis = recordLoad(this.ledger?.loadAnalysis, selectPower(this.config, meter, devices, collectedAt), collectedAt);
+        ledger.phaseAnalysis = recordPhases(this.ledger?.phaseAnalysis, phases, collectedAt);
         const priceHistory = new Map(Object.entries(this.ledger?.priceHistory || {}));
         for (const item of prices) {
             const key = String(item.start_timestamp);
@@ -320,7 +322,7 @@ class EnergyManager extends utils.Adapter {
                         return [id, ['normal', 'compact', 'hidden'].includes(mode) ? mode : 'inherit'];
                     })),
                 },
-                monthlyArchive, analysisMonthly: monthlyTotalEnergy(this, collectedAt), loadAnalysis: loadView(ledger.loadAnalysis), daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
+                monthlyArchive, analysisMonthly: monthlyTotalEnergy(this, collectedAt), loadAnalysis: loadView(ledger.loadAnalysis), phaseAnalysis: phaseView(ledger.phaseAnalysis), daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
                 priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] }),
         };
         // The snapshot timestamp is a heartbeat; other display states need only change writes.

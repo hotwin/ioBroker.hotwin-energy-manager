@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { recordLoad, loadView, selectPower } = require('../lib/load-analysis');
+const { recordLoad, loadView, selectPower, recordPhases, phaseView } = require('../lib/load-analysis');
 const { monthlyTotalEnergy } = require('../lib/period-totals');
 const t = Date.parse('2026-12-01T10:14:45Z');
 const sample = value => ({ key: 'main:test', kind: 'main', value });
@@ -48,4 +48,16 @@ test('retains the current calendar year and nine previous years only', () => {
     assert.deepEqual(Object.keys(view.years), ['2026']);
     assert.equal(view.seconds, 30);
     assert.equal(Object.keys(view.days).length, 1);
+});
+
+test('phase minute averages are separate from totals, preserve negative power and omit gaps', () => {
+    const readings = at => ({ L1: { id: 'one', value: 100, ts: at }, L2: { id: 'two', value: -50, ts: at }, L3: { id: 'three', value: 400, ts: at - 120000 } });
+    const first = recordPhases(null, readings(t), t);
+    const second = recordPhases(first, readings(t + 30000), t + 30000);
+    const view = phaseView(second);
+    assert.equal(view.L1['2026-12-01'][674], 100);
+    assert.equal(view.L2['2026-12-01'][675], -50);
+    assert.deepEqual(view.L3, {});
+    const changed = recordPhases(second, { L1: { id: 'new', value: 200, ts: t + 60000 } }, t + 60000);
+    assert.deepEqual(phaseView(changed), { L1: {} });
 });

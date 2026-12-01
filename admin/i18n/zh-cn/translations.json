@@ -79,5 +79,8 @@
   "dashboardView_contractCards": "合同概览",
   "dashboardView_contractForm": "编辑合同",
   "dashboardView_updatesPanel": "更新",
-  "dashboardView_analysisPanel": "用电分析"
+  "dashboardView_analysisPanel": "用电分析",
+  "housePhase1PowerId": "L1 · W / kW",
+  "housePhase2PowerId": "L2 · W / kW",
+  "housePhase3PowerId": "L3 · W / kW"
 }

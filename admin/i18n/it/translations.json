@@ -79,5 +79,8 @@
   "dashboardView_contractCards": "Riepilogo contratto",
   "dashboardView_contractForm": "Modifica contratto",
   "dashboardView_updatesPanel": "Aggiornamenti",
-  "dashboardView_analysisPanel": "Analisi dei consumi"
+  "dashboardView_analysisPanel": "Analisi dei consumi",
+  "housePhase1PowerId": "L1 · W / kW",
+  "housePhase2PowerId": "L2 · W / kW",
+  "housePhase3PowerId": "L3 · W / kW"
 }

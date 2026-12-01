@@ -197,7 +197,10 @@
     "dashboardView_contractCards": "inherit",
     "dashboardView_contractForm": "inherit",
     "dashboardView_updatesPanel": "inherit",
-    "dashboardView_analysisPanel": "inherit"
+    "dashboardView_analysisPanel": "inherit",
+    "housePhase1PowerId": "",
+    "housePhase2PowerId": "",
+    "housePhase3PowerId": ""
   },
   "instanceObjects": [
     {

@@ -66,6 +66,33 @@
           "lg": 6,
           "xl": 6
         },
+        "housePhase1PowerId": {
+          "type": "objectId",
+          "label": "housePhase1PowerId",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "housePhase2PowerId": {
+          "type": "objectId",
+          "label": "housePhase2PowerId",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "housePhase3PowerId": {
+          "type": "objectId",
+          "label": "housePhase3PowerId",
+          "xs": 12,
+          "sm": 4,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
         "solarSettingsHeading": {
           "type": "header",
           "text": "solarSettingsHeading",

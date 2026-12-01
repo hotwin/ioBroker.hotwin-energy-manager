@@ -323,9 +323,18 @@
         .analysis-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: 8px 0; color: var(--muted); font-size: 13px; }
         .analysis-legend span { border-inline-start: 4px solid; padding-inline-start: 7px; }
         #analysisPanel input, #analysisPanel select { background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 6px 9px; border-radius: 6px; font: inherit; }
-        #analysisPanel[data-view-mode="compact"] .analysis-chart-svg { max-height: 235px; min-width: 520px; }
+        #analysisPanel[data-view-mode="compact"] .analysis-chart-svg { min-width: 480px; }
+        .analysis-chart-svg { max-height: none; min-width: 480px; }
+        .analysis-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .analysis-mode-buttons { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; }
+        .analysis-mode-buttons button { padding: 8px 16px; font: inherit; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+        .analysis-mode-buttons button[aria-pressed="true"] { background: var(--teal); color: var(--paper); font-weight: 600; }
+        .analysis-phase-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 8px 0; }
+        .analysis-phase-controls label { display: flex; align-items: center; gap: 5px; }
+        .analysis-phase-controls input { accent-color: var(--teal); }
+        .analysis-phase-controls small { color: var(--muted); }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-analysis1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-analysis2"></script>
 </head>
 <body>
 <main>
@@ -468,25 +477,36 @@
                 <p class="note" data-text="analysisArchiveHint"></p>
             </section>
             <section class="surface overview-chart">
+                <div class="analysis-toolbar">
+                    <div class="analysis-mode-buttons" id="analysisModes" role="group" aria-label="Anzeigezeitraum">
+                        <button type="button" data-mode="live" data-text="analysisLiveMode" aria-pressed="true"></button>
+                        <button type="button" data-mode="month" data-text="analysisMonthMode" aria-pressed="false"></button>
+                        <button type="button" data-mode="year" data-text="analysisYearMode" aria-pressed="false"></button>
+                        <button type="button" data-mode="decade" data-text="analysisDecadeMode" aria-pressed="false"></button>
+                    </div>
+                    <label id="analysisDateControl"><span data-text="analysisMeasurementDate"></span> <input type="date" id="analysisDate"></label>
+                    <label id="analysisMonthControl" hidden><span data-text="analysisMonth"></span> <input type="month" id="analysisMonth"></label>
+                    <label id="analysisYearControl" hidden><span data-text="analysisYear"></span> <select id="analysisYear"></select></label>
+                </div>
+                <h2 id="analysisSelectedHeading" data-text="analysisDailyPower"></h2>
+                <div id="analysisPhaseControls" class="analysis-phase-controls">
+                    <label><input id="analysisLineTotal" type="checkbox" checked> <span data-text="analysisTotalLine"></span></label>
+                    <label><input id="analysisLineL1" type="checkbox" checked> L1</label>
+                    <label><input id="analysisLineL2" type="checkbox" checked> L2</label>
+                    <label><input id="analysisLineL3" type="checkbox" checked> L3</label>
+                    <small id="analysisPhaseHint" data-text="analysisPhaseHint"></small>
+                </div>
+                <div id="analysisSelectedChart"></div>
+                <p id="analysisSelectedNote" class="note"></p>
+            </section>
+            <section class="surface overview-chart">
                 <div class="stats-header"><h2 data-text="analysisProfile"></h2><label><span data-text="analysisPeriod"></span> <select id="analysisLoadPeriod"></select></label></div>
                 <p id="analysisSource" class="note"></p>
                 <div id="analysisProfileChart"></div>
             </section>
-            <section class="surface overview-chart">
-                <div class="stats-header"><h2 data-text="analysisDailyPower"></h2><label><span data-text="analysisMeasurementDate"></span> <input type="date" id="analysisDate"></label></div>
-                <div id="analysisPowerChart"></div>
-            </section>
             <section class="surface overview-chart"><h2 data-text="analysisHistogram"></h2><div id="analysisHistogramChart"></div></section>
             <section class="surface overview-chart"><h2 data-text="analysisDuration"></h2><div id="analysisDurationChart"></div><p class="note" data-text="analysisLoadHint"></p></section>
-            <section class="surface overview-chart">
-                <div class="stats-header"><h2 data-text="analysisDailyEnergy"></h2><label><span data-text="analysisMonth"></span> <input type="month" id="analysisMonth"></label></div>
-                <div id="analysisDayBars"></div>
-            </section>
-            <section class="surface overview-chart">
-                <div class="stats-header"><h2 data-text="analysisMonthlyEnergy"></h2><label><span data-text="analysisYear"></span> <select id="analysisYear"></select></label></div>
-                <div id="analysisMonthBars"></div>
-            </section>
-            <section class="surface overview-chart"><h2 data-text="analysisYearlyEnergy"></h2><div id="analysisYearBars"></div><p class="note" data-text="analysisCalendarHint"></p></section>
+
         </div>
     </section>
     <section id="prices" data-page hidden>

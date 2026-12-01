@@ -107,6 +107,9 @@ const translations = {
         analysisCalendarHint: "Recorded totals only. Missing dates are blank. Older daily values may be unavailable; monthly archives are used for monthly and yearly totals. Current periods are incomplete.",
         analysisLoadHint: "Power analysis uses valid samples, weighted by time. Daily curves use minute averages for seven days; repeated clock minutes during the autumn time change are averaged together. Long-term profiles use 15-minute averages and power distributions use 100 W bins, with an overflow bin at 50 kW. Gaps are omitted. Changing the measurement source starts a new load series. The analysis covers at most ten calendar years.",
         analysisToday: "Today",
+        analysisLiveMode: "Live", analysisMonthMode: "Month", analysisYearMode: "Year", analysisDecadeMode: "10 years",
+        analysisRange: "Display period", analysisLiveNote: "Recorded minute averages, updated each measurement cycle. Phase power is displayed separately and is not added to the total.",
+        analysisTotalLine: "Total power", analysisPhaseHint: "Configure optional L1, L2 and L3 power states in the measurement settings.",
         analysisLastMonth: "Previous month",
         analysisThisMonth: "Current month",
         analysisAll: "Overall",
@@ -273,6 +276,9 @@ const translations = {
         analysisCalendarHint: "Nur aufgezeichnete Summen. Fehlende Tage bleiben leer. Ältere Tageswerte können fehlen; für Monats- und Jahressummen werden Monatsarchive genutzt. Laufende Zeiträume sind unvollständig.",
         analysisLoadHint: "Leistungsanalyse aus gültigen, zeitgewichteten Messwerten. Tageskurven nutzen Minutenmittelwerte für sieben Tage; doppelte Uhrzeitminuten bei der Winterzeitumstellung werden gemittelt. Langzeitprofile nutzen 15-Minuten-Mittelwerte, Leistungsverteilungen 100-W-Klassen mit Sammelklasse ab 50 kW. Messlücken bleiben frei. Ein Wechsel der Messquelle startet eine neue Lastreihe. Auswertung über höchstens zehn Kalenderjahre.",
         analysisToday: "Heute",
+        analysisLiveMode: "Live", analysisMonthMode: "Monat", analysisYearMode: "Jahr", analysisDecadeMode: "10 Jahre",
+        analysisRange: "Anzeigezeitraum", analysisLiveNote: "Minutenmittelwerte, aktualisiert mit dem Messzyklus. Phasenleistungen werden separat angezeigt und nicht zur Summe addiert.",
+        analysisTotalLine: "Gesamtleistung", analysisPhaseHint: "Optionale Leistungsdatenpunkte L1, L2 und L3 in den Messungseinstellungen auswählen.",
         analysisLastMonth: "Vormonat",
         analysisThisMonth: "Aktueller Monat",
         analysisAll: "Gesamt",
@@ -350,6 +356,8 @@ let snapshot;
 let displayStatus = 'waiting';
 let overviewDeadline;
 let insightsMode = 'normal';
+let analysisMode = 'live';
+const analysisLines = { total: true, L1: true, L2: true, L3: true };
 const dashboardPanels = ["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","analysisPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"];
 
 function node(tag, value, className) {
@@ -527,20 +535,27 @@ function analysisPlot(id, series, { maximumX, xTicks, unit, bars = false, xTitle
         if (value !== undefined) element.textContent = value;
         return element;
     };
-    const width = 1000, height = 320, left = 78, right = 980, top = 18, bottom = 265;
+    const width = Math.max(480, Math.round(target.clientWidth || 1000));
+    const height = el('analysisPanel').dataset.viewMode === 'compact' ? 240 : 340;
+    const left = 84, right = width - 28, top = 18, bottom = height - 55;
     const max = Math.max(0.001, ...finite.map(point => point.y));
-    const magnitude = 10 ** Math.floor(Math.log10(max));
+    const min = Math.min(0, ...finite.map(point => point.y));
+    const magnitude = 10 ** Math.floor(Math.log10(Math.max(max, -min)));
     const upper = Math.ceil(max / magnitude * 2) / 2 * magnitude;
+    const lower = Math.floor(min / magnitude * 2) / 2 * magnitude;
     const x = value => left + value / Math.max(1, maximumX) * (right - left);
-    const y = value => bottom - value / upper * (bottom - top);
+    const y = value => bottom - (value - lower) / (upper - lower) * (bottom - top);
     const chart = svg('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': target.dataset.label || unit, class: 'analysis-chart-svg' });
     for (let i = 0; i <= 4; i++) {
-        const val = upper * i / 4, py = y(val);
+        const val = lower + (upper - lower) * i / 4, py = y(val);
         chart.append(svg('line', { x1: left, y1: py, x2: right, y2: py, stroke: 'var(--line)' }),
             svg('text', { x: left - 10, y: py + 4, 'text-anchor': 'end', fill: 'var(--muted)' }, format(val, unit, 1)));
     }
+    let previousTick = -Infinity;
     for (const [value, label] of xTicks) {
         const px = x(value);
+        if (px - previousTick < 42) continue;
+        previousTick = px;
         chart.append(svg('line', { x1: px, y1: top, x2: px, y2: bottom, stroke: 'var(--line)', 'stroke-opacity': '.55' }),
             svg('text', { x: px, y: bottom + 20, 'text-anchor': 'middle', fill: 'var(--muted)' }, label));
     }
@@ -556,12 +571,18 @@ function analysisPlot(id, series, { maximumX, xTicks, unit, bars = false, xTitle
                 chart.append(rect);
             }
         } else {
-            let path = '', started = false;
+            let path = '', started = false, previous = null;
             for (const point of item.points) {
-                if (!Number.isFinite(point.y)) { started = false; continue; }
+                if (!Number.isFinite(point.y)) {
+                    if (previous && !previous.connected) chart.append(svg('circle', { cx: x(previous.x), cy: y(previous.y), r: 2.5, fill: item.color }));
+                    started = false; previous = null; continue;
+                }
+                if (previous) previous.connected = true;
                 path += (started ? ' L' : ' M') + x(point.x).toFixed(2) + ' ' + y(point.y).toFixed(2);
+                previous = { x: point.x, y: point.y, connected: started };
                 started = true;
             }
+            if (previous && !previous.connected) chart.append(svg('circle', { cx: x(previous.x), cy: y(previous.y), r: 2.5, fill: item.color }));
             chart.append(svg('path', { d: path, fill: 'none', stroke: item.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
         }
     }
@@ -606,17 +627,31 @@ function renderAnalysis() {
     ]);
     const colors = ['var(--chart-green)', 'var(--chart-blue)', 'var(--chart-amber)', 'var(--chart-purple)', 'var(--ink)'];
     const barSeries = (name, values, labels) => [{ name, color: colors[0], points: values.map((y, i) => ({ x: i + .5, y, label: labels[i] })) }];
-    const dayLabels = stats.days.map((_, i) => String(i + 1));
-    analysisPlot('analysisDayBars', barSeries(words.analysisDailyEnergy, stats.days, dayLabels), {
-        maximumX: stats.days.length, unit: 'kWh', bars: true, xTicks: dayLabels.map((label, i) => [i + .5, label]).filter((_, i) => i % 2 === 0),
-    });
-    const monthLabels = stats.monthly.map((_, i) => new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, i, 1))));
-    analysisPlot('analysisMonthBars', barSeries(words.analysisMonthlyEnergy, stats.monthly, monthLabels), {
-        maximumX: 12, unit: 'kWh', bars: true, xTicks: monthLabels.map((label, i) => [i + .5, label]),
-    });
-    analysisPlot('analysisYearBars', barSeries(words.analysisYearlyEnergy, stats.years.map(item => item.kWh), stats.years.map(item => item.year)), {
-        maximumX: 10, unit: 'kWh', bars: true, xTicks: stats.years.map((item, i) => [i + .5, item.year]),
-    });
+    const chart = el('analysisSelectedChart');
+    const mode = ['live', 'month', 'year', 'decade'].includes(analysisMode) ? analysisMode : 'live';
+    el('analysisModes').setAttribute('aria-label', words.analysisRange);
+    for (const button of el('analysisModes').children) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    for (const [id, value] of [['analysisDateControl', 'live'], ['analysisMonthControl', 'month'], ['analysisYearControl', 'year']]) el(id).hidden = mode !== value;
+    el('analysisPhaseControls').hidden = mode !== 'live';
+    const heading = { live: words.analysisDailyPower, month: words.analysisDailyEnergy, year: words.analysisMonthlyEnergy, decade: words.analysisYearlyEnergy }[mode];
+    el('analysisSelectedHeading').textContent = heading;
+    chart.dataset.label = heading;
+    el('analysisSelectedNote').textContent = mode === 'live' ? words.analysisLiveNote : words.analysisCalendarHint;
+    if (mode === 'month') {
+        const labels = stats.days.map((_, i) => String(i + 1));
+        analysisPlot('analysisSelectedChart', barSeries(heading, stats.days, labels), {
+            maximumX: stats.days.length, unit: 'kWh', bars: true, xTicks: labels.map((label, i) => [i + .5, label]),
+        });
+    } else if (mode === 'year') {
+        const labels = stats.monthly.map((_, i) => new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, i, 1))));
+        analysisPlot('analysisSelectedChart', barSeries(heading, stats.monthly, labels), {
+            maximumX: 12, unit: 'kWh', bars: true, xTicks: labels.map((label, i) => [i + .5, label]),
+        });
+    } else if (mode === 'decade') {
+        analysisPlot('analysisSelectedChart', barSeries(heading, stats.years.map(item => item.kWh), stats.years.map(item => item.year)), {
+            maximumX: 10, unit: 'kWh', bars: true, xTicks: stats.years.map((item, i) => [i + .5, item.year]),
+        });
+    }
     const load = data.loadAnalysis;
     const period = loadPeriod.value === 'all' ? load : load?.years?.[loadPeriod.value];
     el('analysisSource').textContent = load ? [load.kind === 'main' ? words.analysisSourceMain : words.analysisSourceDevices,
@@ -628,8 +663,21 @@ function renderAnalysis() {
     const line = (name, values, step, color) => ({ name, color, points: (values || []).map((y, i) => ({ x: i * step, y })) });
     analysisPlot('analysisProfileChart', profileNames.map(([key, name], i) => line(name, period?.profiles?.[key], .25, colors[i])),
         { maximumX: 24, unit: 'W', xTicks: tickHours });
-    analysisPlot('analysisPowerChart', [line(words.analysisDailyPower, load?.days?.[dates.value], 1 / 60, colors[0])],
-        { maximumX: 24, unit: 'W', xTicks: tickHours });
+    if (mode === 'live') {
+        const series = [
+            ...(analysisLines.total ? [line(words.analysisTotalLine, load?.days?.[dates.value], 1 / 60, colors[4])] : []),
+        ];
+        for (const [index, phase] of ['L1', 'L2', 'L3'].entries()) {
+            const input = el('analysisLine' + phase);
+            const available = Object.hasOwn(data.phaseAnalysis || {}, phase);
+            input.disabled = !available;
+            input.checked = analysisLines[phase];
+            if (available && analysisLines[phase]) series.push(line(phase, data.phaseAnalysis[phase]?.[dates.value], 1 / 60, colors[index]));
+        }
+        el('analysisLineTotal').checked = analysisLines.total;
+        el('analysisPhaseHint').hidden = ['L1', 'L2', 'L3'].every(phase => Object.hasOwn(data.phaseAnalysis || {}, phase));
+        analysisPlot('analysisSelectedChart', series, { maximumX: 24, unit: 'W', xTicks: tickHours });
+    }
     const distribution = analysisDistribution(period, load?.step || 100);
     const maxPower = Math.max(100, ...distribution.histogram.map(point => point.x));
     analysisPlot('analysisHistogramChart', [{ name: words.analysisHistogram, color: colors[2], points: distribution.histogram }],
@@ -1790,11 +1838,21 @@ window.addEventListener('hashchange', () => {
     renderAnalysis();
 });
 for (const id of ['analysisDate', 'analysisMonth', 'analysisYear', 'analysisLoadPeriod']) el(id).addEventListener('change', renderAnalysis);
+for (const button of el('analysisModes').children) button.addEventListener('click', () => {
+    analysisMode = button.dataset.mode;
+    renderAnalysis();
+});
+for (const [key, id] of [['total', 'analysisLineTotal'], ['L1', 'analysisLineL1'], ['L2', 'analysisLineL2'], ['L3', 'analysisLineL3']]) {
+    el(id).addEventListener('change', () => { analysisLines[key] = el(id).checked; renderAnalysis(); });
+}
 if (typeof ResizeObserver !== 'undefined') {
     const priceResize = new ResizeObserver(() => renderPriceHistory(Date.now()));
     priceResize.observe(el('priceChart'));
 }
-window.addEventListener('resize', () => renderPriceHistory(Date.now()));
+window.addEventListener('resize', () => {
+    renderPriceHistory(Date.now());
+    renderAnalysis();
+});
 el('period').addEventListener('change', renderStats);
 contractForm.hidden = !adminTab;
 el('contractWebHint').hidden = adminTab;
