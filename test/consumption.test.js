@@ -14,7 +14,7 @@ test('meter delta and unchanged tariff produce consumption and cost',()=>{
  assert.equal(b.days[b.day].kWh,1);
  assert.equal(b.days[b.day].costEUR,0.3);
 });
-for(const [name,value,delay,exclude] of [['reset',99,60000,false],['gap',101,240000,false],['excluded',101,60000,true]]){
+for(const [name,value,delay,exclude] of [['reset',99,60000,false],['excluded',101,60000,true]]){
  test(name+' does not add consumption',()=>{
  const a=accumulate(null,meter(100),t,30);
  const b=accumulate(a,meter(value,exclude),t+delay,30);
@@ -62,5 +62,69 @@ test('persisted ledger resumes once after a short restart without double countin
     const unchanged = accumulate(resumed, meter(102), t + 90000, 30);
     assert.equal(unchanged.days[unchanged.day].kWh, 2);
     const afterLongGap = accumulate(unchanged, meter(105), t + 360000, 30);
-    assert.equal(afterLongGap.days[afterLongGap.day].kWh, 2);
+    assert.equal(afterLongGap.days[afterLongGap.day].kWh, 5);
+    assert.equal(afterLongGap.days[afterLongGap.day].estimatedKWh, 3);
+    assert.equal(afterLongGap.days[afterLongGap.day].pricedKWh, 2);
+});
+
+test('unavailable readings preserve the accepted baseline', () => {
+    let a = accumulate(null, meter(100), t, 30);
+    a = accumulate(a, meter(null), t + 30000, 30);
+    a = accumulate(JSON.parse(JSON.stringify(a)), meter(102), t + 240000, 30);
+    assert.equal(a.days[a.day].kWh, 2);
+    assert.equal(a.days[a.day].pricedKWh, 0);
+    assert.equal(a.days[a.day].estimatedKWh, 2);
+});
+
+test('one low reading is not a reset; increasing lower readings establish a new baseline', () => {
+    const a = accumulate(null, meter(100), t, 30);
+    const low = accumulate(a, meter(0), t + 30000, 30);
+    assert.equal(low.meters.meter.value, 100);
+    const recovered = accumulate(low, meter(101), t + 60000, 30);
+    assert.equal(recovered.days[recovered.day].kWh, 1);
+    const repeated = accumulate(low, meter(0), t + 60000, 30);
+    assert.equal(repeated.meters.meter.value, 100);
+    const reset = accumulate(repeated, meter(0.5), t + 90000, 30);
+    assert.equal(reset.days[reset.day].kWh, 0.5);
+    assert.equal(reset.meters.meter.value, 0.5);
+});
+
+test('multi-day recovery conserves energy and leaves uncertain prices unassigned', () => {
+    const start = Date.parse('2026-11-24T11:00:00Z');
+    const a = accumulate(null, meter(10), start, 30);
+    const b = accumulate(a, meter(58), start + 48 * 3600000, 30);
+    assert.equal(b.days['2026-11-24'].kWh, 12);
+    assert.equal(b.days['2026-11-25'].kWh, 24);
+    assert.equal(b.days['2026-11-26'].kWh, 12);
+    for (const entry of Object.values(b.days)) {
+        assert.equal(entry.estimatedKWh, entry.kWh);
+        assert.equal(entry.pricedKWh, 0);
+    }
+});
+
+test('DST transitions allocate by elapsed time instead of a fixed 24-hour day', () => {
+    for (const [from, to, day, hours] of [
+        ['2026-03-28T23:00:00Z', '2026-03-30T22:00:00Z', '2026-03-29', 23],
+        ['2026-10-24T22:00:00Z', '2026-10-26T23:00:00Z', '2026-10-25', 25],
+    ]) {
+        const start = Date.parse(from);
+        const end = Date.parse(to);
+        const a = accumulate(null, meter(0), start, 30);
+        const b = accumulate(a, meter((end - start) / 3600000), end, 30);
+        assert.ok(Math.abs(b.days[day].kWh - hours) < 1e-8);
+        assert.equal(b.days[day].pricedKWh, 0);
+    }
+});
+
+test('out-of-order collection does not replace the accepted baseline', () => {
+    const a = accumulate(null, meter(100), t, 30);
+    const b = accumulate(a, meter(50), t - 30000, 30);
+    assert.equal(b.meters.meter.value, 100);
+});
+
+test('a gap beyond the recoverable history retains the accepted baseline', () => {
+    const a = accumulate(null, meter(100), t, 30);
+    const b = accumulate(a, meter(500), t + 401 * 86400000, 30);
+    assert.equal(b.meters.meter.value, 100);
+    assert.equal(b.meters.meter.recoveryPending, true);
 });
