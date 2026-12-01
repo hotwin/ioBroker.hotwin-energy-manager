@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "hotwin-energy-manager",
-    "version": "0.6.2-dev.1",
+    "version": "0.6.2-dev.2",
     "titleLang": {
       "de": "Energy Manager",
       "en": "Energy Manager",
@@ -46,6 +46,10 @@
       "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
     },
     "news": {
+      "0.6.2-dev.2": {
+        "en": "Test build: targeted object subscriptions and Shelly MQTT troubleshooting documentation.",
+        "de": "Testversion: gezielte Objekt-Abonnements und Hinweise zur Shelly-MQTT-Konfiguration."
+      },
       "0.6.2-dev.1": {
         "en": "Test build: recover meter deltas after outages and provisionally confirm counter resets.",
         "de": "Testversion: Zählerdifferenzen nach Ausfällen und vorläufige Reset-Erkennung."

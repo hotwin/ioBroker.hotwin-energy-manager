@@ -52,3 +52,7 @@ Starting with the beta.9 development version, the optional host command copies s
 4. After a successful import, enable the new instance and check the contract, aliases and statistics in Admin. Keep the old instance and both backups until you have verified the result.
 
 If the command reports a partial failure, leave both instances disabled and run the preview again. An already copied setting or ledger is skipped on retry. Keep the original backup and use a new backup filename for each apply. You can recover the previous installation state from the ioBroker backup. If a killed process left `iobroker-data/.hotwin-energy-manager-migration.lock` behind, remove that file only after verifying that no migration is running.
+
+## Shelly: missing live readings
+
+If a discovered Shelly reports 0 W or an outdated switch state despite an active load, first check its original Shelly adapter states and MQTT settings in the device web interface. For Gen2+ devices, the Shelly adapter documentation requires all RPC options, including generic status updates. Its internal MQTT broker uses port 1882 by default. Compare power, switch status and increasing energy counter values on the device and in ioBroker. See the [Shelly adapter MQTT documentation](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/en/protocol-mqtt.md).

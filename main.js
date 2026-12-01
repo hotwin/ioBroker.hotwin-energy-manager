@@ -76,7 +76,6 @@ class EnergyManager extends utils.Adapter {
             .map(row => row.id.slice(this.namespace.length + 1))
             .filter(id => /^(devices|rooms)\.[a-f0-9]{24}$/.test(id))
             .map(id => [id, null]));
-        await this.subscribeForeignObjectsAsync('*');
         await this.clearStatus();
         if (!this.stopping) await this.poll();
     }
@@ -242,7 +241,7 @@ class EnergyManager extends utils.Adapter {
             this.setStateChangedAsync('info.awattarAvailable', !externalPrices && !provider.zone && Boolean(currentPrice), true),
             this.setStateChangedAsync('info.marketPriceAvailable', Boolean(currentPrice), true),
         ]);
-        this.measurements.requested.clear();
+        this.measurements.begin();
         const [devices, meter, solar] = await Promise.all([
             readDevices(this.measurements),
             readDevices.readHouseMeter(this.measurements),

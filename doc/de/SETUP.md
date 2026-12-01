@@ -50,3 +50,7 @@ Ab der Entwicklungsversion Beta 9 kopiert der optionale Konsolenbefehl Einstellu
 4. Aktiviere nach erfolgreicher Übernahme die neue Instanz und überprüfe Vertrag, Gerätealiase und Statistik im Admin. Bewahre die alte Instanz und beide Sicherungen bis zum Abschluss der Prüfung auf.
 
 Meldet der Befehl einen Fehler nach einem Schreibversuch, lass beide Instanzen deaktiviert und wiederhole den Probelauf. Bereits übernommene Einstellungen und identische Verläufe werden beim nächsten Lauf übersprungen. Bewahre die ursprüngliche Sicherung auf und verwende für jeden Schreibversuch einen neuen Dateinamen. Mit dem ioBroker-Backup kannst du den vorherigen Stand der Installation wiederherstellen. Wenn nach einem Prozessabbruch `iobroker-data/.hotwin-energy-manager-migration.lock` zurückbleibt, entferne die Datei erst, wenn du geprüft hast, dass keine Migration mehr läuft.
+
+## Shelly: fehlende Live-Messwerte
+
+Wenn ein erkannter Shelly trotz aktiver Last 0 W oder einen veralteten Schaltzustand liefert, prüfe zuerst die Originaldatenpunkte im Shelly-Adapter und die MQTT-Einstellungen in der Geräte-Weboberfläche. Bei Gen2+ müssen laut Shelly-Adapter-Dokumentation alle RPC-Optionen einschließlich generischer Statusmeldungen aktiviert sein. Der interne MQTT-Broker verwendet standardmäßig Port 1882. Vergleiche Leistung, Schaltzustand und Zähleranstieg am Gerät mit ioBroker. Siehe [MQTT-Dokumentation des Shelly-Adapters](https://github.com/iobroker-community-adapters/ioBroker.shelly/blob/master/docs/de/protocol-mqtt.md).
