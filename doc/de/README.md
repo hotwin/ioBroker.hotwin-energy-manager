@@ -87,7 +87,13 @@ Echte Aufnahmen der laufenden Entwicklungsversion **0.6.0-beta.8** vom 26. Novem
 
 Voraussetzungen: Node.js ab 22, Admin ab 7.6.20, js-controller ab 6.0.11 sowie vorhandene Messdatenpunkte.
 
-Sobald der Adapter im konfigurierten ioBroker-Repository verfügbar ist, installiere ihn im Admin unter **Adapter**. Die veröffentlichte Beta wartet auf die Aufnahme in das offizielle Latest- oder Stable-Repository.
+Bis zur Aufnahme in ein offizielles ioBroker-Repository installiere das veröffentlichte npm-Paket auf dem ioBroker-Host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Nach der Aufnahme ist die Installation über **Adapter** im ioBroker Admin möglich.
 
 ## Einrichtung
 

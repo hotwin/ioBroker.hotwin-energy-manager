@@ -1,5 +1,17 @@
 # Energy Manager einrichten
 
+## Installation
+
+Bis zur Aufnahme in ein offizielles ioBroker-Repository installiere das veröffentlichte npm-Paket auf dem ioBroker-Host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Nach der Aufnahme ist die Installation über **Adapter** im ioBroker Admin möglich.
+
+## Einrichtung
+
 Die Adapterkennung lautet jetzt `hotwin-energy-manager`. ioBroker legt dafür eine neue Instanz an. Bisherige Einstellungen und Verbrauchsdaten bleiben bei der alten Instanz.
 
 1. Lege im ioBroker Admin eine Funktionsaufzählung namens **Strommessung** oder **Energy measurement** an.

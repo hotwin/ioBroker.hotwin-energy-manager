@@ -91,7 +91,13 @@ Real captures of the running **0.6.0-beta.8** development build on 26 November 2
 
 Requires Node.js 22+, ioBroker Admin 7.6.20+ and js-controller 6.0.11+. Measurement states must be supplied by installed device adapters.
 
-Install Energy Manager from **Adapters** in ioBroker Admin once it is available in your configured repository. The published beta is awaiting admission to the official Latest or Stable repository.
+Until the adapter is listed in an official ioBroker repository, install the published npm package from the ioBroker host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Once listed, install it from **Adapters** in ioBroker Admin.
 
 **Migration warning:** the previous adapter ID was energy-manager. The new ID is hotwin-energy-manager. Existing settings and history remain in the old namespace; this version supports an [opt-in import](doc/en/README.md#import-from-a-legacy-instance). Keep the old instance and back up its data.
 

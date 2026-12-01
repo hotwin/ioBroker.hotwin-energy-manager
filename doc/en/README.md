@@ -4,6 +4,18 @@
 
 The adapter ID is now `hotwin-energy-manager`. ioBroker creates a new instance for it. Existing settings and consumption history stay with the old instance.
 
+## Installation
+
+Until the adapter is listed in an official ioBroker repository, install the published npm package from the ioBroker host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Once listed, install it from **Adapters** in ioBroker Admin.
+
+## Configuration
+
 1. In ioBroker Admin, create a function enum called **Strommessung** or **Energy measurement**.
 2. Add supported numeric measurement states, their channel, or their device. Use **W** or **kW** for live power and cumulative **Wh** or **kWh** to record consumption. Group a meter’s power and energy states under the same channel where possible.
 3. Assign the devices to rooms through ioBroker room enums. Manually configured room names override the assignment. Existing Shelly meter discovery can be disabled in the instance settings.
