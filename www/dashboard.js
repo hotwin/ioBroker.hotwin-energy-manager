@@ -42,10 +42,12 @@ const translations = {
         headerSubtitle: 'Energy monitoring & electricity costs',
         houseMeter: 'Main electricity meter', measuredDevices: 'Monitored devices',
         houseTotalToday: 'Total recorded consumption today', houseTotalCost: 'Total recorded variable cost today',
-        unassignedEnergy: 'Unassigned energy (compared)', unassignedCost: 'Unassigned variable cost',
+        unassignedEnergy: 'Energy today (compared)', unassignedCost: 'Variable cost today',
         houseAccountingNote: 'Totals use the main meter from activation onward. Earlier records remain unchanged.',
         housePartial: 'Allocation incomplete: missing or incomparable counter intervals. Unassigned values cover comparable intervals only.',
-        restName: 'Unassigned household consumption',
+        restName: 'Unassigned household consumption', restHeading: 'Unassigned consumption',
+        houseDetails: 'About the calculation', houseIncomplete: 'Allocation incomplete', houseAwaiting: 'Waiting for comparable readings',
+        houseCompared: 'Comparable intervals', housePowerShare: 'Measured share of current power',
         unassignedPower: 'Unassigned power', meterUnconfigured: 'Select a cumulative Wh or kWh state in the instance settings.',
         meterMissing: 'The configured meter state was not found.',
         meterUnit: 'The configured meter state needs a Wh or kWh unit.',
@@ -169,10 +171,12 @@ const translations = {
         headerSubtitle: 'Stromverbrauch, Energie und Kosten im Blick',
         houseMeter: 'Hausstromzähler', measuredDevices: 'Erfasste Geräte',
         houseTotalToday: 'Gesamtverbrauch heute', houseTotalCost: 'Variable Gesamtkosten heute',
-        unassignedEnergy: 'Nicht zugeordneter Verbrauch (verglichen)', unassignedCost: 'Variable Restkosten',
+        unassignedEnergy: 'Verbrauch heute (verglichen)', unassignedCost: 'Variable Kosten heute',
         houseAccountingNote: 'Seit Aktivierung zählt der Hauptzähler zur Gesamtsumme. Frühere Aufzeichnungen bleiben unverändert.',
         housePartial: 'Aufteilung unvollständig: fehlende oder nicht vergleichbare Zählerintervalle. Restwerte enthalten nur vergleichbare Intervalle.',
-        restName: 'Nicht zugeordneter Hausverbrauch',
+        restName: 'Nicht zugeordneter Hausverbrauch', restHeading: 'Restverbrauch',
+        houseDetails: 'Hinweise zur Berechnung', houseIncomplete: 'Aufteilung unvollständig', houseAwaiting: 'Warte auf vergleichbare Messwerte',
+        houseCompared: 'Vergleichbare Intervalle', housePowerShare: 'Anteil erfasster Leistung',
         unassignedPower: 'Nicht zugeordnete Leistung', meterUnconfigured: 'Wähle in den Instanzeinstellungen einen fortlaufenden Zählerstand in Wh oder kWh.',
         meterMissing: 'Der eingestellte Zählerdatenpunkt wurde nicht gefunden.',
         meterUnit: 'Der eingestellte Zählerdatenpunkt benötigt die Einheit Wh oder kWh.',
@@ -880,19 +884,32 @@ function renderLiveOverview(data) {
     const freshPower = Number.isFinite(meter?.unassignedUntil) && now < meter.unassignedUntil;
     const day = data.daily?.[dayKey(now)];
     const accounting = data.houseAccounting === true;
-    el('houseAccountingNote').hidden = !accounting;
+    el('meterSummary').dataset.accounting = String(accounting);
+    el('houseRemainder').hidden = !accounting;
     el('houseAccountingNote').textContent = accounting ? words.houseAccountingNote + (day?.houseComparisonIncomplete ? ' ' + words.housePartial : '') : '';
+    el('houseAllocationStatus').textContent = day?.houseComparisonIncomplete ? words.houseIncomplete
+        : Number.isFinite(day?.unassignedKWh) ? words.houseCompared : words.houseAwaiting;
     renderSummary('meterMetrics', [
         ...(meter?.powerW !== undefined ? [['power', format(meter.powerW, 'W')]] : []),
         ['meter', format(meter?.energyKWh, 'kWh', 3)],
-        ...(freshPower ? [['unassignedPower', format(meter.unassignedW, 'W')]] : []),
+        ...(!accounting && freshPower ? [['unassignedPower', format(meter.unassignedW, 'W')]] : []),
         ...(accounting ? [
             ['houseTotalToday', format(recordedDay(dayKey(now))?.kWh, 'kWh', 3), 'statistics'],
             ['houseTotalCost', format(day?.pricedKWh > 0 ? day.costEUR : null, '€'), 'costs'],
-            ['unassignedEnergy', format(day?.unassignedKWh, 'kWh', 3)],
-            ['unassignedCost', format(day?.unassignedPricedKWh > 0 ? day.unassignedCostEUR : null, '€')],
         ] : []),
     ]);
+    renderSummary('houseRemainderMetrics', [
+        ['unassignedPower', format(freshPower ? meter.unassignedW : null, 'W')],
+        ['unassignedEnergy', format(day?.unassignedKWh, 'kWh', 3)],
+        ['unassignedCost', format(day?.unassignedPricedKWh > 0 ? day.unassignedCostEUR : null, '€')],
+    ]);
+    const share = freshPower && Number.isFinite(meter?.powerW) && meter.powerW > 0 &&
+        Number.isFinite(meter.unassignedW) && meter.unassignedW >= 0 && meter.unassignedW <= meter.powerW
+        ? 100 * (meter.powerW - meter.unassignedW) / meter.powerW : null;
+    el('houseCoverage').hidden = !accounting || share === null;
+    el('houseCoverageBar').value = share ?? 0;
+    el('houseCoverageBar').setAttribute('aria-label', words.housePowerShare);
+    el('houseCoverageLabel').textContent = share === null ? '' : words.housePowerShare + ': ' + format(share, '%', 1);
     renderInsights(data.insights, now);
     const nextChange = Math.min(...[current && interval.end_timestamp, meter?.unassignedUntil,
         data.insights?.cheapest?.from, data.insights?.cheapestTwoHours?.from].filter(time => Number.isFinite(time) && time > now));

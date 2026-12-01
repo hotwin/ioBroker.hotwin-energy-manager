@@ -141,3 +141,14 @@ test('all pages hidden displays recovery guidance without revealing disabled pan
     assert.equal(get('rooms').hidden, false);
     assert.equal(get('overview').hidden, true);
 });
+
+test('main meter overview separates total metrics from the remainder and retains compact display', () => {
+    for (const id of ['houseRemainder','houseRemainderMetrics','houseAllocationStatus','houseCoverage','houseCoverageBar','houseCoverageLabel','houseAccountingNote']) {
+        assert.ok(markup.includes('id="' + id + '"'), id);
+    }
+    assert.ok(markup.includes('#meterSummary[data-accounting="true"] { flex: 1 1 100%; }'));
+    assert.ok(markup.includes('#meterSummary[data-view-mode="compact"] #meterMetrics .tile-value'));
+    assert.ok(source.includes("renderSummary('houseRemainderMetrics'"));
+    assert.ok(source.includes("format(freshPower ? meter.unassignedW : null, 'W')"));
+    assert.ok(source.includes("el('houseCoverage').hidden = !accounting || share === null"));
+});

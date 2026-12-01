@@ -282,8 +282,36 @@
         #contractForm .contract-fields input, #contractForm .contract-fields select { min-height: 38px; }
         #contractForm[data-view-mode="compact"] .contract-section { padding: 8px; margin: 6px 0; }
         #contractForm[data-view-mode="compact"] .contract-fields { gap: 6px; }
+        /* Main-meter totals and their allocation have room to breathe on wide screens. */
+        .summary-grid { align-items: flex-start; }
+        #meterSummary[data-accounting="true"] { flex: 1 1 100%; }
+        #meterSummary[data-accounting="true"] #meterMetrics {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+            gap: 12px;
+        }
+        #meterSummary[data-accounting="true"] #meterMetrics .tile-value { font-size: clamp(19px, 2vw, 25px); }
+        .house-remainder { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+        .house-remainder-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 16px; margin-bottom: 10px; }
+        .house-remainder-heading h4 { margin: 0; font-size: 15px; }
+        .house-status { color: var(--muted); font-size: 12px; }
+        .house-remainder .summary-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; }
+        .house-remainder .summary-metric { border-inline-start: 3px solid #b76b13; }
+        .house-coverage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 12px; }
+        .house-coverage progress { width: 100%; height: 12px; accent-color: #33865e; }
+        .house-coverage small { color: var(--muted); }
+        .house-details { margin-top: 10px; font-size: 12px; color: var(--muted); }
+        .house-details summary { cursor: pointer; }
+        #meterSummary[data-view-mode="compact"] #meterMetrics .tile-value { font-size: 17px; }
+        #meterSummary[data-view-mode="compact"] .house-remainder { margin-top: 8px; padding-top: 8px; }
+        #meterSummary[data-view-mode="compact"] .summary-metrics { gap: 6px; }
+        #meterSummary[data-view-mode="compact"] .summary-metric { padding: 6px 9px; }
+        @media (max-width: 520px) {
+            .house-coverage { grid-template-columns: 1fr; gap: 4px; }
+            #meterSummary[data-accounting="true"] #meterMetrics,
+            .house-remainder .summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-house1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-house2"></script>
 </head>
 <body>
 <main>
@@ -309,7 +337,21 @@
                 <h3 data-text="houseMeter"></h3>
                 <div id="meterMetrics" class="summary-metrics"></div>
                 <small id="meterStatus" class="summary-note" hidden></small>
-                <small id="houseAccountingNote" class="summary-note" hidden></small>
+                <div id="houseRemainder" class="house-remainder" hidden>
+                    <div class="house-remainder-heading">
+                        <h4 data-text="restHeading"></h4>
+                        <small id="houseAllocationStatus" class="house-status" role="status"></small>
+                    </div>
+                    <div id="houseRemainderMetrics" class="summary-metrics"></div>
+                    <div id="houseCoverage" class="house-coverage" hidden>
+                        <progress id="houseCoverageBar" max="100" value="0" aria-label="Measured share"></progress>
+                        <small id="houseCoverageLabel"></small>
+                    </div>
+                    <details class="house-details">
+                        <summary data-text="houseDetails"></summary>
+                        <p id="houseAccountingNote" class="summary-note"></p>
+                    </details>
+                </div>
             </section>
             <section id="deviceSummaryPanel" data-view-mode="normal" class="surface summary-panel">
                 <h3 data-text="measuredDevices"></h3>
