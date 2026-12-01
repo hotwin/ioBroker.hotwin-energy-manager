@@ -83,6 +83,11 @@ const translations = {
         priceChartLegend: 'Blue · spot price. Green · gross energy rate. ct/kWh.',
         flowDetail: 'Rooms and devices', chartsNoData: 'No measurements for this period.',
         flowCoverage: 'Device allocation may differ from the main meter total when readings are missing or overlap.',
+        flowTotal: 'Recorded total consumption', flowAssigned: 'Recorded device consumption',
+        flowRest: 'Unassigned consumption', flowBalance: 'Unresolved balance (provisional)',
+        flowPending: 'Unassigned consumption cannot yet be reliably determined for all intervals.',
+        flowMismatch: 'Device allocation exceeds the recorded total for some days. Check meter timing and overlap.',
+        flowBalanceHint: 'The provisional balance is an arithmetic difference between recorded totals, not a confirmed measurement or an additional charge.',
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
         editName: 'Edit device name', saveName: 'Save', resetName: 'Restore original name', cancelName: 'Cancel',
         aliasError: 'Could not save the device name. Check your instance configuration permissions.',
@@ -212,6 +217,11 @@ const translations = {
         priceChartLegend: 'Blau · Börsenpreis. Grün · Brutto-Arbeitspreis. ct/kWh.',
         flowDetail: 'Räume und Geräte', chartsNoData: 'Für diesen Zeitraum liegen keine Messwerte vor.',
         flowCoverage: 'Die Geräteaufteilung kann bei fehlenden oder überlappenden Messwerten von der Hauptzählersumme abweichen.',
+        flowTotal: 'Erfasster Gesamtverbrauch', flowAssigned: 'Erfasster Geräteverbrauch',
+        flowRest: 'Nicht erfasster Verbrauch', flowBalance: 'Offene Bilanzdifferenz (vorläufig)',
+        flowPending: 'Der Restverbrauch ist noch nicht für alle Messintervalle zuverlässig bestimmbar.',
+        flowMismatch: 'An einzelnen Tagen übersteigt die Geräteaufteilung den erfassten Gesamtverbrauch. Prüfe Zeitbezug und überlappende Messstellen.',
+        flowBalanceHint: 'Die vorläufige Bilanzdifferenz ist nur eine rechnerische Differenz der aufgezeichneten Summen, kein bestätigter Messwert und keine zusätzliche Kostenposition.',
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
         editName: 'Gerätenamen bearbeiten', saveName: 'Speichern', resetName: 'Originalnamen wiederherstellen', cancelName: 'Abbrechen',
         aliasError: 'Der Gerätename konnte nicht gespeichert werden. Prüfe deine Berechtigung für die Instanzkonfiguration.',
@@ -429,8 +439,45 @@ function renderStats() {
 }
 
 
+function flowAccounting(data, from, through) {
+    const daily = data?.daily || {};
+    const deviceDays = data?.deviceDays || {};
+    const valid = value => Number.isFinite(value) && value >= 0;
+    let total = null, devices = 0, rest = null, balance = 0;
+    let active = false, incomplete = false, mismatch = false;
+    for (const date of new Set([...Object.keys(daily), ...Object.keys(deviceDays)])) {
+        if (date < from || date > through) continue;
+        const day = daily[date];
+        const records = deviceDays[date] || {};
+        const measured = Object.entries(records).filter(([id, record]) => id !== '@unassigned-house' && valid(record?.kWh))
+            .reduce((sum, [, record]) => sum + record.kWh, 0);
+        const knownRest = valid(records['@unassigned-house']?.kWh) ? records['@unassigned-house'].kWh : null;
+        devices += measured;
+        if (knownRest !== null) rest = (rest ?? 0) + knownRest;
+        const houseDay = day?.houseMeasured === true || day?.houseComparisonIncomplete === true || knownRest !== null;
+        active ||= houseDay;
+        if (valid(day?.kWh) && (day.kWh > 0 || day.totalMeasured === true ||
+            !day.houseComparisonIncomplete && Object.keys(records).length)) {
+            total = (total ?? 0) + day.kWh;
+            if (houseDay) {
+                const gap = day.kWh - measured - (knownRest ?? 0);
+                if (gap > 1e-6) balance += gap;
+                if (gap < -1e-6) mismatch = true;
+            }
+        }
+        if (houseDay && (day?.houseComparisonIncomplete || knownRest === null)) incomplete = true;
+    }
+    const currentDay = data?.ts ? dayKey(data.ts) : null;
+    if (data?.houseAccounting === true && currentDay && currentDay >= from && currentDay <= through) {
+        active = true;
+        if (!daily[currentDay]?.houseMeasured) incomplete = true;
+    }
+    return { active, total, devices, rest, balance, incomplete, mismatch };
+}
+
 function renderFlow(from, through) {
     const target = el('flowChart');
+    const accounting = flowAccounting(snapshot, from, through);
     const names = new Map((snapshot?.devices || []).map(device => [device.aliasKey || device.id, device.name]));
     const rooms = new Map();
     for (const [day, records] of Object.entries(snapshot?.deviceDays || {})) {
@@ -446,11 +493,32 @@ function renderFlow(from, through) {
     }
     const groups = [...rooms].map(([name, devices]) => {
         const entries = [...devices.values()].sort((a, b) => b.kWh - a.kWh);
-        return { name: name === '@unassigned-house' ? words.restName : name || words.unassigned, devices: entries, kWh: entries.reduce((sum, item) => sum + item.kWh, 0) };
+        return { name: name === '@unassigned-house' ? words.flowRest : name || words.unassigned, rest: name === '@unassigned-house', devices: entries, kWh: entries.reduce((sum, item) => sum + item.kWh, 0) };
     }).sort((a, b) => b.kWh - a.kWh);
+    if (accounting.balance > 1e-6) {
+        groups.push({ name: words.flowBalance, provisional: true, kWh: accounting.balance,
+            devices: [{ name: words.flowBalance, kWh: accounting.balance }] });
+    }
     const total = groups.reduce((sum, room) => sum + room.kWh, 0);
+    const summary = node('div', null, 'flow-accounting');
+    if (accounting.active) {
+        for (const [label, value, style] of [
+            [words.flowTotal, accounting.total, ''],
+            [words.flowAssigned, accounting.devices, ''],
+            [words.flowRest, accounting.rest, 'flow-rest'],
+            ...(accounting.balance > 1e-6 ? [[words.flowBalance, accounting.balance, 'flow-provisional']] : []),
+        ]) {
+            const item = node('div', null, 'flow-accounting-item ' + style);
+            item.append(node('span', label, 'tile-label'), node('strong', format(value, 'kWh', 3), 'tile-value'));
+            summary.append(item);
+        }
+    }
+    const notes = [accounting.incomplete && words.flowPending,
+        accounting.mismatch && words.flowMismatch,
+        accounting.balance > 1e-6 && words.flowBalanceHint, words.flowCoverage]
+        .filter(Boolean).map(note => node('p', note, 'note'));
     if (!total) {
-        target.replaceChildren(node('p', words.chartsNoData), node('p', words.flowCoverage, 'note'));
+        target.replaceChildren(...(accounting.active ? [summary] : []), node('p', words.chartsNoData), ...notes);
         return;
     }
 
@@ -475,7 +543,7 @@ function renderFlow(from, through) {
         ctx.fillStyle = color;
         ctx.fill();
     };
-    const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple'].map(chartColor);
+    const palette = ['--chart-green', '--chart-blue', '--chart-purple'].map(chartColor);
     ctx.fillStyle = chartColor('--ink');
     ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, 245);
     ctx.fillRect(15, 40, 10, total * scale);
@@ -487,7 +555,7 @@ function renderFlow(from, through) {
     let deviceY = 40;
     groups.forEach((room, index) => {
         const height = room.kWh * scale;
-        const color = palette[index % palette.length];
+        const color = room.rest ? chartColor('--chart-amber') : room.provisional ? '#8795a5' : palette[index % palette.length];
         const roomLabelY = roomY + height / 2 + 6;
         ribbon(25, sourceY, 300, roomY, height, color + '40');
         ctx.fillStyle = color;
@@ -515,7 +583,7 @@ function renderFlow(from, through) {
     });
     const wrapper = node('div', null, 'flow-surface');
     wrapper.append(canvas);
-    target.replaceChildren(wrapper, detail, node('p', words.flowCoverage, 'note'));
+    target.replaceChildren(...(accounting.active ? [summary] : []), wrapper, detail, ...notes);
 }
 
 function renderHistoryBars(id, points, unit, missing) {

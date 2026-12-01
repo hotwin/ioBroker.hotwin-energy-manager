@@ -310,8 +310,15 @@
             #meterSummary[data-accounting="true"] #meterMetrics,
             .house-remainder .summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+        .flow-accounting { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 8px 0 16px; }
+        .flow-accounting-item { border: 1px solid var(--line); padding: 10px 12px; border-radius: 9px; min-width: 0; }
+        .flow-accounting-item.flow-rest { border-inline-start: 4px solid #b76b13; }
+        .flow-accounting-item.flow-provisional { border-inline-start: 4px solid #8795a5; }
+        .flow-accounting-item .tile-value { font-size: 19px; }
+        #flowPanel[data-view-mode="compact"] .flow-accounting { gap: 6px; margin-bottom: 8px; }
+        #flowPanel[data-view-mode="compact"] .flow-accounting-item { padding: 6px 9px; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-house2"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-flow3"></script>
 </head>
 <body>
 <main>
