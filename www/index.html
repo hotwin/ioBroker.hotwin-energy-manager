@@ -333,8 +333,10 @@
         .analysis-phase-controls label { display: flex; align-items: center; gap: 5px; }
         .analysis-phase-controls input { accent-color: var(--teal); }
         .analysis-phase-controls small { color: var(--muted); }
+        #navigation a[href="#updates"]:not([hidden]) { color: var(--teal); font-weight: 700; }
+        #navigation a[href="#updates"]:not([hidden])::before { content: '●'; margin-inline-end: 6px; font-size: 10px; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-analysis2"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-updates1"></script>
 </head>
 <body>
 <main>
@@ -621,7 +623,7 @@
     </section>
     <section id="updates" data-page hidden>
         <h2 data-text="updates"></h2>
-        <div id="updatesPanel" data-view-mode="normal" class="surface"><p id="installed"></p>
+        <div id="updatesPanel" data-view-mode="normal" class="surface"><h3 data-text="updateAvailable"></h3><p id="installed"></p><p><strong id="availableVersion"></strong></p><p class="note" data-text="updateNotice"></p>
             <div class="project-links">
                 <a href="https://github.com/hotwin/ioBroker.hotwin-energy-manager/releases" target="_blank" rel="noopener noreferrer" data-text="releases"></a>
                 <a href="https://github.com/hotwin/ioBroker.hotwin-energy-manager/blob/main/README.md#changelog" target="_blank" rel="noopener noreferrer" data-text="projectChangelog"></a>

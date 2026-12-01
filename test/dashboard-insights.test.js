@@ -152,3 +152,24 @@ test('main meter overview separates total metrics from the remainder and retains
     assert.ok(source.includes("format(freshPower ? meter.unassignedW : null, 'W')"));
     assert.ok(source.includes("el('houseCoverage').hidden = !accounting || share === null"));
 });
+
+test('updates navigation is only visible for a confirmed update and respects hidden settings', () => {
+    const { get, apply, select } = renderer('de');
+    const link = get('navigation').children.find(item => item.hash === '#updates');
+    apply(null);
+    select('#updates');
+    assert.equal(link.hidden, true);
+    assert.equal(get('overview').hidden, false);
+    apply(null, { available: true, latest: '0.6.3' });
+    select('#updates');
+    assert.equal(link.hidden, false);
+    assert.equal(link.textContent, 'Update verfügbar');
+    assert.equal(get('updates').hidden, false);
+    apply({ panels: { updatesPanel: 'hidden' } }, { available: true, latest: '0.6.3' });
+    select('#updates');
+    assert.equal(link.hidden, true);
+    apply(null, null);
+    select('#updates');
+    assert.equal(link.hidden, true);
+    assert.equal(get('overview').hidden, false);
+});

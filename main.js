@@ -11,6 +11,7 @@ const energyInsights = require('./lib/energy-insights');
 const costManager = require('./lib/cost-manager');
 const { priceSnapshot, normalizePriceFeed, normalizeEnergyCharts, marketFeed } = require('./lib/prices');
 const { version } = require('./package.json');
+const { checkUpdate } = require('./lib/update-check');
 const { instanceObjects } = require('./io-package.json');
 
 const priceRetryMs = 60_000;
@@ -108,9 +109,11 @@ class EnergyManager extends utils.Adapter {
         this.stopping = true;
         if (this.timer) this.clearTimeout(this.timer);
         this.priceRequest?.abort();
+        this.updateRequest?.abort();
         await this.pending;
         await this.dailyHistoryTask;
         await this.liveHistoryTask;
+        await this.updateTask;
         await this.clearStatus().catch(() => {});
     }
 
@@ -227,7 +230,23 @@ class EnergyManager extends utils.Adapter {
             .finally(() => { this.dailyHistoryTask = null; });
     }
 
+    refreshUpdateStatus() {
+        if (this.stopping || this.updateTask || Date.now() < (this.nextUpdatePoll || 0)) return;
+        this.updateRequest = new AbortController();
+        const timeout = this.setTimeout(() => this.updateRequest?.abort(), 4000);
+        // Keep the registry check independent of the measurement cycle.
+        this.updateTask = checkUpdate(version, this.updateRequest.signal).then(result => {
+            this.availableUpdate = result;
+        }).finally(() => {
+            this.clearTimeout(timeout);
+            this.updateRequest = null;
+            this.updateTask = null;
+            this.nextUpdatePoll = Date.now() + 6 * 3600000;
+        });
+    }
+
     async collect() {
+        this.refreshUpdateStatus();
         const externalPrices = this.config.marketPriceSource === 'state';
         const provider = marketFeed(this.config.marketPriceSource, Date.now());
         if (!externalPrices) await this.refreshPrices(provider);
@@ -312,7 +331,7 @@ class EnergyManager extends utils.Adapter {
             displayTariff: show(tariffCt, 'ct/kWh'),
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
-            snapshot: JSON.stringify({ ts: now, version, devices, houseMeter, solar, totalPower, houseAccounting: accountFromHouse, marketSource, marketCt, tariffCt, currentPrice,
+            snapshot: JSON.stringify({ ts: now, version, update: this.availableUpdate ?? null, devices, houseMeter, solar, totalPower, houseAccounting: accountFromHouse, marketSource, marketCt, tariffCt, currentPrice,
                 prices: prices.filter(item => item.end_timestamp > now),
                 insights, costs,
                 dashboardView: {

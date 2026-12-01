@@ -167,6 +167,7 @@ const translations = {
         stale: 'Last available snapshot', offline: 'Disconnected', connectionError: 'Could not read ioBroker data',
         socketError: 'The ioBroker socket client could not be loaded', installed: 'Installed version',
         projectResponsible: 'Responsible:', projectChangelog: 'Changelog', projectIssues: 'Report a bug or suggest a feature', projectReleases: 'Releases',
+        updateAvailable: 'Update available', updateVersion: 'Available version', updateNotice: 'A newer stable version is available. Review its release notes before installing it through ioBroker Admin or the documented installation procedure.',
         releases: 'View releases and changelog', excluded: 'Excluded', enum: 'Energy measurement enum',
         manual: 'Manual', shelly: 'Shelly', priced: 'priced', instance: 'ioBroker instance',
     },
@@ -336,6 +337,7 @@ const translations = {
         stale: 'Letzter verfügbarer Messstand', offline: 'Verbindung getrennt', connectionError: 'ioBroker-Daten konnten nicht gelesen werden',
         socketError: 'Der ioBroker-Socket-Client konnte nicht geladen werden', installed: 'Installierte Version',
         projectResponsible: 'Verantwortlich:', projectChangelog: 'Änderungsprotokoll', projectIssues: 'Fehler melden oder Verbesserung vorschlagen', projectReleases: 'Releases',
+        updateAvailable: 'Update verfügbar', updateVersion: 'Verfügbare Version', updateNotice: 'Eine neuere stabile Version ist verfügbar. Prüfe die Versionshinweise vor der Installation über ioBroker Admin oder den dokumentierten Installationsweg.',
         releases: 'Versionen und Änderungsprotokoll ansehen', excluded: 'Ausgeschlossen', enum: 'Aufzählung Strommessung',
         manual: 'Manuell', shelly: 'Shelly', priced: 'bewertet', instance: 'ioBroker-Instanz',
     },
@@ -346,7 +348,8 @@ const params = new URLSearchParams(location.search);
 const adminTab = location.pathname.endsWith('/tab.html');
 const pages = ['overview', 'devices', 'rooms', 'statistics', 'analysis', 'prices', 'costs', 'contract', 'updates'];
 const pagePanels = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"analysis":["analysisPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
-let visiblePages = pages.slice();
+let visiblePages = pages.filter(page => page !== 'updates');
+let updateVisible = false;
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
@@ -397,6 +400,7 @@ function selectPage() {
     el('dashboardEmpty').hidden = visiblePages.length > 0;
     for (const link of nav.children) {
         link.hidden = !visiblePages.includes(link.hash.slice(1));
+        if (link.hash === '#updates') link.textContent = updateVisible ? words.updateAvailable : words.updates;
         if (active && link.hash === '#' + active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
@@ -1115,7 +1119,7 @@ function normalizeInsightsMode(value) {
     return ['normal', 'compact', 'hidden'].includes(value) ? value : 'normal';
 }
 
-function applyDashboardView(view) {
+function applyDashboardView(view, update = null) {
     const defaultMode = view?.defaultMode === 'compact' ? 'compact' : 'normal';
     const modeFor = id => {
         const mode = view?.panels?.[id];
@@ -1123,7 +1127,8 @@ function applyDashboardView(view) {
     };
     insightsMode = modeFor('energyInsights');
     for (const id of dashboardPanels) el(id).dataset.viewMode = modeFor(id);
-    visiblePages = pages.filter(page => pagePanels[page].some(id => modeFor(id) !== 'hidden'));
+    updateVisible = update?.available === true && typeof update.latest === 'string' && /^\d+\.\d+\.\d+$/.test(update.latest);
+    visiblePages = pages.filter(page => (page !== 'updates' || updateVisible) && pagePanels[page].some(id => modeFor(id) !== 'hidden'));
 }
 
 function renderInsights(insights, now) {
@@ -1433,7 +1438,7 @@ el('costExport').addEventListener('click', () => {
 
 function render() {
     const data = snapshot || {};
-    applyDashboardView(data.dashboardView);
+    applyDashboardView(data.dashboardView, data.update);
     selectPage();
     el('solarSection').hidden = !data.solar;
     cards('solarCards', [
@@ -1469,6 +1474,7 @@ function render() {
         [words.contractStart, contract.start || '–'],
     ]);
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
+    el('availableVersion').textContent = words.updateVersion + ' · ' + (updateVisible ? data.update.latest : '–');
     renderStats();
     renderAnalysis();
     renderCosts();
