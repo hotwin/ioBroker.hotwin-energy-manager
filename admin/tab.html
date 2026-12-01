@@ -103,6 +103,20 @@
         .insights-bar-row small:last-child { text-align: end; }
         .insights-bar.actual { accent-color: var(--chart-green); }
         .insights-bar.average { accent-color: var(--chart-blue); }
+        .overview-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+        .overview-heading h2 { margin: 0; }
+        .overview-options { border: 1px solid var(--line); background: var(--paper); border-radius: 9px; padding: 6px 10px; }
+        .overview-options summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); }
+        .overview-options label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+        #energyInsights[data-mode="compact"] { padding: 10px; }
+        #energyInsights[data-mode="compact"] h2 { font-size: 17px; margin-bottom: 6px; }
+        #energyInsights[data-mode="compact"] .insights-status-line { margin-bottom: 8px; }
+        #energyInsights[data-mode="compact"] .insights-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+        #energyInsights[data-mode="compact"] .insights-grid article { padding: 8px; border-radius: 8px; gap: 3px; }
+        #energyInsights[data-mode="compact"] .insights-grid article p { font-size: 12px; }
+        #energyInsights[data-mode="compact"] .insights-grid .value { font-size: 18px; }
+        #energyInsights[data-mode="compact"] .insights-grid article small, #energyInsights[data-mode="compact"] .insights-horizon { font-size: 11px; }
+        #energyInsights[data-mode="compact"] .insights-horizon { margin-top: 4px; }
         .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 12px; }
         .flow-surface { overflow: auto; }
         .flow-surface canvas { width: 100%; min-width: 620px; display: block; }
@@ -236,7 +250,7 @@
         }
         .brand-icon img { width: 92%; height: 92%; object-fit: contain; }
     </style>
-    <script defer src="dashboard.js?v=0.4.0-beta.1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.4"></script>
 </head>
 <body>
 <main>
@@ -255,7 +269,20 @@
     </header>
     <nav id="navigation" aria-label="Energy Manager"></nav>
     <section id="overview" data-page>
-        <h2 data-text="overview"></h2>
+        <div class="overview-heading">
+            <h2 data-text="overview"></h2>
+            <details class="overview-options">
+                <summary data-text="insightsView"></summary>
+                <label for="insightsMode">
+                    <span data-text="insightsView"></span>
+                    <select id="insightsMode">
+                        <option value="normal" data-text="insightsNormal"></option>
+                        <option value="compact" data-text="insightsCompact"></option>
+                        <option value="hidden" data-text="insightsHidden"></option>
+                    </select>
+                </label>
+            </details>
+        </div>
         <div class="summary-grid">
             <section id="meterSummary" class="surface summary-panel" hidden>
                 <h3 data-text="houseMeter"></h3>

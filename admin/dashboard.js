@@ -49,6 +49,7 @@ const translations = {
         priceValidity: (start, end) => `Valid from ${start} until ${end}`,
         priceAwaiting: 'Waiting for prices for the current interval.',
         insightsTitle: 'Energy insights',
+        insightsView: 'Energy insights display', insightsNormal: 'Normal', insightsCompact: 'Compact', insightsHidden: 'Hidden',
         insightsWaiting: 'The comparison needs a reading from yesterday and at least three of the seven preceding days.',
         twoHourWindow: 'Cheapest two-hour window', solarHeading: 'Solar and battery',
         solarPower: 'Solar generation', feedInPower: 'Grid feed-in', batterySoc: 'Battery state of charge',
@@ -167,6 +168,7 @@ const translations = {
         priceValidity: (start, end) => `Gültig von ${start} bis ${end}`,
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
         insightsTitle: 'Stromverbrauch im Blick',
+        insightsView: 'Verbrauchsanzeige', insightsNormal: 'Normal', insightsCompact: 'Kompakt', insightsHidden: 'Ausgeblendet',
         insightsWaiting: 'Für den Vergleich fehlen Messwerte von gestern oder von mindestens drei der sieben Tage davor.',
         twoHourWindow: 'Günstigstes Zwei-Stunden-Fenster', solarHeading: 'PV und Speicher',
         solarPower: 'PV-Erzeugung', feedInPower: 'Netzeinspeisung', batterySoc: 'Batterieladestand',
@@ -251,6 +253,8 @@ let words = translations.en;
 let snapshot;
 let displayStatus = 'waiting';
 let overviewDeadline;
+let insightsMode = 'normal';
+const insightsStorageKey = 'hotwin-energy-manager.insightsMode';
 
 function node(tag, value, className) {
     const item = document.createElement(tag);
@@ -699,9 +703,32 @@ function insightInterval(value) {
     }).format(value);
 }
 
+function normalizeInsightsMode(value) {
+    return ['normal', 'compact', 'hidden'].includes(value) ? value : 'normal';
+}
+
+function readInsightsMode() {
+    try {
+        return normalizeInsightsMode(localStorage.getItem(insightsStorageKey));
+    } catch {
+        return 'normal';
+    }
+}
+
+function setInsightsMode(value) {
+    insightsMode = normalizeInsightsMode(value);
+    try {
+        localStorage.setItem(insightsStorageKey, insightsMode);
+    } catch { /* optional browser storage */ }
+    el('insightsMode').value = insightsMode;
+    renderInsights(snapshot?.insights, Date.now());
+}
+
 function renderInsights(insights, now) {
-    el('energyInsights').hidden = !insights;
-    if (!insights) return;
+    const section = el('energyInsights');
+    section.dataset.mode = insightsMode;
+    section.hidden = !insights || insightsMode === 'hidden';
+    if (section.hidden) return;
     const { comparison, cheapest, cheapestTwoHours } = insights;
     const valid = comparison && Number.isFinite(comparison.kWh) && comparison.kWh >= 0 &&
         Number.isFinite(comparison.average) && comparison.average >= 0 &&
@@ -729,10 +756,10 @@ function renderInsights(insights, now) {
         priceCard(words.twoHourWindow, cheapestTwoHours, words.insightsWindowMissing),
     ]);
     const chart = el('insightsBars');
-    chart.hidden = !valid;
+    chart.hidden = !valid || insightsMode === 'compact';
     const rows = el('insightsBarRows');
     rows.replaceChildren();
-    if (valid) {
+    if (!chart.hidden) {
         const maximum = Math.max(comparison.kWh, comparison.average) || 1;
         for (const [label, value, type] of [
             [words.insightsYesterday, comparison.kWh, 'actual'],
@@ -1373,6 +1400,9 @@ applyTheme();
 
 window.addEventListener('hashchange', selectPage);
 el('period').addEventListener('change', renderStats);
+insightsMode = readInsightsMode();
+el('insightsMode').value = insightsMode;
+el('insightsMode').addEventListener('change', () => setInsightsMode(el('insightsMode').value));
 contractForm.hidden = !adminTab;
 el('contractWebHint').hidden = adminTab;
 translate();

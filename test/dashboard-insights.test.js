@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../admin/dashboard.js'), 'utf8');
 const markup = fs.readFileSync(path.join(__dirname, '../admin/tab.html'), 'utf8');
 
-function renderer(lang) {
+function renderer(lang, storage = new Map()) {
     const elements = new Map();
     function make() {
         return {
@@ -27,6 +27,7 @@ function renderer(lang) {
     const context = vm.createContext({
         document: { createElement: make, getElementById },
         location: { search: '', pathname: '/tab.html' }, URLSearchParams,
+        localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     });
     const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
     vm.runInContext(
@@ -36,7 +37,7 @@ function renderer(lang) {
         '\nlanguage = ' + JSON.stringify(lang) + '; words = translations[language];',
         context,
     );
-    return { render: context.renderInsights, get: getElementById };
+    return { render: context.renderInsights, get: getElementById, setMode: context.setInsightsMode, readMode: context.readInsightsMode };
 }
 
 const now = Date.parse('2026-12-01T12:00:00Z');
@@ -68,4 +69,32 @@ test('missing comparison and expired prices are not displayed as zero', () => {
     assert.equal(get('insightsBars').hidden, false);
     render(null, now);
     assert.equal(get('energyInsights').hidden, true);
+});
+
+test('normal, compact and hidden display modes remain reversible and are saved', () => {
+    const storage = new Map();
+    const { render, get, setMode, readMode } = renderer('de', storage);
+    const data = { comparison, cheapest, cheapestTwoHours: null };
+    render(data, now);
+    assert.equal(get('energyInsights').dataset.mode, 'normal');
+    assert.equal(get('insightsBars').hidden, false);
+    setMode('compact');
+    render(data, now);
+    assert.equal(get('energyInsights').hidden, false);
+    assert.equal(get('energyInsights').dataset.mode, 'compact');
+    assert.equal(get('insightsCards').children.length, 4);
+    assert.equal(get('insightsBars').hidden, true);
+    assert.equal(readMode(), 'compact');
+    assert.equal(renderer('de', storage).readMode(), 'compact');
+    setMode('hidden');
+    render(data, now);
+    assert.equal(get('energyInsights').hidden, true);
+    assert.equal(get('insightsMode').value, 'hidden');
+    setMode('normal');
+    render(data, now);
+    assert.equal(get('energyInsights').hidden, false);
+    assert.equal(get('insightsBars').hidden, false);
+    setMode('invalid');
+    assert.equal(readMode(), 'normal');
+    assert.ok(markup.indexOf('id="insightsMode"') < markup.indexOf('id="energyInsights"'));
 });
