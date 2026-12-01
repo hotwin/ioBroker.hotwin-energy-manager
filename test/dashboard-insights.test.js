@@ -37,7 +37,8 @@ function renderer(lang, storage = new Map()) {
         '\nlanguage = ' + JSON.stringify(lang) + '; words = translations[language];',
         context,
     );
-    return { render: context.renderInsights, get: getElementById, setMode: context.setInsightsMode, readMode: context.readInsightsMode };
+    return { render: context.renderInsights, get: getElementById, setMode: context.setInsightsMode, readMode: context.readInsightsMode,
+        setPanel: context.setDashboardPanelMode, readPanel: context.readDashboardPanelMode, setAll: context.setAllDashboardModes };
 }
 
 const now = Date.parse('2026-12-01T12:00:00Z');
@@ -97,4 +98,26 @@ test('normal, compact and hidden display modes remain reversible and are saved',
     setMode('invalid');
     assert.equal(readMode(), 'normal');
     assert.ok(markup.indexOf('id="insightsMode"') < markup.indexOf('id="energyInsights"'));
+});
+
+test('dashboard panels have independent saved modes and reversible bulk controls', () => {
+    const storage = new Map();
+    const { get, setPanel, readPanel, setAll, readMode } = renderer('de', storage);
+    setPanel('meterSummary', 'hidden');
+    setPanel('roomCards', 'compact');
+    assert.equal(get('meterSummary').dataset.viewMode, 'hidden');
+    assert.equal(get('roomCards').dataset.viewMode, 'compact');
+    assert.equal(get('meterSummary').hidden, false, 'view mode must not overwrite data availability');
+    assert.equal(readPanel('meterSummary'), 'hidden');
+    assert.equal(renderer('de', storage).readPanel('roomCards'), 'compact');
+    setAll('compact');
+    assert.equal(get('meterSummary').dataset.viewMode, 'compact');
+    assert.equal(get('contractForm').dataset.viewMode, 'compact');
+    assert.equal(readMode(), 'compact');
+    setAll('normal');
+    assert.equal(readPanel('meterSummary'), 'normal');
+    assert.equal(readMode(), 'normal');
+    setPanel('roomCards', 'invalid');
+    assert.equal(get('roomCards').dataset.viewMode, 'normal');
+    assert.ok(markup.indexOf('class="overview-options dashboard-options"') < markup.indexOf('id="navigation"'));
 });

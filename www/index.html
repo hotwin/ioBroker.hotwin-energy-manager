@@ -249,8 +249,31 @@
             .app-header .header-actions { width: 100%; justify-content: space-between; }
         }
         .brand-icon img { width: 92%; height: 92%; object-fit: contain; }
+        .dashboard-options { margin-bottom: 12px; }
+        .dashboard-view-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+        .dashboard-view-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; align-items: start; }
+        .dashboard-view-grid fieldset { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 8px; }
+        .dashboard-view-grid legend { font-weight: 650; color: var(--ink); }
+        .dashboard-view-grid label { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+        .dashboard-view-grid select { max-width: 100%; }
+        [data-view-mode="hidden"] { display: none !important; }
+        [data-view-mode="compact"].surface, [data-view-mode="compact"] .surface,
+        [data-view-mode="compact"] article { padding: 9px; border-radius: 9px; }
+        [data-view-mode="compact"] h2 { font-size: 17px; margin-bottom: 6px; }
+        [data-view-mode="compact"] h3 { font-size: 15px; }
+        [data-view-mode="compact"] .value, [data-view-mode="compact"] .tile-value { font-size: 17px; }
+        [data-view-mode="compact"].grid, [data-view-mode="compact"] .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%,145px),1fr)); gap: 6px; }
+        [data-view-mode="compact"].room-grid, [data-view-mode="compact"]#deviceGroups { grid-template-columns: repeat(auto-fit, minmax(min(100%,210px),1fr)); gap: 6px; }
+        [data-view-mode="compact"] th, [data-view-mode="compact"] td { padding: 5px 7px; }
+        [data-view-mode="compact"] .note { margin-block: 5px; }
+        [data-view-mode="compact"] .room-power { margin: 6px 0; }
+        [data-view-mode="compact"] .room-device-list li { padding: 3px 0; }
+        [data-view-mode="compact"] .stats-column { grid-template-rows: auto 5rem auto; }
+        [data-view-mode="compact"] .contract-fields { gap: 6px; }
+        [data-view-mode="compact"].overview-chart { margin-top: 8px; }
+        [data-view-mode="compact"] #priceChart { max-height: 150px; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.4"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.5"></script>
 </head>
 <body>
 <main>
@@ -267,33 +290,70 @@
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
     </header>
+    <details class="overview-options dashboard-options">
+        <summary data-text="dashboardView"></summary>
+        <p class="note" data-text="dashboardViewHint"></p>
+        <div class="dashboard-view-actions">
+            <button type="button" class="github-button" id="dashboardNormal" data-text="dashboardAllNormal"></button>
+            <button type="button" class="github-button" id="dashboardCompact" data-text="dashboardAllCompact"></button>
+        </div>
+        <div class="dashboard-view-grid">
+            <fieldset><legend data-text="overview"></legend>
+                <label><span data-text="houseMeter"></span><select id="view-meterSummary"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="measuredDevices"></span><select id="view-deviceSummaryPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="prices"></span><select id="view-priceSummaryPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="solarHeading"></span><select id="view-solarSection"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="insightsTitle"></span><select id="insightsMode"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="energyFlow"></span><select id="view-flowPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="hourlyUsage"></span><select id="view-hourPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="weeklyCosts"></span><select id="view-weekCostPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="priceHistory"></span><select id="view-priceHistoryPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="devices"></legend>
+                <label><span data-text="devices"></span><select id="view-deviceGroups"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="rooms"></legend>
+                <label><span data-text="rooms"></span><select id="view-roomCards"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="statistics"></legend>
+                <label><span data-text="statistics"></span><select id="view-statisticsPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="prices"></legend>
+                <label><span data-text="prices"></span><select id="view-priceTablePanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="costs"></legend>
+                <label><span data-text="costs"></span><select id="view-costCards"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="costProjection"></span><select id="view-costProjectionPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="costSeven"></span><select id="view-costSevenPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="energySeven"></span><select id="view-energySevenPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="costBudget"></span><select id="view-budgetPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="deviceComparison"></span><select id="view-deviceComparisonPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="paybackTitle"></span><select id="view-paybackPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="costExport"></span><select id="view-exportPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="contract"></legend>
+                <label><span data-text="contract"></span><select id="view-contractCards"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+                <label><span data-text="contractFormView"></span><select id="view-contractForm"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+            <fieldset><legend data-text="updates"></legend>
+                <label><span data-text="updates"></span><select id="view-updatesPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
+            </fieldset>
+        </div>
+    </details>
     <nav id="navigation" aria-label="Energy Manager"></nav>
     <section id="overview" data-page>
-        <div class="overview-heading">
-            <h2 data-text="overview"></h2>
-            <details class="overview-options">
-                <summary data-text="insightsView"></summary>
-                <label for="insightsMode">
-                    <span data-text="insightsView"></span>
-                    <select id="insightsMode">
-                        <option value="normal" data-text="insightsNormal"></option>
-                        <option value="compact" data-text="insightsCompact"></option>
-                        <option value="hidden" data-text="insightsHidden"></option>
-                    </select>
-                </label>
-            </details>
-        </div>
+        <h2 data-text="overview"></h2>
         <div class="summary-grid">
-            <section id="meterSummary" class="surface summary-panel" hidden>
+            <section id="meterSummary" data-view-mode="normal" class="surface summary-panel" hidden>
                 <h3 data-text="houseMeter"></h3>
                 <div id="meterMetrics" class="summary-metrics"></div>
                 <small id="meterStatus" class="summary-note" hidden></small>
             </section>
-            <section class="surface summary-panel">
+            <section id="deviceSummaryPanel" data-view-mode="normal" class="surface summary-panel">
                 <h3 data-text="measuredDevices"></h3>
                 <div id="deviceMetrics" class="summary-metrics"></div>
             </section>
-            <section class="surface summary-panel">
+            <section id="priceSummaryPanel" data-view-mode="normal" class="surface summary-panel">
                 <h3 data-text="prices"></h3>
                 <div id="priceMetrics" class="summary-metrics"></div>
                 <small id="priceValidity" class="summary-note"></small>
@@ -305,7 +365,7 @@
                 </details>
             </section>
         </div>
-        <section id="solarSection" class="surface overview-chart" hidden>
+        <section id="solarSection" data-view-mode="normal" class="surface overview-chart" hidden>
             <h2 data-text="solarHeading"></h2>
             <div id="solarCards" class="grid"></div>
         </section>
@@ -322,7 +382,7 @@
                 <div id="insightsBarRows"></div>
             </div>
         </div>
-        <div class="surface overview-chart">
+        <div id="flowPanel" data-view-mode="normal" class="surface overview-chart">
             <div class="stats-header">
                 <h2 data-text="energyFlow"></h2>
                 <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
@@ -330,10 +390,10 @@
             <div id="flowChart"></div>
         </div>
         <div class="chart-grid">
-            <div class="surface"><h2 data-text="hourlyUsage"></h2><div id="hourChart"></div></div>
-            <div class="surface"><h2 data-text="weeklyCosts"></h2><div id="costChart"></div></div>
+            <div id="hourPanel" data-view-mode="normal" class="surface"><h2 data-text="hourlyUsage"></h2><div id="hourChart"></div></div>
+            <div id="weekCostPanel" data-view-mode="normal" class="surface"><h2 data-text="weeklyCosts"></h2><div id="costChart"></div></div>
         </div>
-        <div class="surface overview-chart">
+        <div id="priceHistoryPanel" data-view-mode="normal" class="surface overview-chart">
             <h2 data-text="priceHistory"></h2>
             <p class="note price-legend">
                 <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
@@ -347,7 +407,7 @@
     <section id="devices" data-page hidden>
         <h2 data-text="devices"></h2><p class="note" data-text="deviceHint"></p>
         <p class="note" data-text="coverage"></p>
-        <div id="deviceGroups"></div>
+        <div id="deviceGroups" data-view-mode="normal"></div>
         <template id="deviceGroupTemplate">
             <details class="surface device-group">
                 <summary></summary>
@@ -372,18 +432,18 @@
         </form>
     </dialog>
     <section id="rooms" data-page hidden>
-        <h2 data-text="rooms"></h2><div id="roomCards" class="room-grid"></div>
+        <h2 data-text="rooms"></h2><div id="roomCards" data-view-mode="normal" class="room-grid"></div>
     </section>
     <section id="statistics" data-page hidden>
         <h2 data-text="statistics"></h2>
-        <div class="surface">
+        <div id="statisticsPanel" data-view-mode="normal" class="surface">
             <div class="stats-header"><strong id="statsTotal"></strong><label><span data-text="period"></span> <select id="period"></select></label></div>
             <div id="statsBars"></div><p class="note" data-text="costHint"></p>
         </div>
     </section>
     <section id="prices" data-page hidden>
         <h2 data-text="prices"></h2><p class="note" data-text="priceHint"></p>
-        <div class="surface scroll"><table>
+        <div id="priceTablePanel" data-view-mode="normal" class="surface scroll"><table>
             <thead><tr><th data-text="start"></th><th data-text="end"></th><th data-text="market"></th><th data-text="tariff"></th></tr></thead>
             <tbody id="priceRows"></tbody>
         </table></div>
@@ -391,24 +451,24 @@
     <section id="costs" data-page hidden>
         <h2 data-text="costs"></h2>
         <p class="note" data-text="costScope"></p>
-        <div class="grid" id="costCards"></div>
-        <div class="surface overview-chart">
+        <div class="grid" id="costCards" data-view-mode="normal"></div>
+        <div id="costProjectionPanel" data-view-mode="normal" class="surface overview-chart">
             <h2 data-text="costProjection"></h2>
             <p id="costCoverage" class="note"></p>
             <div class="grid" id="costForecastCards"></div>
             <p class="note" data-text="forecastHint"></p>
         </div>
         <div class="chart-grid">
-            <div class="surface">
+            <div id="costSevenPanel" data-view-mode="normal" class="surface">
                 <h2 data-text="costSeven"></h2>
                 <div id="costSevenBars"></div>
             </div>
-            <div class="surface">
+            <div id="energySevenPanel" data-view-mode="normal" class="surface">
                 <h2 data-text="energySeven"></h2>
                 <div id="energySevenBars"></div>
             </div>
         </div>
-        <div class="surface overview-chart">
+        <div id="budgetPanel" data-view-mode="normal" class="surface overview-chart">
             <h2 data-text="costBudget"></h2>
             <div class="contract-fields">
                 <label><span data-text="costBudgetInput"></span><input id="costBudgetInput" type="number" min="0" max="1000000" step="0.01"></label>
@@ -418,14 +478,14 @@
             <div class="grid" id="costBudgetCards"></div>
             <p class="note" id="costBudgetStatus" role="status" hidden></p>
         </div>
-        <div class="surface overview-chart">
+        <div id="deviceComparisonPanel" data-view-mode="normal" class="surface overview-chart">
             <div class="stats-header">
                 <h2 data-text="deviceComparison"></h2>
                 <label><span data-text="period"></span> <select id="costDevicePeriod"></select></label>
             </div>
             <div class="scroll"><table><thead><tr><th data-text="deviceComparison"></th><th data-text="deviceEnergy"></th><th data-text="deviceCost"></th><th data-text="measuredDays"></th><th data-text="energyPerDay"></th><th data-text="devicePriceCoverage"></th></tr></thead><tbody id="costDeviceRows"></tbody></table></div>
         </div>
-        <div class="surface overview-chart">
+        <div id="paybackPanel" data-view-mode="normal" class="surface overview-chart">
             <h2 data-text="paybackTitle"></h2>
             <div class="contract-fields">
                 <label><span data-text="paybackCost"></span><input id="paybackCost" type="number" min="0" step="0.01"></label>
@@ -433,16 +493,16 @@
             </div>
             <p class="note" id="paybackResult" role="status"></p>
         </div>
-        <div class="surface overview-chart">
+        <div id="exportPanel" data-view-mode="normal" class="surface overview-chart">
             <button id="costExport" type="button" class="github-button" data-text="costExport"></button>
             <p class="note" data-text="costExportHint"></p>
         </div>
     </section>
     <section id="contract" data-page hidden>
-        <h2 data-text="contract"></h2><div id="contractCards" class="grid"></div>
+        <h2 data-text="contract"></h2><div id="contractCards" data-view-mode="normal" class="grid"></div>
         <p class="note" id="tariffStatus" role="status"></p>
         <p class="note" id="contractWebHint" data-text="contractWebHint" hidden></p>
-        <form class="surface" id="contractForm" hidden>
+        <form class="surface" id="contractForm" data-view-mode="normal" hidden>
             <fieldset disabled>
                 <legend class="note" data-text="contractHint"></legend>
                 <div class="contract-fields">
@@ -475,7 +535,7 @@
     </section>
     <section id="updates" data-page hidden>
         <h2 data-text="updates"></h2>
-        <div class="surface"><p id="installed"></p>
+        <div id="updatesPanel" data-view-mode="normal" class="surface"><p id="installed"></p>
             <div class="project-links">
                 <a href="https://github.com/hotwin/ioBroker.hotwin-energy-manager/releases" target="_blank" rel="noopener noreferrer" data-text="releases"></a>
                 <a href="https://github.com/hotwin/ioBroker.hotwin-energy-manager/blob/main/README.md#changelog" target="_blank" rel="noopener noreferrer" data-text="projectChangelog"></a>
