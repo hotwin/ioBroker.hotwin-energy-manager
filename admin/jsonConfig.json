@@ -1,448 +1,1162 @@
 {
-    "type": "tabs",
-    "i18n": true,
-    "items": {
-        "storage": {
-            "type": "panel",
-            "label": "settings_storage",
-            "items": {
-                "storageInstance": {
-                    "type": "instance",
-                    "adapter": "",
-                    "adapters": [
-                        "history",
-                        "influxdb",
-                        "sql"
-                    ],
-                    "allowDeactivate": true,
-                    "label": "storageInstance",
-                    "help": "storageInstanceHelp",
-                    "xs": 12,
-                    "md": 8,
-                    "sm": 12,
-                    "lg": 8,
-                    "xl": 8
-                }
-            }
-        },
-        "measurement": {
-            "type": "panel",
-            "label": "settings_measurement",
-            "items": {
-                "mainMeterHeading": {
-                    "type": "header",
-                    "text": "mainMeterHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "housePowerId": {
-                    "type": "objectId",
-                    "label": "housePowerId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "houseEnergyId": {
-                    "type": "objectId",
-                    "label": "houseEnergyId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "compareHousePower": {
-                    "type": "checkbox",
-                    "label": "compareHousePower",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "solarSettingsHeading": {
-                    "type": "header",
-                    "text": "solarSettingsHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "solarPowerId": {
-                    "type": "objectId",
-                    "label": "solarPowerId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "feedInPowerId": {
-                    "type": "objectId",
-                    "label": "feedInPowerId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "batterySocId": {
-                    "type": "objectId",
-                    "label": "batterySocId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                }
-            }
-        },
-        "devices": {
-            "type": "panel",
-            "label": "settings_devices",
-            "items": {
-                "discoveryHeading": {
-                    "type": "header",
-                    "text": "discoveryHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "autoShelly": {
-                    "type": "checkbox",
-                    "label": "autoShelly",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "manualSourcesHeading": {
-                    "type": "header",
-                    "text": "manualSourcesHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "sources": {
-                    "type": "table",
-                    "label": "sources",
-                    "items": [
-                        {
-                            "type": "text",
-                            "attr": "name",
-                            "title": "source_name"
-                        },
-                        {
-                            "type": "text",
-                            "attr": "room",
-                            "title": "source_room"
-                        },
-                        {
-                            "type": "objectId",
-                            "attr": "powerId",
-                            "title": "source_powerId"
-                        },
-                        {
-                            "type": "objectId",
-                            "attr": "energyId",
-                            "title": "source_energyId"
-                        },
-                        {
-                            "type": "select",
-                            "attr": "unit",
-                            "title": "source_unit",
-                            "options": [
-                                {
-                                    "label": "Wh",
-                                    "value": "Wh"
-                                },
-                                {
-                                    "label": "kWh",
-                                    "value": "kWh"
-                                }
-                            ]
-                        },
-                        {
-                            "type": "checkbox",
-                            "attr": "exclude",
-                            "title": "source_exclude"
-                        }
-                    ],
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                }
-            }
-        },
-        "tariff": {
-            "type": "panel",
-            "label": "settings_tariff",
-            "items": {
-                "marketSourceHeading": {
-                    "type": "header",
-                    "text": "marketSourceHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "marketPriceSource": {
-                    "type": "select",
-                    "label": "marketPriceSource",
-                    "options": [
-                        {
-                            "label": "aWATTar DE",
-                            "value": "awattar"
-                        },
-                        {
-                            "label": "aWATTar AT",
-                            "value": "awattarAt"
-                        },
-                        {
-                            "label": "Energy-Charts · DE-LU",
-                            "value": "energyCharts:DE-LU"
-                        },
-                        {
-                            "label": "Energy-Charts · AT",
-                            "value": "energyCharts:AT"
-                        },
-                        {
-                            "label": "Energy-Charts · CH",
-                            "value": "energyCharts:CH"
-                        },
-                        {
-                            "label": "Energy-Charts · FR",
-                            "value": "energyCharts:FR"
-                        },
-                        {
-                            "label": "Energy-Charts · NL",
-                            "value": "energyCharts:NL"
-                        },
-                        {
-                            "label": "Energy-Charts · BE",
-                            "value": "energyCharts:BE"
-                        },
-                        {
-                            "label": "Energy-Charts · PL",
-                            "value": "energyCharts:PL"
-                        },
-                        {
-                            "label": "Energy-Charts · CZ",
-                            "value": "energyCharts:CZ"
-                        },
-                        {
-                            "label": "Energy-Charts · DK1",
-                            "value": "energyCharts:DK1"
-                        },
-                        {
-                            "label": "Energy-Charts · DK2",
-                            "value": "energyCharts:DK2"
-                        },
-                        {
-                            "label": "marketPriceExternal",
-                            "value": "state"
-                        }
-                    ],
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "marketPriceStateId": {
-                    "type": "objectId",
-                    "label": "marketPriceStateId",
-                    "hidden": "data.marketPriceSource !== 'state'",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "tariffContractHeading": {
-                    "type": "header",
-                    "text": "tariffContractHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "contractStart": {
-                    "type": "text",
-                    "label": "contractStart",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "tariffConfigured": {
-                    "type": "checkbox",
-                    "label": "tariffConfigured",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "tariffChargesHeading": {
-                    "type": "header",
-                    "text": "tariffChargesHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "electricityTaxCt": {
-                    "type": "number",
-                    "label": "electricityTaxCt",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "networkCt": {
-                    "type": "number",
-                    "label": "networkCt",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "concessionCt": {
-                    "type": "number",
-                    "label": "concessionCt",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "leviesCt": {
-                    "type": "number",
-                    "label": "leviesCt",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "markupCt": {
-                    "type": "number",
-                    "label": "markupCt",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "tariffVatHeading": {
-                    "type": "header",
-                    "text": "tariffVatHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "vatPercent": {
-                    "type": "number",
-                    "label": "vatPercent",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                }
-            }
-        },
-        "fixedCosts": {
-            "type": "panel",
-            "label": "settings_fixedCosts",
-            "items": {
-                "fixedChargesHeading": {
-                    "type": "header",
-                    "text": "fixedChargesHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "baseMonthly": {
-                    "type": "number",
-                    "label": "baseMonthly",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "meterAnnual": {
-                    "type": "number",
-                    "label": "meterAnnual",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "advanceHeading": {
-                    "type": "header",
-                    "text": "advanceHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "advanceMonthly": {
-                    "type": "number",
-                    "label": "advanceMonthly",
-                    "min": 0,
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                }
-            }
+  "type": "tabs",
+  "i18n": true,
+  "items": {
+    "storage": {
+      "type": "panel",
+      "label": "settings_storage",
+      "items": {
+        "storageInstance": {
+          "type": "instance",
+          "adapter": "",
+          "adapters": [
+            "history",
+            "influxdb",
+            "sql"
+          ],
+          "allowDeactivate": true,
+          "label": "storageInstance",
+          "help": "storageInstanceHelp",
+          "xs": 12,
+          "md": 8,
+          "sm": 12,
+          "lg": 8,
+          "xl": 8
         }
+      }
+    },
+    "measurement": {
+      "type": "panel",
+      "label": "settings_measurement",
+      "items": {
+        "mainMeterHeading": {
+          "type": "header",
+          "text": "mainMeterHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "housePowerId": {
+          "type": "objectId",
+          "label": "housePowerId",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "houseEnergyId": {
+          "type": "objectId",
+          "label": "houseEnergyId",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "compareHousePower": {
+          "type": "checkbox",
+          "label": "compareHousePower",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "solarSettingsHeading": {
+          "type": "header",
+          "text": "solarSettingsHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "solarPowerId": {
+          "type": "objectId",
+          "label": "solarPowerId",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "feedInPowerId": {
+          "type": "objectId",
+          "label": "feedInPowerId",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "batterySocId": {
+          "type": "objectId",
+          "label": "batterySocId",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        }
+      }
+    },
+    "devices": {
+      "type": "panel",
+      "label": "settings_devices",
+      "items": {
+        "discoveryHeading": {
+          "type": "header",
+          "text": "discoveryHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "autoShelly": {
+          "type": "checkbox",
+          "label": "autoShelly",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "manualSourcesHeading": {
+          "type": "header",
+          "text": "manualSourcesHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "sources": {
+          "type": "table",
+          "label": "sources",
+          "items": [
+            {
+              "type": "text",
+              "attr": "name",
+              "title": "source_name"
+            },
+            {
+              "type": "text",
+              "attr": "room",
+              "title": "source_room"
+            },
+            {
+              "type": "objectId",
+              "attr": "powerId",
+              "title": "source_powerId"
+            },
+            {
+              "type": "objectId",
+              "attr": "energyId",
+              "title": "source_energyId"
+            },
+            {
+              "type": "select",
+              "attr": "unit",
+              "title": "source_unit",
+              "options": [
+                {
+                  "label": "Wh",
+                  "value": "Wh"
+                },
+                {
+                  "label": "kWh",
+                  "value": "kWh"
+                }
+              ]
+            },
+            {
+              "type": "checkbox",
+              "attr": "exclude",
+              "title": "source_exclude"
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        }
+      }
+    },
+    "tariff": {
+      "type": "panel",
+      "label": "settings_tariff",
+      "items": {
+        "marketSourceHeading": {
+          "type": "header",
+          "text": "marketSourceHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "marketPriceSource": {
+          "type": "select",
+          "label": "marketPriceSource",
+          "options": [
+            {
+              "label": "aWATTar DE",
+              "value": "awattar"
+            },
+            {
+              "label": "aWATTar AT",
+              "value": "awattarAt"
+            },
+            {
+              "label": "Energy-Charts · DE-LU",
+              "value": "energyCharts:DE-LU"
+            },
+            {
+              "label": "Energy-Charts · AT",
+              "value": "energyCharts:AT"
+            },
+            {
+              "label": "Energy-Charts · CH",
+              "value": "energyCharts:CH"
+            },
+            {
+              "label": "Energy-Charts · FR",
+              "value": "energyCharts:FR"
+            },
+            {
+              "label": "Energy-Charts · NL",
+              "value": "energyCharts:NL"
+            },
+            {
+              "label": "Energy-Charts · BE",
+              "value": "energyCharts:BE"
+            },
+            {
+              "label": "Energy-Charts · PL",
+              "value": "energyCharts:PL"
+            },
+            {
+              "label": "Energy-Charts · CZ",
+              "value": "energyCharts:CZ"
+            },
+            {
+              "label": "Energy-Charts · DK1",
+              "value": "energyCharts:DK1"
+            },
+            {
+              "label": "Energy-Charts · DK2",
+              "value": "energyCharts:DK2"
+            },
+            {
+              "label": "marketPriceExternal",
+              "value": "state"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "marketPriceStateId": {
+          "type": "objectId",
+          "label": "marketPriceStateId",
+          "hidden": "data.marketPriceSource !== 'state'",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "tariffContractHeading": {
+          "type": "header",
+          "text": "tariffContractHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "contractStart": {
+          "type": "text",
+          "label": "contractStart",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "tariffConfigured": {
+          "type": "checkbox",
+          "label": "tariffConfigured",
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "tariffChargesHeading": {
+          "type": "header",
+          "text": "tariffChargesHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "electricityTaxCt": {
+          "type": "number",
+          "label": "electricityTaxCt",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "networkCt": {
+          "type": "number",
+          "label": "networkCt",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "concessionCt": {
+          "type": "number",
+          "label": "concessionCt",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "leviesCt": {
+          "type": "number",
+          "label": "leviesCt",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "markupCt": {
+          "type": "number",
+          "label": "markupCt",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "tariffVatHeading": {
+          "type": "header",
+          "text": "tariffVatHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "vatPercent": {
+          "type": "number",
+          "label": "vatPercent",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        }
+      }
+    },
+    "fixedCosts": {
+      "type": "panel",
+      "label": "settings_fixedCosts",
+      "items": {
+        "fixedChargesHeading": {
+          "type": "header",
+          "text": "fixedChargesHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "baseMonthly": {
+          "type": "number",
+          "label": "baseMonthly",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "meterAnnual": {
+          "type": "number",
+          "label": "meterAnnual",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        },
+        "advanceHeading": {
+          "type": "header",
+          "text": "advanceHeading",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "advanceMonthly": {
+          "type": "number",
+          "label": "advanceMonthly",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
+        }
+      }
+    },
+    "dashboard": {
+      "type": "panel",
+      "label": "settings_dashboard",
+      "items": {
+        "dashboardDefaultMode": {
+          "type": "select",
+          "label": "dashboardDefaultMode",
+          "help": "dashboardDefaultHelp",
+          "options": [
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardHeading_overview": {
+          "type": "header",
+          "text": "dashboardHeading_overview",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "dashboardView_meterSummary": {
+          "type": "select",
+          "label": "dashboardView_meterSummary",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_deviceSummaryPanel": {
+          "type": "select",
+          "label": "dashboardView_deviceSummaryPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_priceSummaryPanel": {
+          "type": "select",
+          "label": "dashboardView_priceSummaryPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_solarSection": {
+          "type": "select",
+          "label": "dashboardView_solarSection",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_energyInsights": {
+          "type": "select",
+          "label": "dashboardView_energyInsights",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_flowPanel": {
+          "type": "select",
+          "label": "dashboardView_flowPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_hourPanel": {
+          "type": "select",
+          "label": "dashboardView_hourPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_weekCostPanel": {
+          "type": "select",
+          "label": "dashboardView_weekCostPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_priceHistoryPanel": {
+          "type": "select",
+          "label": "dashboardView_priceHistoryPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardHeading_other": {
+          "type": "header",
+          "text": "dashboardHeading_other",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "dashboardView_deviceGroups": {
+          "type": "select",
+          "label": "dashboardView_deviceGroups",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_roomCards": {
+          "type": "select",
+          "label": "dashboardView_roomCards",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_statisticsPanel": {
+          "type": "select",
+          "label": "dashboardView_statisticsPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_priceTablePanel": {
+          "type": "select",
+          "label": "dashboardView_priceTablePanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardHeading_cost": {
+          "type": "header",
+          "text": "dashboardHeading_cost",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "dashboardView_costCards": {
+          "type": "select",
+          "label": "dashboardView_costCards",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_costProjectionPanel": {
+          "type": "select",
+          "label": "dashboardView_costProjectionPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_costSevenPanel": {
+          "type": "select",
+          "label": "dashboardView_costSevenPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_energySevenPanel": {
+          "type": "select",
+          "label": "dashboardView_energySevenPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_budgetPanel": {
+          "type": "select",
+          "label": "dashboardView_budgetPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_deviceComparisonPanel": {
+          "type": "select",
+          "label": "dashboardView_deviceComparisonPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_paybackPanel": {
+          "type": "select",
+          "label": "dashboardView_paybackPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_exportPanel": {
+          "type": "select",
+          "label": "dashboardView_exportPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardHeading_contract": {
+          "type": "header",
+          "text": "dashboardHeading_contract",
+          "size": 4,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "dashboardView_contractCards": {
+          "type": "select",
+          "label": "dashboardView_contractCards",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_contractForm": {
+          "type": "select",
+          "label": "dashboardView_contractForm",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
+        "dashboardView_updatesPanel": {
+          "type": "select",
+          "label": "dashboardView_updatesPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        }
+      }
     }
+  }
 }

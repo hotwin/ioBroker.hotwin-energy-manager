@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "hotwin-energy-manager",
-    "version": "0.6.2-dev.5",
+    "version": "0.6.2-dev.6",
     "titleLang": {
       "de": "Energy Manager",
       "en": "Energy Manager",
@@ -46,6 +46,10 @@
       "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
     },
     "news": {
+      "0.6.2-dev.6": {
+        "en": "Test build: instance-wide dashboard display settings and grouped contract editor.",
+        "de": "Testversion: Dashboard-Anzeige in Instanzeinstellungen und übersichtliche Vertragsmaske."
+      },
       "0.6.2-dev.5": {
         "en": "Test build: individual display modes throughout the dashboard and bulk compact/normal controls.",
         "de": "Testversion: individuelle Anzeigeoptionen für das gesamte Dashboard und gemeinsame Kompakt-/Normalansicht."
@@ -163,7 +167,32 @@
     "marketPriceStateId": "",
     "solarPowerId": "",
     "feedInPowerId": "",
-    "batterySocId": ""
+    "batterySocId": "",
+    "dashboardDefaultMode": "normal",
+    "dashboardView_meterSummary": "inherit",
+    "dashboardView_deviceSummaryPanel": "inherit",
+    "dashboardView_priceSummaryPanel": "inherit",
+    "dashboardView_solarSection": "inherit",
+    "dashboardView_energyInsights": "inherit",
+    "dashboardView_flowPanel": "inherit",
+    "dashboardView_hourPanel": "inherit",
+    "dashboardView_weekCostPanel": "inherit",
+    "dashboardView_priceHistoryPanel": "inherit",
+    "dashboardView_deviceGroups": "inherit",
+    "dashboardView_roomCards": "inherit",
+    "dashboardView_statisticsPanel": "inherit",
+    "dashboardView_priceTablePanel": "inherit",
+    "dashboardView_costCards": "inherit",
+    "dashboardView_costProjectionPanel": "inherit",
+    "dashboardView_costSevenPanel": "inherit",
+    "dashboardView_energySevenPanel": "inherit",
+    "dashboardView_budgetPanel": "inherit",
+    "dashboardView_deviceComparisonPanel": "inherit",
+    "dashboardView_paybackPanel": "inherit",
+    "dashboardView_exportPanel": "inherit",
+    "dashboardView_contractCards": "inherit",
+    "dashboardView_contractForm": "inherit",
+    "dashboardView_updatesPanel": "inherit"
   },
   "instanceObjects": [
     {

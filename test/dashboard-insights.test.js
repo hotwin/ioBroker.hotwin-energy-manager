@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../admin/dashboard.js'), 'utf8');
 const markup = fs.readFileSync(path.join(__dirname, '../admin/tab.html'), 'utf8');
 
-function renderer(lang, storage = new Map()) {
+function renderer(lang) {
     const elements = new Map();
     function make() {
         return {
@@ -27,7 +27,6 @@ function renderer(lang, storage = new Map()) {
     const context = vm.createContext({
         document: { createElement: make, getElementById },
         location: { search: '', pathname: '/tab.html' }, URLSearchParams,
-        localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     });
     const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
     vm.runInContext(
@@ -37,8 +36,7 @@ function renderer(lang, storage = new Map()) {
         '\nlanguage = ' + JSON.stringify(lang) + '; words = translations[language];',
         context,
     );
-    return { render: context.renderInsights, get: getElementById, setMode: context.setInsightsMode, readMode: context.readInsightsMode,
-        setPanel: context.setDashboardPanelMode, readPanel: context.readDashboardPanelMode, setAll: context.setAllDashboardModes };
+    return { render: context.renderInsights, get: getElementById, apply: context.applyDashboardView };
 }
 
 const now = Date.parse('2026-12-01T12:00:00Z');
@@ -72,52 +70,29 @@ test('missing comparison and expired prices are not displayed as zero', () => {
     assert.equal(get('energyInsights').hidden, true);
 });
 
-test('normal, compact and hidden display modes remain reversible and are saved', () => {
-    const storage = new Map();
-    const { render, get, setMode, readMode } = renderer('de', storage);
+test('instance preferences apply to all views while individual overrides win', () => {
+    const { render, get, apply } = renderer('de');
     const data = { comparison, cheapest, cheapestTwoHours: null };
+    apply({ defaultMode: 'compact', panels: { meterSummary: 'hidden', roomCards: 'normal', energyInsights: 'inherit' } });
     render(data, now);
-    assert.equal(get('energyInsights').dataset.mode, 'normal');
-    assert.equal(get('insightsBars').hidden, false);
-    setMode('compact');
-    render(data, now);
-    assert.equal(get('energyInsights').hidden, false);
+    assert.equal(get('meterSummary').dataset.viewMode, 'hidden');
+    assert.equal(get('meterSummary').hidden, false);
+    assert.equal(get('roomCards').dataset.viewMode, 'normal');
+    assert.equal(get('contractForm').dataset.viewMode, 'compact');
     assert.equal(get('energyInsights').dataset.mode, 'compact');
-    assert.equal(get('insightsCards').children.length, 4);
     assert.equal(get('insightsBars').hidden, true);
-    assert.equal(readMode(), 'compact');
-    assert.equal(renderer('de', storage).readMode(), 'compact');
-    setMode('hidden');
+    apply({ panels: { energyInsights: 'hidden' } });
     render(data, now);
     assert.equal(get('energyInsights').hidden, true);
-    assert.equal(get('insightsMode').value, 'hidden');
-    setMode('normal');
+    apply(null);
     render(data, now);
     assert.equal(get('energyInsights').hidden, false);
     assert.equal(get('insightsBars').hidden, false);
-    setMode('invalid');
-    assert.equal(readMode(), 'normal');
-    assert.ok(markup.indexOf('id="insightsMode"') < markup.indexOf('id="energyInsights"'));
+    assert.equal(get('meterSummary').dataset.viewMode, 'normal');
+    assert.ok(!markup.includes('id="insightsMode"'));
 });
 
-test('dashboard panels have independent saved modes and reversible bulk controls', () => {
-    const storage = new Map();
-    const { get, setPanel, readPanel, setAll, readMode } = renderer('de', storage);
-    setPanel('meterSummary', 'hidden');
-    setPanel('roomCards', 'compact');
-    assert.equal(get('meterSummary').dataset.viewMode, 'hidden');
-    assert.equal(get('roomCards').dataset.viewMode, 'compact');
-    assert.equal(get('meterSummary').hidden, false, 'view mode must not overwrite data availability');
-    assert.equal(readPanel('meterSummary'), 'hidden');
-    assert.equal(renderer('de', storage).readPanel('roomCards'), 'compact');
-    setAll('compact');
-    assert.equal(get('meterSummary').dataset.viewMode, 'compact');
-    assert.equal(get('contractForm').dataset.viewMode, 'compact');
-    assert.equal(readMode(), 'compact');
-    setAll('normal');
-    assert.equal(readPanel('meterSummary'), 'normal');
-    assert.equal(readMode(), 'normal');
-    setPanel('roomCards', 'invalid');
-    assert.equal(get('roomCards').dataset.viewMode, 'normal');
-    assert.ok(markup.indexOf('class="overview-options dashboard-options"') < markup.indexOf('id="navigation"'));
+test('contract form keeps all existing named fields after grouping', () => {
+    const form = markup.slice(markup.indexOf('<form class="surface" id="contractForm"'), markup.indexOf('</form>', markup.indexOf('<form class="surface" id="contractForm"')));
+    assert.deepEqual([...form.matchAll(/name="([^"]+)"/g)].map(match => match[1]).sort(), ["advanceMonthly","baseMonthly","concessionCt","contractStart","electricityTaxCt","energyMaxGrossCt","energyMinGrossCt","leviesCt","marketMarkupPercent","markupCt","meterAnnual","networkCt","provider","tariffConfigured","tariffFormula","tariffName","vatPercent"]);
 });

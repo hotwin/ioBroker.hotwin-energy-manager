@@ -49,6 +49,7 @@ const translations = {
         priceValidity: (start, end) => `Valid from ${start} until ${end}`,
         priceAwaiting: 'Waiting for prices for the current interval.',
         insightsTitle: 'Energy insights',
+        contractIdentity: 'Contract details', contractFixed: 'Fixed costs and advances', contractVariable: 'Variable price components', contractHourly: 'Dynamic energy price',
         dashboardView: 'Dashboard display options', dashboardViewHint: 'Change each section separately. Hidden sections only affect the display; data collection continues.', dashboardAllNormal: 'All normal', dashboardAllCompact: 'All compact', contractFormView: 'Contract editor',
         insightsView: 'Energy insights display', insightsNormal: 'Normal', insightsCompact: 'Compact', insightsHidden: 'Hidden',
         insightsWaiting: 'The comparison needs a reading from yesterday and at least three of the seven preceding days.',
@@ -169,6 +170,7 @@ const translations = {
         priceValidity: (start, end) => `Gültig von ${start} bis ${end}`,
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
         insightsTitle: 'Stromverbrauch im Blick',
+        contractIdentity: 'Vertragsdaten', contractFixed: 'Fixkosten und Abschläge', contractVariable: 'Variable Preisbestandteile', contractHourly: 'Dynamischer Energiepreis',
         dashboardView: 'Dashboard-Einstellungen', dashboardViewHint: 'Jeden Bereich einzeln anpassen. Ausblenden ändert nur die Darstellung; die Datenerfassung läuft weiter.', dashboardAllNormal: 'Alles normal', dashboardAllCompact: 'Alles kompakt', contractFormView: 'Vertrag bearbeiten',
         insightsView: 'Verbrauchsanzeige', insightsNormal: 'Normal', insightsCompact: 'Kompakt', insightsHidden: 'Ausgeblendet',
         insightsWaiting: 'Für den Vergleich fehlen Messwerte von gestern oder von mindestens drei der sieben Tage davor.',
@@ -256,7 +258,6 @@ let snapshot;
 let displayStatus = 'waiting';
 let overviewDeadline;
 let insightsMode = 'normal';
-const insightsStorageKey = 'hotwin-energy-manager.insightsMode';
 const dashboardPanels = ["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"];
 
 function node(tag, value, className) {
@@ -710,51 +711,14 @@ function normalizeInsightsMode(value) {
     return ['normal', 'compact', 'hidden'].includes(value) ? value : 'normal';
 }
 
-function readInsightsMode() {
-    try {
-        return normalizeInsightsMode(localStorage.getItem(insightsStorageKey));
-    } catch {
-        return 'normal';
-    }
-}
-
-function setInsightsMode(value) {
-    insightsMode = normalizeInsightsMode(value);
-    try {
-        localStorage.setItem(insightsStorageKey, insightsMode);
-    } catch { /* optional browser storage */ }
-    el('insightsMode').value = insightsMode;
-    renderInsights(snapshot?.insights, Date.now());
-}
-
-function dashboardModeKey(id) {
-    return 'hotwin-energy-manager.dashboardView.' + id;
-}
-
-function readDashboardPanelMode(id) {
-    try {
-        return normalizeInsightsMode(localStorage.getItem(dashboardModeKey(id)));
-    } catch {
-        return 'normal';
-    }
-}
-
-function setDashboardPanelMode(id, value, persist = true) {
-    if (!dashboardPanels.includes(id)) return;
-    const mode = normalizeInsightsMode(value);
-    el(id).dataset.viewMode = mode;
-    el('view-' + id).value = mode;
-    if (persist) {
-        try {
-            localStorage.setItem(dashboardModeKey(id), mode);
-        } catch { /* optional browser storage */ }
-    }
-}
-
-function setAllDashboardModes(value) {
-    const mode = value === 'compact' ? 'compact' : 'normal';
-    for (const id of dashboardPanels) setDashboardPanelMode(id, mode);
-    setInsightsMode(mode);
+function applyDashboardView(view) {
+    const defaultMode = view?.defaultMode === 'compact' ? 'compact' : 'normal';
+    const modeFor = id => {
+        const mode = view?.panels?.[id];
+        return mode === 'inherit' || mode == null ? defaultMode : normalizeInsightsMode(mode);
+    };
+    insightsMode = modeFor('energyInsights');
+    for (const id of dashboardPanels) el(id).dataset.viewMode = modeFor(id);
 }
 
 function renderInsights(insights, now) {
@@ -1040,6 +1004,7 @@ el('costExport').addEventListener('click', () => {
 
 function render() {
     const data = snapshot || {};
+    applyDashboardView(data.dashboardView);
     el('solarSection').hidden = !data.solar;
     cards('solarCards', [
         [words.solarPower, format(data.solar?.solarW, 'W')],
@@ -1155,6 +1120,7 @@ let savedContract;
 
 function applyContractFormula() {
     const hourly = contractForm.elements.tariffFormula.value === 'awattarHourly';
+    el('contractHourlySection').hidden = !hourly;
     for (const label of contractForm.querySelectorAll('[data-hourly]')) {
         label.hidden = !hourly;
         label.querySelector('input').disabled = !hourly;
@@ -1433,15 +1399,6 @@ applyTheme();
 
 window.addEventListener('hashchange', selectPage);
 el('period').addEventListener('change', renderStats);
-insightsMode = readInsightsMode();
-el('insightsMode').value = insightsMode;
-el('insightsMode').addEventListener('change', () => setInsightsMode(el('insightsMode').value));
-for (const id of dashboardPanels) {
-    setDashboardPanelMode(id, readDashboardPanelMode(id), false);
-    el('view-' + id).addEventListener('change', () => setDashboardPanelMode(id, el('view-' + id).value));
-}
-el('dashboardNormal').addEventListener('click', () => setAllDashboardModes('normal'));
-el('dashboardCompact').addEventListener('click', () => setAllDashboardModes('compact'));
 contractForm.hidden = !adminTab;
 el('contractWebHint').hidden = adminTab;
 translate();

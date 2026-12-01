@@ -272,8 +272,15 @@
         [data-view-mode="compact"] .contract-fields { gap: 6px; }
         [data-view-mode="compact"].overview-chart { margin-top: 8px; }
         [data-view-mode="compact"] #priceChart { max-height: 150px; }
+        #contractForm .contract-section { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+        #contractForm .contract-section h3 { margin: 0 0 12px; color: var(--teal); font-size: 15px; }
+        #contractForm .contract-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px 16px; }
+        #contractForm .contract-fields label { font-size: 13px; gap: 6px; }
+        #contractForm .contract-fields input, #contractForm .contract-fields select { min-height: 38px; }
+        #contractForm[data-view-mode="compact"] .contract-section { padding: 8px; margin: 6px 0; }
+        #contractForm[data-view-mode="compact"] .contract-fields { gap: 6px; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.5"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.6"></script>
 </head>
 <body>
 <main>
@@ -290,56 +297,6 @@
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
     </header>
-    <details class="overview-options dashboard-options">
-        <summary data-text="dashboardView"></summary>
-        <p class="note" data-text="dashboardViewHint"></p>
-        <div class="dashboard-view-actions">
-            <button type="button" class="github-button" id="dashboardNormal" data-text="dashboardAllNormal"></button>
-            <button type="button" class="github-button" id="dashboardCompact" data-text="dashboardAllCompact"></button>
-        </div>
-        <div class="dashboard-view-grid">
-            <fieldset><legend data-text="overview"></legend>
-                <label><span data-text="houseMeter"></span><select id="view-meterSummary"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="measuredDevices"></span><select id="view-deviceSummaryPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="prices"></span><select id="view-priceSummaryPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="solarHeading"></span><select id="view-solarSection"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="insightsTitle"></span><select id="insightsMode"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="energyFlow"></span><select id="view-flowPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="hourlyUsage"></span><select id="view-hourPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="weeklyCosts"></span><select id="view-weekCostPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="priceHistory"></span><select id="view-priceHistoryPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="devices"></legend>
-                <label><span data-text="devices"></span><select id="view-deviceGroups"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="rooms"></legend>
-                <label><span data-text="rooms"></span><select id="view-roomCards"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="statistics"></legend>
-                <label><span data-text="statistics"></span><select id="view-statisticsPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="prices"></legend>
-                <label><span data-text="prices"></span><select id="view-priceTablePanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="costs"></legend>
-                <label><span data-text="costs"></span><select id="view-costCards"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="costProjection"></span><select id="view-costProjectionPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="costSeven"></span><select id="view-costSevenPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="energySeven"></span><select id="view-energySevenPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="costBudget"></span><select id="view-budgetPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="deviceComparison"></span><select id="view-deviceComparisonPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="paybackTitle"></span><select id="view-paybackPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="costExport"></span><select id="view-exportPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="contract"></legend>
-                <label><span data-text="contract"></span><select id="view-contractCards"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-                <label><span data-text="contractFormView"></span><select id="view-contractForm"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-            <fieldset><legend data-text="updates"></legend>
-                <label><span data-text="updates"></span><select id="view-updatesPanel"><option value="normal" data-text="insightsNormal"></option><option value="compact" data-text="insightsCompact"></option><option value="hidden" data-text="insightsHidden"></option></select></label>
-            </fieldset>
-        </div>
-    </details>
     <nav id="navigation" aria-label="Energy Manager"></nav>
     <section id="overview" data-page>
         <h2 data-text="overview"></h2>
@@ -505,28 +462,46 @@
         <form class="surface" id="contractForm" data-view-mode="normal" hidden>
             <fieldset disabled>
                 <legend class="note" data-text="contractHint"></legend>
-                <div class="contract-fields">
-                    <label><span data-text="provider"></span><input name="provider" maxlength="120"></label>
-                    <label><span data-text="tariffName"></span><input name="tariffName" maxlength="120"></label>
-                    <label><span data-text="contractStart"></span><input name="contractStart" type="date" max="9999-12-31"></label>
-                    <label><span data-text="tariffFormula"></span><select name="tariffFormula">
+                <section class="contract-section">
+                    <h3 data-text="contractIdentity"></h3>
+                    <div class="contract-fields">
+                        <label><span data-text="provider"></span><input name="provider" maxlength="120"></label>
+                        <label><span data-text="tariffName"></span><input name="tariffName" maxlength="120"></label>
+                        <label><span data-text="contractStart"></span><input name="contractStart" type="date" max="9999-12-31"></label>
+                        <label><span data-text="tariffFormula"></span><select name="tariffFormula">
                         <option value="additive" data-text="additive"></option>
                         <option value="awattarHourly" data-text="awattarHourly"></option>
                         <option value="unsupported" data-text="unsupported"></option>
                     </select></label>
-                    <label><span data-text="baseMonthly"></span><input name="baseMonthly" inputmode="decimal"></label>
-                    <label><span data-text="meterAnnual"></span><input name="meterAnnual" inputmode="decimal"></label>
-                    <label><span data-text="markupCt"></span><input name="markupCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="networkCt"></span><input name="networkCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="electricityTaxCt"></span><input name="electricityTaxCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="concessionCt"></span><input name="concessionCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="leviesCt"></span><input name="leviesCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="vatPercent"></span><input name="vatPercent" inputmode="decimal" data-variable data-percent></label>
-                    <label><span data-text="advanceMonthly"></span><input name="advanceMonthly" inputmode="decimal"></label>
-                    <label data-hourly><span data-text="marketMarkupPercent"></span><input name="marketMarkupPercent" inputmode="decimal" data-variable data-percent></label>
-                    <label data-hourly><span data-text="energyMinGrossCt"></span><input name="energyMinGrossCt" inputmode="decimal" data-limit></label>
-                    <label data-hourly><span data-text="energyMaxGrossCt"></span><input name="energyMaxGrossCt" inputmode="decimal" data-limit></label>
-                </div>
+                    </div>
+                </section>
+                <section class="contract-section">
+                    <h3 data-text="contractFixed"></h3>
+                    <div class="contract-fields">
+                        <label><span data-text="baseMonthly"></span><input name="baseMonthly" inputmode="decimal"></label>
+                        <label><span data-text="meterAnnual"></span><input name="meterAnnual" inputmode="decimal"></label>
+                        <label><span data-text="advanceMonthly"></span><input name="advanceMonthly" inputmode="decimal"></label>
+                    </div>
+                </section>
+                <section class="contract-section">
+                    <h3 data-text="contractVariable"></h3>
+                    <div class="contract-fields">
+                        <label><span data-text="markupCt"></span><input name="markupCt" inputmode="decimal" data-variable></label>
+                        <label><span data-text="networkCt"></span><input name="networkCt" inputmode="decimal" data-variable></label>
+                        <label><span data-text="electricityTaxCt"></span><input name="electricityTaxCt" inputmode="decimal" data-variable></label>
+                        <label><span data-text="concessionCt"></span><input name="concessionCt" inputmode="decimal" data-variable></label>
+                        <label><span data-text="leviesCt"></span><input name="leviesCt" inputmode="decimal" data-variable></label>
+                        <label><span data-text="vatPercent"></span><input name="vatPercent" inputmode="decimal" data-variable data-percent></label>
+                    </div>
+                </section>
+                <section class="contract-section" id="contractHourlySection">
+                    <h3 data-text="contractHourly"></h3>
+                    <div class="contract-fields">
+                        <label data-hourly><span data-text="marketMarkupPercent"></span><input name="marketMarkupPercent" inputmode="decimal" data-variable data-percent></label>
+                        <label data-hourly><span data-text="energyMinGrossCt"></span><input name="energyMinGrossCt" inputmode="decimal" data-limit></label>
+                        <label data-hourly><span data-text="energyMaxGrossCt"></span><input name="energyMaxGrossCt" inputmode="decimal" data-limit></label>
+                    </div>
+                </section>
                 <p class="note"><label><input name="tariffConfigured" type="checkbox"> <span data-text="tariffConfigured"></span></label></p>
                 <button type="submit" data-text="saveContract"></button>
             </fieldset>

@@ -297,6 +297,13 @@ class EnergyManager extends utils.Adapter {
             snapshot: JSON.stringify({ ts: now, version, devices, houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
                 prices: prices.filter(item => item.end_timestamp > now),
                 insights, costs,
+                dashboardView: {
+                    defaultMode: this.config.dashboardDefaultMode === 'compact' ? 'compact' : 'normal',
+                    panels: Object.fromEntries(["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"].map(id => {
+                        const mode = this.config['dashboardView_' + id];
+                        return [id, ['normal', 'compact', 'hidden'].includes(mode) ? mode : 'inherit'];
+                    })),
+                },
                 monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
                 priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] }),
         };
