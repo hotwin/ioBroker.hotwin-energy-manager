@@ -78,5 +78,6 @@
   "dashboardView_exportPanel": "CSV导出",
   "dashboardView_contractCards": "合同概览",
   "dashboardView_contractForm": "编辑合同",
-  "dashboardView_updatesPanel": "更新"
+  "dashboardView_updatesPanel": "更新",
+  "dashboardView_analysisPanel": "用电分析"
 }

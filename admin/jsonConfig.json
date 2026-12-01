@@ -812,6 +812,33 @@
           "lg": 4,
           "xl": 4
         },
+        "dashboardView_analysisPanel": {
+          "type": "select",
+          "label": "dashboardView_analysisPanel",
+          "options": [
+            {
+              "label": "dashboardModeInherit",
+              "value": "inherit"
+            },
+            {
+              "label": "dashboardModeNormal",
+              "value": "normal"
+            },
+            {
+              "label": "dashboardModeCompact",
+              "value": "compact"
+            },
+            {
+              "label": "dashboardModeHidden",
+              "value": "hidden"
+            }
+          ],
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 4,
+          "xl": 4
+        },
         "dashboardView_priceTablePanel": {
           "type": "select",
           "label": "dashboardView_priceTablePanel",

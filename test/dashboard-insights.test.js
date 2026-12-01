@@ -39,7 +39,7 @@ function renderer(lang) {
         context,
     );
     const nav = getElementById('navigation');
-    nav.children = ['overview','devices','rooms','statistics','prices','costs','contract','updates'].map(page => ({
+    nav.children = ['overview','devices','rooms','statistics','analysis','prices','costs','contract','updates'].map(page => ({
         ...make(), hash: '#' + page,
     }));
     return { render: context.renderInsights, get: getElementById, apply: context.applyDashboardView,
@@ -128,7 +128,7 @@ test('navigation hides only fully disabled pages and restores them on configurat
 
 test('all pages hidden displays recovery guidance without revealing disabled panels', () => {
     const { get, apply, select } = renderer('en');
-    const panelMap = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
+    const panelMap = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"analysis":["analysisPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
     apply({ panels: Object.fromEntries(Object.values(panelMap).flat().map(id => [id, 'hidden'])) });
     select('#overview');
     assert.equal(get('navigation').hidden, true);

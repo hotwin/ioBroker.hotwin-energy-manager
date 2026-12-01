@@ -61,3 +61,8 @@ If a discovered Shelly reports 0 W or an outdated switch state despite an active
 ### Main-meter total accounting
 
 When the unassigned-power comparison is enabled and a cumulative main-meter energy state is configured, new total energy is based on the main meter's increments, including unassigned consumption. Included devices must be downstream of that meter; a grid import meter is not a household consumption meter when solar self-consumption exists. Existing historical totals are retained. Remainder allocation requires comparable counter increments and is marked incomplete when readings are missing or incompatible. Costs are recorded only for known tariff intervals. Switching the total source establishes a new baseline.
+
+
+### Consumption analysis
+
+The additional dashboard tab covers at most ten calendar years including the current year. Daily curves use time-weighted minute averages for the last seven days; long-term profiles use 15-minute slots and power distributions use 100 W bins. Missing readings are not filled with zero. Monthly and annual consumption use available total archives. Historical power curves predating activation are not automatically imported. Changing the measurement source starts a new load analysis. The tab can be compacted or hidden in dashboard settings.

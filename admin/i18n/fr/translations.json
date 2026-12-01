@@ -78,5 +78,6 @@
   "dashboardView_exportPanel": "Export CSV",
   "dashboardView_contractCards": "Résumé du contrat",
   "dashboardView_contractForm": "Modifier le contrat",
-  "dashboardView_updatesPanel": "Mises à jour"
+  "dashboardView_updatesPanel": "Mises à jour",
+  "dashboardView_analysisPanel": "Analyse de la consommation"
 }

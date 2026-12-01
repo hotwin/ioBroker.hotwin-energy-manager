@@ -317,8 +317,15 @@
         .flow-accounting-item .tile-value { font-size: 19px; }
         #flowPanel[data-view-mode="compact"] .flow-accounting { gap: 6px; margin-bottom: 8px; }
         #flowPanel[data-view-mode="compact"] .flow-accounting-item { padding: 6px 9px; }
+        #analysisPanel > .surface { margin-top: 12px; }
+        .analysis-chart-scroll { overflow-x: auto; }
+        .analysis-chart-svg { display: block; width: 100%; min-width: 650px; height: auto; font-size: 13px; }
+        .analysis-legend { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: 8px 0; color: var(--muted); font-size: 13px; }
+        .analysis-legend span { border-inline-start: 4px solid; padding-inline-start: 7px; }
+        #analysisPanel input, #analysisPanel select { background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 6px 9px; border-radius: 6px; font: inherit; }
+        #analysisPanel[data-view-mode="compact"] .analysis-chart-svg { max-height: 235px; min-width: 520px; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-flow3"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-analysis1"></script>
 </head>
 <body>
 <main>
@@ -450,6 +457,36 @@
         <div id="statisticsPanel" data-view-mode="normal" class="surface">
             <div class="stats-header"><strong id="statsTotal"></strong><label><span data-text="period"></span> <select id="period"></select></label></div>
             <div id="statsBars"></div><p class="note" data-text="costHint"></p>
+        </div>
+    </section>
+    <section id="analysis" data-page hidden>
+        <h2 data-text="analysis"></h2>
+        <div id="analysisPanel" data-view-mode="normal">
+            <section class="surface overview-chart">
+                <h2 data-text="analysisTrend"></h2>
+                <div id="analysisTrendCards" class="grid"></div>
+                <p class="note" data-text="analysisArchiveHint"></p>
+            </section>
+            <section class="surface overview-chart">
+                <div class="stats-header"><h2 data-text="analysisProfile"></h2><label><span data-text="analysisPeriod"></span> <select id="analysisLoadPeriod"></select></label></div>
+                <p id="analysisSource" class="note"></p>
+                <div id="analysisProfileChart"></div>
+            </section>
+            <section class="surface overview-chart">
+                <div class="stats-header"><h2 data-text="analysisDailyPower"></h2><label><span data-text="analysisMeasurementDate"></span> <input type="date" id="analysisDate"></label></div>
+                <div id="analysisPowerChart"></div>
+            </section>
+            <section class="surface overview-chart"><h2 data-text="analysisHistogram"></h2><div id="analysisHistogramChart"></div></section>
+            <section class="surface overview-chart"><h2 data-text="analysisDuration"></h2><div id="analysisDurationChart"></div><p class="note" data-text="analysisLoadHint"></p></section>
+            <section class="surface overview-chart">
+                <div class="stats-header"><h2 data-text="analysisDailyEnergy"></h2><label><span data-text="analysisMonth"></span> <input type="month" id="analysisMonth"></label></div>
+                <div id="analysisDayBars"></div>
+            </section>
+            <section class="surface overview-chart">
+                <div class="stats-header"><h2 data-text="analysisMonthlyEnergy"></h2><label><span data-text="analysisYear"></span> <select id="analysisYear"></select></label></div>
+                <div id="analysisMonthBars"></div>
+            </section>
+            <section class="surface overview-chart"><h2 data-text="analysisYearlyEnergy"></h2><div id="analysisYearBars"></div><p class="note" data-text="analysisCalendarHint"></p></section>
         </div>
     </section>
     <section id="prices" data-page hidden>

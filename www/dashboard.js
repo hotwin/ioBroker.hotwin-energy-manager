@@ -91,7 +91,39 @@ const translations = {
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
         editName: 'Edit device name', saveName: 'Save', resetName: 'Restore original name', cancelName: 'Cancel',
         aliasError: 'Could not save the device name. Check your instance configuration permissions.',
-        overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics',
+        analysisTrend: "Consumption and trends",
+        analysisProfile: "Typical daily load profile",
+        analysisDailyPower: "Power by day",
+        analysisHistogram: "Power distribution",
+        analysisDuration: "Load duration curve",
+        analysisDailyEnergy: "Daily consumption",
+        analysisMonthlyEnergy: "Monthly consumption",
+        analysisYearlyEnergy: "Yearly consumption",
+        analysisSourceMain: "Main meter",
+        analysisSourceDevices: "Monitored devices",
+        analysisSince: "Measured since",
+        analysisHours: "Recorded measurement hours",
+        analysisNone: "Not enough measured data yet.",
+        analysisCalendarHint: "Recorded totals only. Missing dates are blank. Older daily values may be unavailable; monthly archives are used for monthly and yearly totals. Current periods are incomplete.",
+        analysisLoadHint: "Power analysis uses valid samples, weighted by time. Daily curves use minute averages for seven days; repeated clock minutes during the autumn time change are averaged together. Long-term profiles use 15-minute averages and power distributions use 100 W bins, with an overflow bin at 50 kW. Gaps are omitted. Changing the measurement source starts a new load series. The analysis covers at most ten calendar years.",
+        analysisToday: "Today",
+        analysisLastMonth: "Previous month",
+        analysisThisMonth: "Current month",
+        analysisAll: "Overall",
+        analysisWeekday: "Weekdays",
+        analysisWeekend: "Weekends",
+        analysisSummer: "Summer (Apr–Sep)",
+        analysisWinter: "Winter (Oct–Mar)",
+        analysisMeasurementDate: "Measurement date",
+        analysisMonth: "Calendar month",
+        analysisYear: "Calendar year",
+        analysisPeriod: "Load analysis period",
+        analysisDurationAxis: "Share of measured time (%)",
+        analysisPowerAxis: "Power (W)",
+        analysisFrequencyAxis: "Share of measured time (%)",
+        analysisPartial: "Recorded days",
+        analysisArchiveHint: "Existing archives are used as available; no external historical data is imported.",
+        overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics', analysis: 'Consumption analysis',
         prices: 'Electricity prices', contract: 'Electricity contract', updates: 'Updates', device: 'Device',
         room: 'Room', power: 'Current power', meter: 'Meter reading', source: 'Source', market: 'Market price',
         tariff: 'Gross contract rate', today: 'Today', seven: 'Last 7 days', month: 'This month', quarter: 'This quarter',
@@ -225,7 +257,39 @@ const translations = {
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
         editName: 'Gerätenamen bearbeiten', saveName: 'Speichern', resetName: 'Originalnamen wiederherstellen', cancelName: 'Abbrechen',
         aliasError: 'Der Gerätename konnte nicht gespeichert werden. Prüfe deine Berechtigung für die Instanzkonfiguration.',
-        overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik',
+        analysisTrend: "Verbrauch und Trends",
+        analysisProfile: "Typisches Tageslastprofil",
+        analysisDailyPower: "Leistungsaufnahme im Tagesverlauf",
+        analysisHistogram: "Histogramm der Leistungsaufnahme",
+        analysisDuration: "Lastdauerlinie",
+        analysisDailyEnergy: "Verbrauch nach Tagen",
+        analysisMonthlyEnergy: "Verbrauch nach Monaten",
+        analysisYearlyEnergy: "Verbrauch nach Jahren",
+        analysisSourceMain: "Hausstromzähler",
+        analysisSourceDevices: "Erfasste Geräte",
+        analysisSince: "Messbeginn",
+        analysisHours: "Erfasste Messstunden",
+        analysisNone: "Noch nicht genügend Messdaten vorhanden.",
+        analysisCalendarHint: "Nur aufgezeichnete Summen. Fehlende Tage bleiben leer. Ältere Tageswerte können fehlen; für Monats- und Jahressummen werden Monatsarchive genutzt. Laufende Zeiträume sind unvollständig.",
+        analysisLoadHint: "Leistungsanalyse aus gültigen, zeitgewichteten Messwerten. Tageskurven nutzen Minutenmittelwerte für sieben Tage; doppelte Uhrzeitminuten bei der Winterzeitumstellung werden gemittelt. Langzeitprofile nutzen 15-Minuten-Mittelwerte, Leistungsverteilungen 100-W-Klassen mit Sammelklasse ab 50 kW. Messlücken bleiben frei. Ein Wechsel der Messquelle startet eine neue Lastreihe. Auswertung über höchstens zehn Kalenderjahre.",
+        analysisToday: "Heute",
+        analysisLastMonth: "Vormonat",
+        analysisThisMonth: "Aktueller Monat",
+        analysisAll: "Gesamt",
+        analysisWeekday: "Werktage (Mo–Fr)",
+        analysisWeekend: "Wochenenden",
+        analysisSummer: "Sommer (Apr–Sep)",
+        analysisWinter: "Winter (Okt–Mär)",
+        analysisMeasurementDate: "Messtag",
+        analysisMonth: "Kalendermonat",
+        analysisYear: "Kalenderjahr",
+        analysisPeriod: "Zeitraum der Lastanalyse",
+        analysisDurationAxis: "Anteil der Messzeit (%)",
+        analysisPowerAxis: "Leistung (W)",
+        analysisFrequencyAxis: "Anteil der Messzeit (%)",
+        analysisPartial: "Erfasste Tage",
+        analysisArchiveHint: "Vorhandene Archive werden genutzt; externe historische Daten werden nicht automatisch importiert.",
+        overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik', analysis: 'Verbrauchsanalyse',
         prices: 'Strompreise', contract: 'Stromvertrag', updates: 'Updates', device: 'Gerät', room: 'Raum',
         power: 'Aktuelle Leistung', meter: 'Zählerstand', source: 'Quelle', market: 'Börsenpreis',
         tariff: 'Brutto-Arbeitspreis', today: 'Heute', seven: 'Letzte 7 Tage', month: 'Dieser Monat', quarter: 'Dieses Quartal',
@@ -274,8 +338,8 @@ const translations = {
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const adminTab = location.pathname.endsWith('/tab.html');
-const pages = ['overview', 'devices', 'rooms', 'statistics', 'prices', 'costs', 'contract', 'updates'];
-const pagePanels = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
+const pages = ['overview', 'devices', 'rooms', 'statistics', 'analysis', 'prices', 'costs', 'contract', 'updates'];
+const pagePanels = {"overview":["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel"],"devices":["deviceGroups"],"rooms":["roomCards"],"statistics":["statisticsPanel"],"analysis":["analysisPanel"],"prices":["priceTablePanel"],"costs":["costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel"],"contract":["contractCards","contractForm"],"updates":["updatesPanel"]};
 let visiblePages = pages.slice();
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
@@ -286,7 +350,7 @@ let snapshot;
 let displayStatus = 'waiting';
 let overviewDeadline;
 let insightsMode = 'normal';
-const dashboardPanels = ["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"];
+const dashboardPanels = ["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","analysisPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"];
 
 function node(tag, value, className) {
     const item = document.createElement(tag);
@@ -396,6 +460,182 @@ function recordedDay(key) {
     const day = snapshot?.daily?.[key];
     if (!Number.isFinite(day?.kWh)) return null;
     return day.kWh > 0 || (day.kWh === 0 && (day.totalMeasured === true || !day.houseComparisonIncomplete && Object.keys(snapshot.deviceDays?.[key] || {}).length)) ? day : null;
+}
+
+function analysisSeries(data, today, month, year) {
+    const currentYear = Number(today.slice(0, 4));
+    const firstYear = currentYear - 9;
+    const records = data?.daily || {};
+    const archive = data?.analysisMonthly || {};
+    const months = new Map(Object.entries(archive).filter(([key, record]) =>
+        Number(key.slice(0, 4)) >= firstYear && Number(key.slice(0, 4)) <= currentYear && Number.isFinite(record?.kWh))
+        .map(([key, record]) => [key, record.kWh]));
+    const derived = new Map();
+    const daily = key => {
+        const value = records[key];
+        return Number.isFinite(value?.kWh) && (value.kWh > 0 || value.totalMeasured ||
+            !value.houseComparisonIncomplete && Object.keys(data?.deviceDays?.[key] || {}).length) ? value.kWh : null;
+    };
+    for (const key of Object.keys(records)) {
+        const value = daily(key);
+        if (value !== null) derived.set(key.slice(0, 7), (derived.get(key.slice(0, 7)) || 0) + value);
+    }
+    for (const [key, value] of derived) if (!months.has(key) && Number(key.slice(0, 4)) >= firstYear) months.set(key, value);
+    const count = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+    const days = Array.from({ length: count }, (_, i) => daily(month + '-' + String(i + 1).padStart(2, '0')));
+    const monthly = Array.from({ length: 12 }, (_, i) => months.get(String(year) + '-' + String(i + 1).padStart(2, '0')) ?? null);
+    const years = Array.from({ length: 10 }, (_, i) => {
+        const y = firstYear + i;
+        const values = [...months].filter(([key]) => key.startsWith(y + '-')).map(([, value]) => value);
+        return { year: y, kWh: values.length ? values.reduce((sum, value) => sum + value, 0) : null };
+    });
+    const previous = new Date(Date.UTC(currentYear, Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7);
+    return { today: daily(today), previous: months.get(previous) ?? null, month: months.get(today.slice(0, 7)) ?? null, days, monthly, years };
+}
+
+function analysisDistribution(data, step) {
+    const entries = Object.entries(data?.histogram || {}).map(([bin, seconds]) => [Number(bin), seconds])
+        .filter(([bin, seconds]) => Number.isInteger(bin) && bin >= 0 && Number.isFinite(seconds) && seconds > 0)
+        .sort((a, b) => a[0] - b[0]);
+    const seconds = entries.reduce((sum, [, value]) => sum + value, 0);
+    if (!seconds) return { histogram: [], duration: [] };
+    const highest = entries.at(-1)[0];
+    const histogram = Array.from({ length: highest + 1 }, (_, bin) => ({
+        x: bin * step, y: (data.histogram[bin] || 0) / seconds * 100,
+    }));
+    let elapsed = 0;
+    const duration = [];
+    for (const [bin, value] of [...entries].reverse()) {
+        duration.push({ x: elapsed / seconds * 100, y: bin * step });
+        elapsed += value;
+        duration.push({ x: elapsed / seconds * 100, y: bin * step });
+    }
+    return { histogram, duration };
+}
+
+function analysisPlot(id, series, { maximumX, xTicks, unit, bars = false, xTitle = '' }) {
+    const target = el(id);
+    const finite = series.flatMap(item => item.points.filter(point => Number.isFinite(point.y)));
+    if (!finite.length) {
+        target.replaceChildren(node('p', words.analysisNone, 'note'));
+        return;
+    }
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = (tag, attrs = {}, value) => {
+        const element = document.createElementNS(ns, tag);
+        for (const [name, content] of Object.entries(attrs)) element.setAttribute(name, content);
+        if (value !== undefined) element.textContent = value;
+        return element;
+    };
+    const width = 1000, height = 320, left = 78, right = 980, top = 18, bottom = 265;
+    const max = Math.max(0.001, ...finite.map(point => point.y));
+    const magnitude = 10 ** Math.floor(Math.log10(max));
+    const upper = Math.ceil(max / magnitude * 2) / 2 * magnitude;
+    const x = value => left + value / Math.max(1, maximumX) * (right - left);
+    const y = value => bottom - value / upper * (bottom - top);
+    const chart = svg('svg', { viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': target.dataset.label || unit, class: 'analysis-chart-svg' });
+    for (let i = 0; i <= 4; i++) {
+        const val = upper * i / 4, py = y(val);
+        chart.append(svg('line', { x1: left, y1: py, x2: right, y2: py, stroke: 'var(--line)' }),
+            svg('text', { x: left - 10, y: py + 4, 'text-anchor': 'end', fill: 'var(--muted)' }, format(val, unit, 1)));
+    }
+    for (const [value, label] of xTicks) {
+        const px = x(value);
+        chart.append(svg('line', { x1: px, y1: top, x2: px, y2: bottom, stroke: 'var(--line)', 'stroke-opacity': '.55' }),
+            svg('text', { x: px, y: bottom + 20, 'text-anchor': 'middle', fill: 'var(--muted)' }, label));
+    }
+    if (xTitle) chart.append(svg('text', { x: (left + right) / 2, y: height - 8, 'text-anchor': 'middle', fill: 'var(--muted)' }, xTitle));
+    for (const item of series) {
+        if (bars) {
+            const barWidth = Math.max(1, (right - left) / Math.max(1, item.points.length) * 0.72);
+            for (const point of item.points) {
+                if (!Number.isFinite(point.y)) continue;
+                const rect = svg('rect', { x: x(point.x) - barWidth / 2, y: y(point.y), width: barWidth,
+                    height: Math.max(1, bottom - y(point.y)), rx: 1, fill: item.color });
+                rect.append(svg('title', {}, (point.label || '') + ' · ' + format(point.y, unit, 3)));
+                chart.append(rect);
+            }
+        } else {
+            let path = '', started = false;
+            for (const point of item.points) {
+                if (!Number.isFinite(point.y)) { started = false; continue; }
+                path += (started ? ' L' : ' M') + x(point.x).toFixed(2) + ' ' + y(point.y).toFixed(2);
+                started = true;
+            }
+            chart.append(svg('path', { d: path, fill: 'none', stroke: item.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+        }
+    }
+    const wrapper = node('div', null, 'analysis-chart-scroll');
+    wrapper.append(chart);
+    const legend = node('div', null, 'analysis-legend');
+    for (const item of series) {
+        const label = node('span', item.name);
+        label.style.borderColor = item.color;
+        legend.append(label);
+    }
+    target.replaceChildren(legend, wrapper);
+}
+
+function renderAnalysis() {
+    if (el('analysis').hidden || el('analysisPanel').dataset.viewMode === 'hidden') return;
+    const data = snapshot || {};
+    const today = dayKey(Date.now());
+    const year = Number(today.slice(0, 4));
+    const minYear = year - 9;
+    const monthInput = el('analysisMonth');
+    monthInput.min = minYear + '-01';
+    monthInput.max = today.slice(0, 7);
+    if (!monthInput.value || monthInput.value < monthInput.min || monthInput.value > monthInput.max) monthInput.value = monthInput.max;
+    const yearInput = el('analysisYear');
+    const chosenYear = Number(yearInput.value) || year;
+    yearInput.replaceChildren(...Array.from({ length: 10 }, (_, i) => new Option(String(year - i), String(year - i))));
+    yearInput.value = String(Math.max(minYear, Math.min(year, chosenYear)));
+    const dates = el('analysisDate');
+    dates.max = today;
+    dates.min = new Date(Date.parse(today + 'T12:00:00Z') - 6 * 86400000).toISOString().slice(0, 10);
+    if (!dates.value || dates.value < dates.min || dates.value > dates.max) dates.value = today;
+    const loadPeriod = el('analysisLoadPeriod');
+    const selected = loadPeriod.value || 'all';
+    loadPeriod.replaceChildren(new Option(words.analysisAll, 'all'), ...Array.from({ length: 10 }, (_, i) => new Option(String(year - i), String(year - i))));
+    loadPeriod.value = selected === 'all' || Number(selected) >= minYear && Number(selected) <= year ? selected : 'all';
+    const stats = analysisSeries(data, today, monthInput.value, Number(yearInput.value));
+    cards('analysisTrendCards', [
+        [words.analysisLastMonth, format(stats.previous, 'kWh', 2)],
+        [words.analysisThisMonth, format(stats.month, 'kWh', 2)],
+        [words.analysisToday, format(stats.today, 'kWh', 3)],
+    ]);
+    const colors = ['var(--chart-green)', 'var(--chart-blue)', 'var(--chart-amber)', 'var(--chart-purple)', 'var(--ink)'];
+    const barSeries = (name, values, labels) => [{ name, color: colors[0], points: values.map((y, i) => ({ x: i + .5, y, label: labels[i] })) }];
+    const dayLabels = stats.days.map((_, i) => String(i + 1));
+    analysisPlot('analysisDayBars', barSeries(words.analysisDailyEnergy, stats.days, dayLabels), {
+        maximumX: stats.days.length, unit: 'kWh', bars: true, xTicks: dayLabels.map((label, i) => [i + .5, label]).filter((_, i) => i % 2 === 0),
+    });
+    const monthLabels = stats.monthly.map((_, i) => new Intl.DateTimeFormat(language, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2020, i, 1))));
+    analysisPlot('analysisMonthBars', barSeries(words.analysisMonthlyEnergy, stats.monthly, monthLabels), {
+        maximumX: 12, unit: 'kWh', bars: true, xTicks: monthLabels.map((label, i) => [i + .5, label]),
+    });
+    analysisPlot('analysisYearBars', barSeries(words.analysisYearlyEnergy, stats.years.map(item => item.kWh), stats.years.map(item => item.year)), {
+        maximumX: 10, unit: 'kWh', bars: true, xTicks: stats.years.map((item, i) => [i + .5, item.year]),
+    });
+    const load = data.loadAnalysis;
+    const period = loadPeriod.value === 'all' ? load : load?.years?.[loadPeriod.value];
+    el('analysisSource').textContent = load ? [load.kind === 'main' ? words.analysisSourceMain : words.analysisSourceDevices,
+        period?.first ? words.analysisSince + ': ' + dateTime(period.first) : '',
+        period?.seconds ? words.analysisHours + ': ' + format(period.seconds / 3600, 'h', 1) : ''].filter(Boolean).join(' · ') : words.analysisNone;
+    const profileNames = [['weekday', words.analysisWeekday], ['weekend', words.analysisWeekend],
+        ['summer', words.analysisSummer], ['winter', words.analysisWinter], ['all', words.analysisAll]];
+    const tickHours = Array.from({ length: 9 }, (_, i) => [i * 3, String(i * 3).padStart(2, '0') + ':00']);
+    const line = (name, values, step, color) => ({ name, color, points: (values || []).map((y, i) => ({ x: i * step, y })) });
+    analysisPlot('analysisProfileChart', profileNames.map(([key, name], i) => line(name, period?.profiles?.[key], .25, colors[i])),
+        { maximumX: 24, unit: 'W', xTicks: tickHours });
+    analysisPlot('analysisPowerChart', [line(words.analysisDailyPower, load?.days?.[dates.value], 1 / 60, colors[0])],
+        { maximumX: 24, unit: 'W', xTicks: tickHours });
+    const distribution = analysisDistribution(period, load?.step || 100);
+    const maxPower = Math.max(100, ...distribution.histogram.map(point => point.x));
+    analysisPlot('analysisHistogramChart', [{ name: words.analysisHistogram, color: colors[2], points: distribution.histogram }],
+        { maximumX: maxPower, unit: '%', xTicks: Array.from({ length: 5 }, (_, i) => [maxPower * i / 4, format(maxPower * i / 4, 'W', 1)]), xTitle: words.analysisPowerAxis });
+    analysisPlot('analysisDurationChart', [{ name: words.analysisDuration, color: colors[2], points: distribution.duration }],
+        { maximumX: 100, unit: 'W', xTicks: Array.from({ length: 11 }, (_, i) => [i * 10, i * 10 + '%']), xTitle: words.analysisDurationAxis });
 }
 
 function renderStats() {
@@ -1182,6 +1422,7 @@ function render() {
     ]);
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
     renderStats();
+    renderAnalysis();
     renderCosts();
     renderOverviewCharts();
 }
@@ -1546,7 +1787,9 @@ applyTheme();
 window.addEventListener('hashchange', () => {
     selectPage();
     renderPriceHistory(Date.now());
+    renderAnalysis();
 });
+for (const id of ['analysisDate', 'analysisMonth', 'analysisYear', 'analysisLoadPeriod']) el(id).addEventListener('change', renderAnalysis);
 if (typeof ResizeObserver !== 'undefined') {
     const priceResize = new ResizeObserver(() => renderPriceHistory(Date.now()));
     priceResize.observe(el('priceChart'));

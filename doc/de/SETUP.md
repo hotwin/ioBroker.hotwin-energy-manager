@@ -59,3 +59,8 @@ Wenn ein erkannter Shelly trotz aktiver Last 0 W oder einen veralteten Schaltzus
 ### Hauptzähler als Gesamtverbrauch
 
 Ist „Nicht zugeordnete Leistung anzeigen“ aktiviert und ein fortlaufender Hauptzähler in Wh/kWh eingerichtet, bestimmt dessen Zuwachs ab Aktivierung den neuen Gesamtverbrauch inklusive nicht zugeordneter Energie. Alle einbezogenen Geräte müssen hinter diesem Zähler liegen; ein reiner Netzbezugszähler ist bei PV-Eigenverbrauch kein Haushaltsverbrauchszähler. Vorherige Aufzeichnungen bleiben erhalten. Bei fehlenden oder nicht vergleichbaren Messwerten wird die Geräteaufteilung als unvollständig markiert. Der Rest wird nur aus vergleichbaren Zählerzuwächsen ermittelt, nicht aus absoluten Zählerständen. Kosten werden nur für bewertbare Tarifintervalle ausgewiesen. Beim Wechsel der Gesamtquelle wird zunächst eine neue Basis gebildet.
+
+
+### Verbrauchsanalyse
+
+Der zusätzliche Dashboard-Tab wertet höchstens zehn Kalenderjahre einschließlich des laufenden Jahres aus. Der Tagesverlauf nutzt zeitgewichtete Minutenmittelwerte der letzten sieben Tage; Langzeitprofile werden in 15-Minuten-Klassen und Leistungsverteilungen in 100-W-Klassen gespeichert. Fehlende Messzeiten werden nicht als null ergänzt. Monats- und Jahresverbräuche nutzen die vorhandenen Gesamtarchive. Historische Leistungskurven vor Aktivierung werden nicht automatisch importiert. Bei Wechsel der Messquelle beginnt die Lastanalyse neu. Der Tab kann in den Dashboard-Einstellungen kompakt angezeigt oder ausgeblendet werden.

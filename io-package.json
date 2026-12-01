@@ -196,7 +196,8 @@
     "dashboardView_exportPanel": "inherit",
     "dashboardView_contractCards": "inherit",
     "dashboardView_contractForm": "inherit",
-    "dashboardView_updatesPanel": "inherit"
+    "dashboardView_updatesPanel": "inherit",
+    "dashboardView_analysisPanel": "inherit"
   },
   "instanceObjects": [
     {

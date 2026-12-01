@@ -1,7 +1,8 @@
 'use strict';
 
 const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
-const { publishPeriods, publishMonthlyArchive } = require('./lib/period-totals');
+const { publishPeriods, publishMonthlyArchive, monthlyTotalEnergy } = require('./lib/period-totals');
+const { selectPower, recordLoad, loadView } = require('./lib/load-analysis');
 const MeasurementCache = require('./lib/measurement-cache');
 const utils = require('@iobroker/adapter-core');
 const accumulate = require('./lib/consumption');
@@ -275,6 +276,7 @@ class EnergyManager extends utils.Adapter {
         const rateValid = currentPrice && currentPrice.start_timestamp <= collectedAt && collectedAt < currentPrice.end_timestamp;
         const ledger = accumulate(this.ledger, devices, collectedAt, rateValid ? tariffCt : null, 'Europe/Berlin',
             rateValid ? currentPrice.start_timestamp : null, rateValid ? currentPrice.end_timestamp : null, accountingMeter);
+        ledger.loadAnalysis = recordLoad(this.ledger?.loadAnalysis, selectPower(this.config, meter, devices, collectedAt), collectedAt);
         const priceHistory = new Map(Object.entries(this.ledger?.priceHistory || {}));
         for (const item of prices) {
             const key = String(item.start_timestamp);
@@ -313,12 +315,12 @@ class EnergyManager extends utils.Adapter {
                 insights, costs,
                 dashboardView: {
                     defaultMode: this.config.dashboardDefaultMode === 'compact' ? 'compact' : 'normal',
-                    panels: Object.fromEntries(["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"].map(id => {
+                    panels: Object.fromEntries(["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","analysisPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"].map(id => {
                         const mode = this.config['dashboardView_' + id];
                         return [id, ['normal', 'compact', 'hidden'].includes(mode) ? mode : 'inherit'];
                     })),
                 },
-                monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
+                monthlyArchive, analysisMonthly: monthlyTotalEnergy(this, collectedAt), loadAnalysis: loadView(ledger.loadAnalysis), daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
                 priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] }),
         };
         // The snapshot timestamp is a heartbeat; other display states need only change writes.
