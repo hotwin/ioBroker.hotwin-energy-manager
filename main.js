@@ -1,6 +1,7 @@
 'use strict';
 
-const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
+const { historyKey, syncDailyHistory } = require('./lib/daily-history');
+const { publishChanged, due } = require('./lib/state-publisher');
 const { publishPeriods, publishMonthlyArchive, monthlyTotalEnergy } = require('./lib/period-totals');
 const { selectPower, recordLoad, loadView, recordPhases, phaseView } = require('./lib/load-analysis');
 const MeasurementCache = require('./lib/measurement-cache');
@@ -112,7 +113,6 @@ class EnergyManager extends utils.Adapter {
         this.updateRequest?.abort();
         await this.pending;
         await this.dailyHistoryTask;
-        await this.liveHistoryTask;
         await this.updateTask;
         await this.clearStatus().catch(() => {});
     }
@@ -203,7 +203,7 @@ class EnergyManager extends utils.Adapter {
             await Promise.all(Object.keys(historyStates).map((state, index) => {
                 const stateId = id + '.' + state;
                 values[stateId] = entry.values[index] ?? null;
-                return this.setStateChangedAsync(stateId, values[stateId], true);
+                return publishChanged(this, stateId, values[stateId]);
             }));
         }
         for (const id of known.keys()) {
@@ -211,7 +211,7 @@ class EnergyManager extends utils.Adapter {
             await Promise.all(Object.keys(historyStates).map(state => {
                 const stateId = id + '.' + state;
                 values[stateId] = null;
-                return this.setStateChangedAsync(stateId, null, true);
+                return publishChanged(this, stateId, null);
             }));
             known.delete(id);
         }
@@ -305,14 +305,23 @@ class EnergyManager extends utils.Adapter {
         }
         const cutoff = now - 7 * 86400000;
         ledger.priceHistory = Object.fromEntries([...priceHistory].filter(([, item]) => item.end_timestamp > cutoff));
-        await this.setStateAsync('consumption', JSON.stringify(ledger), true);
+        const ledgerJson = JSON.stringify(ledger);
+        await this.setStateAsync('consumption', ledgerJson, true);
         this.ledger = ledger;
         const today = ledger.days[ledger.day];
         const show = (value, unit) => Number.isFinite(value) ? value.toFixed(2) + ' ' + unit : '–';
         const costs = costManager(ledger, contract, now);
         const insights = energyInsights(ledger, prices, now);
-        await publishPeriods(this, ledger);
-        const monthlyArchive = await publishMonthlyArchive(this, ledger);
+        // Period and archive states do not need a full historical scan on every live measurement.
+        if (due(this.periodPublication, collectedAt, 60000, ledger.day)) {
+            await publishPeriods(this, ledger);
+            this.periodPublication = { ts: collectedAt, day: ledger.day };
+        }
+        if (due(this.archivePublication, collectedAt, 300000, ledger.day)) {
+            this.dashboardArchive = await publishMonthlyArchive(this, ledger);
+            this.archivePublication = { ts: collectedAt, day: ledger.day };
+        }
+        const monthlyArchive = this.dashboardArchive || {};
         const display = {
             todayEnergy: accumulate.recordedKWh(ledger, ledger.day),
             todayCost: today.pricedKWh > 0 ? today.costEUR : null,
@@ -331,9 +340,18 @@ class EnergyManager extends utils.Adapter {
             displayTariff: show(tariffCt, 'ct/kWh'),
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
-            snapshot: JSON.stringify({ ts: now, version, update: this.availableUpdate ?? null, devices, houseMeter, solar, totalPower, houseAccounting: accountFromHouse, marketSource, marketCt, tariffCt, currentPrice,
+        };
+        // Keep the existing snapshot schema for Admin, Web and external scripts. Publish once per minute.
+        if (due(this.snapshotPublication, collectedAt, 60000, ledger.day)) {
+            const fullSnapshot = JSON.stringify({ ts: collectedAt, version, update: this.availableUpdate ?? null, devices, houseMeter, solar, totalPower, houseAccounting: accountFromHouse, marketSource, marketCt, tariffCt, currentPrice,
                 prices: prices.filter(item => item.end_timestamp > now),
                 insights, costs,
+                diagnostics: {
+                    ledgerBytes: Buffer.byteLength(ledgerJson),
+                    pendingMeters: Object.values(ledger.meters).filter(item => item.pendingReset || item.recoveryPending).length,
+                    storageTarget: Object.hasOwn(this.config, 'storageInstance') ? this.config.storageInstance : 'history.0',
+                    lastDailySync: this.archivedDay || null,
+                },
                 dashboardView: {
                     defaultMode: this.config.dashboardDefaultMode === 'compact' ? 'compact' : 'normal',
                     panels: Object.fromEntries(["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","energyInsights","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","analysisPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"].map(id => {
@@ -342,23 +360,15 @@ class EnergyManager extends utils.Adapter {
                     })),
                 },
                 monthlyArchive, analysisMonthly: monthlyTotalEnergy(this, collectedAt), loadAnalysis: loadView(ledger.loadAnalysis), phaseAnalysis: phaseView(ledger.phaseAnalysis), daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
-                priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] }),
-        };
-        // The snapshot timestamp is a heartbeat; other display states need only change writes.
-        await Promise.all(Object.entries(display).map(([id, value]) => id === 'snapshot'
-            ? this.setStateAsync(id, value, true) : this.setStateChangedAsync(id, value, true)));
-        const liveValues = await this.publishHistory(devices, rooms, ledger);
+                priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] });
+            await this.setStateAsync('snapshot', fullSnapshot, true);
+            this.snapshotPublication = { ts: collectedAt, day: ledger.day };
+        }
+        await Promise.all(Object.entries(display).map(([id, value]) => publishChanged(this, id, value)));
+        await this.publishHistory(devices, rooms, ledger);
         const target = Object.hasOwn(this.config, 'storageInstance') ? this.config.storageInstance : 'history.0';
         if (typeof target !== 'string' || !/^(history|influxdb|sql)\.\d+$/.test(target) || this.stopping) return;
         this.scheduleDailyHistory(ledger, target);
-        if (!this.liveHistoryTask) {
-            this.liveHistoryTask = storeLiveHistory(this, target, now, {
-                totalPower, todayEnergy: display.todayEnergy, todayCost: display.todayCost,
-                houseMeterToday: display.houseMeterToday, unassignedPower: display.unassignedPower,
-                unassignedToday: display.unassignedToday, unassignedTodayCost: display.unassignedTodayCost, ...liveValues,
-            }).catch(error => this.log.warn('Live storage: ' + error.message))
-                .finally(() => { this.liveHistoryTask = null; });
-        }
     }
 }
 

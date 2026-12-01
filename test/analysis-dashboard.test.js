@@ -45,3 +45,22 @@ test('all four display modes share one chart and use independent phase series', 
     assert.ok(source.includes('data.phaseAnalysis[phase]?.[dates.value]'));
     assert.ok(source.includes('const min = Math.min(0, ...finite.map(point => point.y))'));
 });
+
+test('heatmap averages only observed minute values and preserves missing hours', () => {
+    const ctx = vm.createContext({});
+    vm.runInContext(source.slice(source.indexOf('function heatmapRows('), source.indexOf('function renderHeatmap(')), ctx);
+    const minutes = Array(1440).fill(null);
+    minutes[0] = 100;
+    minutes[1] = 300;
+    minutes[60] = 0;
+    const rows = ctx.heatmapRows({ '2026-12-01': minutes });
+    assert.equal(rows[0].hours[0].watts, 200);
+    assert.equal(rows[0].hours[0].minutes, 2);
+    assert.equal(rows[0].hours[1].watts, 0);
+    assert.equal(rows[0].hours[2].watts, null);
+    const summary = ctx.diagnosticSummary({ devices: [{ powerId: 'p', powerW: 5, powerTs: 1, meterId: 'e', energyKWh: 1, energyTs: 199000 }, { exclude: true }] }, 200000);
+    assert.equal(summary.included, 1);
+    assert.equal(summary.excluded, 1);
+    assert.equal(summary.powerMissing, 1);
+    assert.equal(summary.energyMissing, 0);
+});

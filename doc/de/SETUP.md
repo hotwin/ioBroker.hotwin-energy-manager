@@ -64,3 +64,10 @@ Ist „Nicht zugeordnete Leistung anzeigen“ aktiviert und ein fortlaufender Ha
 ### Verbrauchsanalyse
 
 Der zusätzliche Dashboard-Tab wertet höchstens zehn Kalenderjahre einschließlich des laufenden Jahres aus. Der Tagesverlauf nutzt zeitgewichtete Minutenmittelwerte der letzten sieben Tage; Langzeitprofile werden in 15-Minuten-Klassen und Leistungsverteilungen in 100-W-Klassen gespeichert. Fehlende Messzeiten werden nicht als null ergänzt. Monats- und Jahresverbräuche nutzen die vorhandenen Gesamtarchive. Historische Leistungskurven vor Aktivierung werden nicht automatisch importiert. Bei Wechsel der Messquelle beginnt die Lastanalyse neu. Der Tab kann in den Dashboard-Einstellungen kompakt angezeigt oder ausgeblendet werden.
+
+
+### Geringere Datenbanklast
+
+Live-Messwerte weiterhin als numerische Datenpunkte im normalen Messzyklus. Für die laufende Historie die gewünschten Datenpunkte in ioBroker Admin mit History, InfluxDB oder SQL loggen. Die automatische zusätzliche Live-Aufzeichnung per storeState entfällt; die tägliche Nachtragung bleibt erhalten. Dashboard-Snapshot und Periodenwerte werden minutenweise aktualisiert, Monatsarchive alle fünf Minuten sowie bei Start und Tageswechsel. Unveränderte eigene Datenpunkte werden nicht bei jeder Messung erneut abgefragt. Der vollständige Ledger bleibt vorerst im bisherigen Datenpunkt, um bestehende Migration und Sicherungen nicht zu gefährden.
+
+Die erweiterte Verbrauchsanalyse bündelt Lastprofil, Histogramm, Lastdauerlinie und die 7-Tage-Leistungs-Heatmap in einer Auswahl. Die Heatmap zeigt Mittelwerte der vorhandenen Minutenwerte und keine geschätzten kWh. Die einklappbare Messwertdiagnose nutzt bereits vorhandene Messwerte und gibt Hinweise auf veraltete Daten, Zählerprüfungen, Ledger-Größe und Tagesarchivierung.

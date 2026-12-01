@@ -106,6 +106,20 @@ const translations = {
         analysisNone: "Not enough measured data yet.",
         analysisCalendarHint: "Recorded totals only. Missing dates are blank. Older daily values may be unavailable; monthly archives are used for monthly and yearly totals. Current periods are incomplete.",
         analysisLoadHint: "Power analysis uses valid samples, weighted by time. Daily curves use minute averages for seven days; repeated clock minutes during the autumn time change are averaged together. Long-term profiles use 15-minute averages and power distributions use 100 W bins, with an overflow bin at 50 kW. Gaps are omitted. Changing the measurement source starts a new load series. The analysis covers at most ten calendar years.",
+        analysisAdvanced: "Advanced analysis",
+        analysisHeatmap: "Power heatmap (7 days)",
+        analysisHeatmapHint: "Mean of available minute power readings per hour. Blank cells mean missing data, not 0 W.",
+        analysisDiagnostics: "Measurement diagnostics",
+        diagDevices: "Included devices",
+        diagExcluded: "Excluded devices",
+        diagPowerMissing: "Missing or old power readings",
+        diagEnergyMissing: "Missing or old counter readings",
+        diagPending: "Counter verification pending",
+        diagLedger: "Consumption ledger size",
+        diagStorage: "Daily storage target",
+        diagSync: "Last successful daily check",
+        diagIncomplete: "Remainder allocation incomplete",
+        diagNote: "Reading age: power > 60 s, energy > 180 s. Slow-updating devices are not necessarily faulty.",
         analysisToday: "Today",
         analysisLiveMode: "Live", analysisMonthMode: "Month", analysisYearMode: "Year", analysisDecadeMode: "10 years",
         analysisRange: "Display period", analysisLiveNote: "Recorded minute averages, updated each measurement cycle. Phase power is displayed separately and is not added to the total.",
@@ -276,6 +290,20 @@ const translations = {
         analysisNone: "Noch nicht genügend Messdaten vorhanden.",
         analysisCalendarHint: "Nur aufgezeichnete Summen. Fehlende Tage bleiben leer. Ältere Tageswerte können fehlen; für Monats- und Jahressummen werden Monatsarchive genutzt. Laufende Zeiträume sind unvollständig.",
         analysisLoadHint: "Leistungsanalyse aus gültigen, zeitgewichteten Messwerten. Tageskurven nutzen Minutenmittelwerte für sieben Tage; doppelte Uhrzeitminuten bei der Winterzeitumstellung werden gemittelt. Langzeitprofile nutzen 15-Minuten-Mittelwerte, Leistungsverteilungen 100-W-Klassen mit Sammelklasse ab 50 kW. Messlücken bleiben frei. Ein Wechsel der Messquelle startet eine neue Lastreihe. Auswertung über höchstens zehn Kalenderjahre.",
+        analysisAdvanced: "Erweiterte Analyse",
+        analysisHeatmap: "Leistungs-Heatmap (7 Tage)",
+        analysisHeatmapHint: "Mittelwert der verfügbaren Minutenleistungen pro Stunde. Leere Felder bedeuten fehlende Daten, nicht 0 W.",
+        analysisDiagnostics: "Messwertdiagnose",
+        diagDevices: "Einbezogene Geräte",
+        diagExcluded: "Ausgeschlossene Geräte",
+        diagPowerMissing: "Fehlende oder alte Leistungswerte",
+        diagEnergyMissing: "Fehlende oder alte Zählerwerte",
+        diagPending: "Zählerprüfung ausstehend",
+        diagLedger: "Größe des Verbrauchsdatensatzes",
+        diagStorage: "Speicher für Tageswerte",
+        diagSync: "Letzte erfolgreiche Tagesprüfung",
+        diagIncomplete: "Restverbrauch teilweise ungeklärt",
+        diagNote: "Messwertalter: Leistung > 60 s, Zählerstand > 180 s. Langsam aktualisierte Geräte sind nicht automatisch defekt.",
         analysisToday: "Heute",
         analysisLiveMode: "Live", analysisMonthMode: "Monat", analysisYearMode: "Jahr", analysisDecadeMode: "10 Jahre",
         analysisRange: "Anzeigezeitraum", analysisLiveNote: "Minutenmittelwerte, aktualisiert mit dem Messzyklus. Phasenleistungen werden separat angezeigt und nicht zur Summe addiert.",
@@ -360,6 +388,7 @@ let displayStatus = 'waiting';
 let overviewDeadline;
 let insightsMode = 'normal';
 let analysisMode = 'live';
+let analysisAdvancedMode = 'profile';
 const analysisLines = { total: true, L1: true, L2: true, L3: true };
 const dashboardPanels = ["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","analysisPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"];
 
@@ -601,6 +630,77 @@ function analysisPlot(id, series, { maximumX, xTicks, unit, bars = false, xTitle
     target.replaceChildren(legend, wrapper);
 }
 
+function heatmapRows(days) {
+    return Object.entries(days || {}).sort(([a], [b]) => a.localeCompare(b)).slice(-7).map(([date, values]) => ({
+        date,
+        hours: Array.from({ length: 24 }, (_, hour) => {
+            const readings = (values || []).slice(hour * 60, (hour + 1) * 60).filter(Number.isFinite);
+            return { minutes: readings.length, watts: readings.length ? readings.reduce((sum, value) => sum + value, 0) / readings.length : null };
+        }),
+    }));
+}
+
+function diagnosticSummary(data, now) {
+    const devices = data?.devices || [];
+    const included = devices.filter(device => !device.exclude);
+    const stale = (value, ts, maximum) => !Number.isFinite(value) || !Number.isFinite(ts) || ts > now || now - ts > maximum;
+    return {
+        included: included.length, excluded: devices.length - included.length,
+        powerMissing: included.filter(device => device.powerId && stale(device.powerW, device.powerTs, 60000)).length,
+        energyMissing: included.filter(device => device.meterId && stale(device.energyKWh, device.energyTs, 180000)).length,
+    };
+}
+
+function renderHeatmap(load) {
+    const target = el('analysisHeatmapChart');
+    const days = heatmapRows(load?.days);
+    if (!days.length || !days.some(day => day.hours.some(hour => hour.minutes))) {
+        target.replaceChildren(node('p', words.analysisNone, 'note'));
+        return;
+    }
+    const maximum = Math.max(1, ...days.flatMap(day => day.hours.map(hour => hour.watts ?? 0)));
+    const table = node('table', null, 'analysis-heatmap');
+    const head = node('tr');
+    head.append(node('th', words.analysisMeasurementDate));
+    for (let hour = 0; hour < 24; hour++) head.append(node('th', String(hour).padStart(2, '0')));
+    table.append(head);
+    for (const day of days) {
+        const row = node('tr');
+        row.append(node('th', day.date));
+        for (const hour of day.hours) {
+            const cell = node('td');
+            const value = hour.watts;
+            cell.title = value === null ? words.missingMeasurement : format(value, 'W', 1) + ' · ' + hour.minutes + '/60 min';
+            cell.setAttribute('aria-label', cell.title);
+            if (value !== null) {
+                cell.style.backgroundColor = 'rgba(0, 130, 120, ' + (0.15 + 0.85 * Math.max(0, value) / maximum) + ')';
+                cell.textContent = Math.round(value).toString();
+            } else cell.textContent = '–';
+            row.append(cell);
+        }
+        table.append(row);
+    }
+    target.replaceChildren(table);
+}
+
+function renderDiagnostics(data, now) {
+    const summary = diagnosticSummary(data, now);
+    const info = data?.diagnostics || {};
+    const today = data?.daily?.[dayKey(now)];
+    const items = [
+        [words.diagDevices, String(summary.included)],
+        [words.diagExcluded, String(summary.excluded)],
+        [words.diagPowerMissing, String(summary.powerMissing)],
+        [words.diagEnergyMissing, String(summary.energyMissing)],
+        [words.diagPending, Number.isFinite(info.pendingMeters) ? String(info.pendingMeters) : '–'],
+        [words.diagLedger, format(Number.isFinite(info.ledgerBytes) ? info.ledgerBytes / 1024 : null, 'KiB', 1)],
+        [words.diagStorage, info.storageTarget || '–'],
+        [words.diagSync, info.lastDailySync || '–'],
+    ];
+    cards('analysisDiagnosticCards', items);
+    el('analysisDiagnosticNote').textContent = (today?.houseComparisonIncomplete ? words.diagIncomplete + '. ' : '') + words.diagNote;
+}
+
 function renderAnalysis() {
     if (el('analysis').hidden || el('analysisPanel').dataset.viewMode === 'hidden') return;
     const data = snapshot || {};
@@ -665,7 +765,7 @@ function renderAnalysis() {
         ['summer', words.analysisSummer], ['winter', words.analysisWinter], ['all', words.analysisAll]];
     const tickHours = Array.from({ length: 9 }, (_, i) => [i * 3, String(i * 3).padStart(2, '0') + ':00']);
     const line = (name, values, step, color) => ({ name, color, points: (values || []).map((y, i) => ({ x: i * step, y })) });
-    analysisPlot('analysisProfileChart', profileNames.map(([key, name], i) => line(name, period?.profiles?.[key], .25, colors[i])),
+    if (analysisAdvancedMode === 'profile') analysisPlot('analysisProfileChart', profileNames.map(([key, name], i) => line(name, period?.profiles?.[key], .25, colors[i])),
         { maximumX: 24, unit: 'W', xTicks: tickHours });
     if (mode === 'live') {
         const series = [
@@ -682,12 +782,21 @@ function renderAnalysis() {
         el('analysisPhaseHint').hidden = ['L1', 'L2', 'L3'].every(phase => Object.hasOwn(data.phaseAnalysis || {}, phase));
         analysisPlot('analysisSelectedChart', series, { maximumX: 24, unit: 'W', xTicks: tickHours });
     }
-    const distribution = analysisDistribution(period, load?.step || 100);
-    const maxPower = Math.max(100, ...distribution.histogram.map(point => point.x));
-    analysisPlot('analysisHistogramChart', [{ name: words.analysisHistogram, color: colors[2], points: distribution.histogram }],
-        { maximumX: maxPower, unit: '%', xTicks: Array.from({ length: 5 }, (_, i) => [maxPower * i / 4, format(maxPower * i / 4, 'W', 1)]), xTitle: words.analysisPowerAxis });
-    analysisPlot('analysisDurationChart', [{ name: words.analysisDuration, color: colors[2], points: distribution.duration }],
-        { maximumX: 100, unit: 'W', xTicks: Array.from({ length: 11 }, (_, i) => [i * 10, i * 10 + '%']), xTitle: words.analysisDurationAxis });
+    const modeNames = ['profile','histogram','duration','heatmap'];
+    el('analysisAdvancedMode').value = analysisAdvancedMode;
+    for (const key of modeNames) el('analysisAdvanced_' + key).hidden = analysisAdvancedMode !== key;
+    el('analysisLoadPeriodControl').hidden = analysisAdvancedMode === 'heatmap';
+    if (analysisAdvancedMode === 'heatmap') renderHeatmap(load);
+    if (analysisAdvancedMode === 'histogram' || analysisAdvancedMode === 'duration') {
+        const distribution = analysisDistribution(period, load?.step || 100);
+        const maxPower = Math.max(100, ...distribution.histogram.map(point => point.x));
+        if (analysisAdvancedMode === 'histogram') analysisPlot('analysisHistogramChart', [{ name: words.analysisHistogram, color: colors[2], points: distribution.histogram }],
+            { maximumX: maxPower, unit: '%', xTicks: Array.from({ length: 5 }, (_, i) => [maxPower * i / 4, format(maxPower * i / 4, 'W', 1)]), xTitle: words.analysisPowerAxis });
+        else analysisPlot('analysisDurationChart', [{ name: words.analysisDuration, color: colors[2], points: distribution.duration }],
+            { maximumX: 100, unit: 'W', xTicks: Array.from({ length: 11 }, (_, i) => [i * 10, i * 10 + '%']), xTitle: words.analysisDurationAxis });
+    }
+    if (el('analysisDiagnostics').open) renderDiagnostics(data, Date.now());
+
 }
 
 function renderStats() {
@@ -1672,6 +1781,7 @@ function accept(state) {
         const data = typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
         if (!Number.isFinite(data?.ts)) throw Error('Missing snapshot');
         if (snapshot && data.ts < snapshot.ts) return;
+        if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
         snapshot = data;
         displayStatus = 'ready';
     } catch {
@@ -1805,8 +1915,12 @@ async function connect() {
         window.setInterval(() => {
             if (!connected) return;
             if (adminTab) syncAdminSession();
-            read();
+            // Subscription is the normal update path; read only to recover a missing/stale snapshot.
+            if (!document.hidden && (!snapshot || Date.now() - snapshot.ts > 90000 || displayStatus !== 'ready')) read();
         }, 30000);
+        document.addEventListener('visibilitychange', () => {
+            if (connected && !document.hidden && (!snapshot || Date.now() - snapshot.ts > 90000)) read();
+        });
         window.setInterval(updateStatus, 10000);
     } catch {
         displayStatus = 'socketError';
@@ -1844,6 +1958,11 @@ window.addEventListener('hashchange', () => {
     renderAnalysis();
 });
 for (const id of ['analysisDate', 'analysisMonth', 'analysisYear', 'analysisLoadPeriod']) el(id).addEventListener('change', renderAnalysis);
+el('analysisAdvancedMode').addEventListener('change', () => {
+    analysisAdvancedMode = el('analysisAdvancedMode').value;
+    renderAnalysis();
+});
+el('analysisDiagnostics').addEventListener('toggle', () => { if (el('analysisDiagnostics').open) renderDiagnostics(snapshot || {}, Date.now()); });
 for (const button of el('analysisModes').children) button.addEventListener('click', () => {
     analysisMode = button.dataset.mode;
     renderAnalysis();

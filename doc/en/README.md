@@ -66,3 +66,10 @@ When the unassigned-power comparison is enabled and a cumulative main-meter ener
 ### Consumption analysis
 
 The additional dashboard tab covers at most ten calendar years including the current year. Daily curves use time-weighted minute averages for the last seven days; long-term profiles use 15-minute slots and power distributions use 100 W bins. Missing readings are not filled with zero. Monthly and annual consumption use available total archives. Historical power curves predating activation are not automatically imported. Changing the measurement source starts a new load analysis. The tab can be compacted or hidden in dashboard settings.
+
+
+### Lower database load
+
+Numeric live states keep the normal measurement cycle. Enable live logging for the required numeric states in ioBroker Admin using History, InfluxDB or SQL. Automatic extra live storeState logging is removed; daily backfill remains. The compatible dashboard snapshot and period states refresh once per minute; monthly archives refresh every five minutes and at startup or a day change. Unchanged own states are not checked every measurement. The full ledger remains in its existing state for now to preserve migration and backup compatibility.
+
+The advanced analysis uses a single selector for load profile, histogram, load duration curve and seven-day power heatmap. The heatmap uses available minute averages, not estimated kWh. Collapsible diagnostics use existing data to show reading age, pending counter checks, ledger size and daily storage status.

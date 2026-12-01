@@ -26,8 +26,9 @@ Local electricity monitoring, tariff and cost analysis, and solar and battery re
 - Separate collection and market feed status, meter diagnostics and optional unassigned power when readings are valid and non-overlapping.
 
 ### Historical data and storage
-- Numeric room and device history states; optional configured History, InfluxDB or SQL instance for daily totals and live measurements.
+- Numeric room and device states; optional configured History, InfluxDB or SQL instance for daily backfill. Enable logging on the numeric states in ioBroker Admin for live measurements. The adapter does not duplicate live logging via storeState.
 - Period comparisons for current and previous weeks, months and years, monthly archives and device comparisons using measured days.
+- The full compatible dashboard snapshot and period states refresh at most once per minute; monthly archive refresh runs at most every five minutes (also immediately after startup or a calendar-day change). Live numeric states retain the measurement cycle. Unchanged own states are reconciled periodically rather than read on every cycle.
 
 ### Costs and consumption analysis
 - Recorded variable costs and priced-energy coverage, including per-device costs; unpriced energy stays unvalued.

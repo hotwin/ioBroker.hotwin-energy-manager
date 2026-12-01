@@ -335,8 +335,14 @@
         .analysis-phase-controls small { color: var(--muted); }
         #navigation a[href="#updates"]:not([hidden]) { color: var(--teal); font-weight: 700; }
         #navigation a[href="#updates"]:not([hidden])::before { content: '●'; margin-inline-end: 6px; font-size: 10px; }
+        .analysis-heatmap { width: max-content; min-width: 100%; }
+        .analysis-heatmap th, .analysis-heatmap td { padding: 6px; min-width: 38px; text-align: center; border: 1px solid var(--line); font-variant-numeric: tabular-nums; font-size: 11px; }
+        .analysis-heatmap th:first-child { white-space: nowrap; }
+        .analysis-heatmap td { color: var(--ink); }
+        #analysisDiagnostics summary { cursor: pointer; font-weight: 600; }
+        #analysisDiagnosticCards { margin-top: 12px; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-updates1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-load2"></script>
 </head>
 <body>
 <main>
@@ -502,12 +508,27 @@
                 <p id="analysisSelectedNote" class="note"></p>
             </section>
             <section class="surface overview-chart">
-                <div class="stats-header"><h2 data-text="analysisProfile"></h2><label><span data-text="analysisPeriod"></span> <select id="analysisLoadPeriod"></select></label></div>
+                <div class="stats-header">
+                    <label><span data-text="analysisAdvanced"></span> <select id="analysisAdvancedMode">
+                        <option value="profile" data-text="analysisProfile"></option>
+                        <option value="histogram" data-text="analysisHistogram"></option>
+                        <option value="duration" data-text="analysisDuration"></option>
+                        <option value="heatmap" data-text="analysisHeatmap"></option>
+                    </select></label>
+                    <label id="analysisLoadPeriodControl"><span data-text="analysisPeriod"></span> <select id="analysisLoadPeriod"></select></label>
+                </div>
                 <p id="analysisSource" class="note"></p>
-                <div id="analysisProfileChart"></div>
+                <div id="analysisAdvanced_profile"><div id="analysisProfileChart"></div></div>
+                <div id="analysisAdvanced_histogram" hidden><div id="analysisHistogramChart"></div></div>
+                <div id="analysisAdvanced_duration" hidden><div id="analysisDurationChart"></div></div>
+                <div id="analysisAdvanced_heatmap" hidden><div id="analysisHeatmapChart" class="scroll"></div><p class="note" data-text="analysisHeatmapHint"></p></div>
+                <p class="note" data-text="analysisLoadHint"></p>
             </section>
-            <section class="surface overview-chart"><h2 data-text="analysisHistogram"></h2><div id="analysisHistogramChart"></div></section>
-            <section class="surface overview-chart"><h2 data-text="analysisDuration"></h2><div id="analysisDurationChart"></div><p class="note" data-text="analysisLoadHint"></p></section>
+            <details id="analysisDiagnostics" class="surface overview-chart">
+                <summary data-text="analysisDiagnostics"></summary>
+                <div id="analysisDiagnosticCards" class="grid"></div>
+                <p id="analysisDiagnosticNote" class="note"></p>
+            </details>
 
         </div>
     </section>
