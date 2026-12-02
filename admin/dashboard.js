@@ -130,7 +130,10 @@ const translations = {
         designComparePending: "Remainder requires comparable readings.",
         designPower: "Power today",
         designPhases: "Phase power",
-        designTop: "Top consumers today",
+        designTop: "Top 5 recorded device costs today",
+        designTopNote: "Ranked by recorded cost, not estimated total. Bars show energy. Unpriced devices are excluded; costs may be incomplete.",
+        designPriceLow: "Low", designPriceMid: "Medium", designPriceHigh: "High",
+        designPriceReference: "Relative to available rates today", designNextWindow: "Cheapest upcoming 2 h",
         designBalance: "Consumption & costs",
         designToday: "Today",
         designWeek: "Week",
@@ -355,7 +358,10 @@ const translations = {
         designComparePending: "Restleistung nur bei vergleichbaren Messwerten verfügbar.",
         designPower: "Leistung heute",
         designPhases: "Phasenleistung",
-        designTop: "Top-Verbraucher heute",
+        designTop: "Top 5 erfasste Gerätekosten heute",
+        designTopNote: "Rangfolge nach erfassten Kosten, nicht geschätzten Gesamtkosten. Balken zeigen Verbrauch. Geräte ohne Preisbewertung fehlen; Kosten können unvollständig sein.",
+        designPriceLow: "Günstig", designPriceMid: "Mittel", designPriceHigh: "Teuer",
+        designPriceReference: "Relativ zu verfügbaren Preisen heute", designNextWindow: "Günstigstes kommendes 2-Stunden-Fenster",
         designBalance: "Verbrauch & Kosten",
         designToday: "Heute",
         designWeek: "Woche",
@@ -1817,9 +1823,9 @@ function designValues(data, now, today) {
     const costs = data.costs || {};
     const records = data.deviceDays?.[today] || {};
     const names = new Map((data.devices || []).flatMap(device => [device.id, device.aliasKey].filter(Boolean).map(id => [id, device])));
-    const top = Object.entries(records).filter(([id, record]) => id !== '@unassigned-house' && Number.isFinite(record.kWh) && record.kWh > 0)
-        .map(([id, record]) => ({ id, name: names.get(id)?.name || record.name || id, icon: deviceIconName(names.get(id) || { name: record.name || id }), kWh: record.kWh }))
-        .sort((a, b) => b.kWh - a.kWh).slice(0, 4);
+    const top = Object.entries(records).filter(([id, record]) => id !== '@unassigned-house' && Number.isFinite(record.kWh) && record.kWh > 0 && record.pricedKWh > 0 && Number.isFinite(record.costEUR))
+        .map(([id, record]) => ({ id, name: names.get(id)?.name || record.name || id, icon: deviceIconName(names.get(id) || { name: record.name || id }), kWh: record.kWh, costEUR: record.costEUR }))
+        .sort((a, b) => b.costEUR - a.costEUR || b.kWh - a.kWh).slice(0, 5);
     const phases = ['L1','L2','L3'].map(key => {
         const sample = data.phasePower?.[key];
         return { key, watts: snapshotFresh && fresh(sample?.value, sample?.ts, 120000) ? sample.value : null };
@@ -1860,7 +1866,25 @@ function renderDesignOverview(data, now) {
         cards.push(designKpi(words.designMonthEnergy, format(values.month, 'kWh', 2), format(data.costs?.month?.variableEUR, '€'), 'statistics', 'calendar', 'purple'));
         cards.push(designKpi(words.designForecast, format(values.forecastEnergy, 'kWh', 1), format(values.forecast, '€'), 'costs', 'coins', 'amber'));
     }
-    if (pricesVisible) cards.push(designKpi(words.designDetailPrice, format(values.price, 'ct/kWh', 2), data.marketSource?.name || words.designPriceSource, 'prices', 'tag', 'green'));
+    if (pricesVisible) {
+        const rates = (data.prices || []).filter(item => Number.isFinite(item.start_timestamp) && dayKey(item.start_timestamp) === day && Number.isFinite(item.tariffCt)).map(item => item.tariffCt);
+        let tone = 'blue';
+        const detail = [data.marketSource?.name || words.designPriceSource];
+        if (Number.isFinite(values.price) && rates.length > 1) {
+            rates.push(values.price);
+            const min = Math.min(...rates), max = Math.max(...rates);
+            if (max > min) {
+                const position = (values.price - min) / (max - min);
+                tone = position <= 1 / 3 ? 'green' : position >= 2 / 3 ? 'red' : 'amber';
+                detail.push(({ green: words.designPriceLow, amber: words.designPriceMid, red: words.designPriceHigh })[tone] + ' · ' + words.designPriceReference);
+            }
+        }
+        const window = data.insights?.cheapestTwoHours;
+        if (Number.isFinite(window?.from) && Number.isFinite(window?.to) && Number.isFinite(window?.rate) && window.from > now && window.to > window.from) {
+            detail.push(words.designNextWindow + ': ' + insightInterval(window.from) + ' – ' + insightInterval(window.to) + ' · ' + format(window.rate, 'ct/kWh'));
+        }
+        cards.push(designKpi(words.designDetailPrice, format(values.price, 'ct/kWh', 2), detail.join(' · '), 'prices', 'tag', tone));
+    }
     el('designKpis').replaceChildren(...cards);
     el('designKpis').hidden = !cards.length;
     const showFlow = enabled('flowPanel') && meterVisible && deviceVisible;
@@ -1915,10 +1939,10 @@ function renderDesignOverview(data, now) {
         el('designTopRows').replaceChildren(...(values.top.length ? values.top.map(item => {
             const row = node('div', null, 'design-top-row');
             const meter = node('progress'); meter.max = maximum; meter.value = item.kWh;
-            meter.setAttribute('aria-label', item.name);
+            meter.setAttribute('aria-label', item.name + ' · ' + format(item.kWh, 'kWh', 3));
             const name = node('span', null, 'design-device-label');
             name.append(designIcon(item.icon), node('span', item.name));
-            row.append(name, node('strong', format(item.kWh, 'kWh', 3)), meter);
+            row.append(name, node('strong', format(item.costEUR, '€')), node('small', format(item.kWh, 'kWh', 3), 'design-device-energy'), meter);
             return row;
         }) : [node('p', words.designNoData, 'note')]));
     }
@@ -1983,7 +2007,7 @@ function render() {
     ]);
     if (!el('devices').hidden && el('deviceGroups').dataset.viewMode !== 'hidden') renderDevices(data.devices || [], data.rooms || []);
     if (!el('rooms').hidden && el('roomCards').dataset.viewMode !== 'hidden') renderRooms(data.rooms || [], data.devices || []);
-    rows(el('priceRows'), (data.prices || []).filter(price => price.end_timestamp > Date.now()).map(price => [
+    if (!el('prices').hidden) rows(el('priceRows'), (data.prices || []).filter(price => price.end_timestamp > Date.now()).map(price => [
         dateTime(price.start_timestamp), dateTime(price.end_timestamp), format(price.marketprice / 10, 'ct/kWh'),
         format(price.tariffCt, 'ct/kWh'),
     ]), words.noPrices, 4);
