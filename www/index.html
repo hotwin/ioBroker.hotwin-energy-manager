@@ -387,6 +387,8 @@
         .design-kpi { display: flex; align-items: flex-start; gap: 12px; min-width: 0; text-decoration: none; color: var(--ink); padding: 14px !important; }
         .design-kpi-icon { display: grid; place-items: center; width: 35px; height: 40px; flex: 0 0 35px; font-size: 29px; font-weight: 700; color: var(--chart-blue); }
         .design-kpi[data-tone="green"] .design-kpi-icon { color: var(--chart-green); }
+        .design-kpi[data-tone="red"] .design-kpi-icon { color: #c24141; }
+        :root[data-theme="dark"] .design-kpi[data-tone="red"] .design-kpi-icon { color: #fca5a5; }
         .design-kpi[data-tone="purple"] .design-kpi-icon { color: var(--chart-purple); }
         .design-kpi[data-tone="amber"] .design-kpi-icon { color: var(--chart-amber); }
         .design-kpi-copy { min-width: 0; display: grid; gap: 4px; }
@@ -410,6 +412,7 @@
         .design-top-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; margin: 9px 0; align-items: center; font-size: 13px; }
         .design-top-row span { overflow-wrap: anywhere; }
         .design-top-row progress { grid-column: 1 / -1; height: 6px; }
+        .design-device-energy { grid-column: 1 / -1; text-align: end; color: var(--muted); }
         #designBalanceTabs { gap: 2px; padding: 3px; }
         #designBalanceTabs button { padding: 6px 8px; flex: 1 1 auto; }
         #designBalanceTabs button[aria-pressed="true"] { background: #087f8b; color: white; }
@@ -447,7 +450,7 @@
         .design-device-label .design-icon { width: 18px; height: 18px; color: var(--chart-green); }
         @media (max-width: 480px) { .design-kpi-icon { flex-basis: 26px; width: 26px; height: 30px; } .design-kpi-icon .design-icon { width: 20px; height: 20px; } .design-flow-icon { width: 22px; height: 22px; } }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-design.2-topnav"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-design.2-topnav-costs"></script>
 </head>
 <body>
 <main>
@@ -475,7 +478,7 @@
         </div>
         <div id="designBottom" class="design-only design-bottom">
             <section id="designPhases" class="surface design-panel"><h2 data-text="designPhases" data-design-icon="pulse"></h2><div id="designPhaseRows"></div><p id="designPhaseHint" class="note"></p></section>
-            <section id="designTop" class="surface design-panel"><h2 data-text="designTop" data-design-icon="trophy"></h2><div id="designTopRows"></div></section>
+            <section id="designTop" class="surface design-panel"><h2 data-text="designTop" data-design-icon="trophy"></h2><div id="designTopRows"></div><p class="note" data-text="designTopNote"></p></section>
             <section id="designBalance" class="surface design-panel"><h2 data-text="designBalance" data-design-icon="bars"></h2><div id="designBalanceTabs" class="detail-tabs"></div><div id="designBalanceMetrics" class="summary-metrics"></div><p class="note" data-text="designPartial"></p></section>
         </div>
         <details id="designMeterDetails" class="design-disclosure" open><summary data-text="designDetails"></summary>
