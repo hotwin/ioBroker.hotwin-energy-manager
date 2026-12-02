@@ -11,7 +11,7 @@ const start = source.indexOf('function renderPriceHistory(now) {');
 const fn = source.slice(start, source.indexOf('\nfunction ', start + 10));
 const now = Date.parse('2026-12-01T14:00:00Z');
 
-function chart(width, height, points, ratio = 2) {
+function chart(width, height, points, ratio = 2, open = true) {
     const calls = [];
     const ctx = Object.fromEntries(['setTransform','clearRect','beginPath','moveTo','lineTo','stroke','fillText'].map(name =>
         [name, (...args) => calls.push([name, ...args])]));
@@ -19,8 +19,9 @@ function chart(width, height, points, ratio = 2) {
     const canvas = { width: 900, height: 220, clientWidth: width, clientHeight: height,
         setAttribute() {}, getContext: () => ctx };
     const status = {};
+    const elements = {priceChart: canvas, priceHistoryStatus: status, overview: {hidden: false}, designMore: {open}, priceHistoryPanel: {hidden: false, dataset: {viewMode: 'normal'}}};
     const context = vm.createContext({
-        el: id => id === 'priceChart' ? canvas : status,
+        el: id => elements[id],
         snapshot: { priceHistory: points }, hourMs: 3600000, language: 'de',
         words: { priceHistory: 'Verlauf', priceChartLegend: 'Legende', chartsNoData: 'Keine Daten' },
         chartColor: () => '#555', format: (value, unit, digits) => value.toFixed(digits),
@@ -52,4 +53,8 @@ test('hidden chart defers drawing and absent prices do not become zero', () => {
     assert.equal(empty.canvas.hidden,true);
     assert.equal(empty.status.textContent,'Keine Daten');
     assert.equal(empty.calls.length,0);
+});
+
+test('closed overview disclosure does not render price history', () => {
+    assert.equal(chart(900, 340, [sample], 2, false).calls.length, 0);
 });
