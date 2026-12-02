@@ -173,3 +173,16 @@ test('updates navigation is only visible for a confirmed update and respects hid
     assert.equal(link.hidden, true);
     assert.equal(get('overview').hidden, false);
 });
+
+test('detail selectors keep the current permitted panel and fall back when hidden', () => {
+    const context = vm.createContext({});
+    vm.runInContext(source.slice(source.indexOf('function choosePanel('), source.indexOf('function selectDetailPanel(')), context);
+    const options = [['a', 'A'], ['b', 'B'], ['c', 'C']];
+    assert.equal(context.choosePanel(options, 'b', {}).active, 'b');
+    assert.equal(context.choosePanel(options, 'b', { b: 'hidden' }).active, 'a');
+    assert.equal(context.choosePanel(options, 'a', { a: 'hidden', b: 'hidden', c: 'hidden' }).active, '');
+    assert.equal(context.choosePanel(options, 'c', { c: 'compact' }).active, 'c');
+    assert.ok(markup.includes('id="overviewChartChoice"'));
+    assert.ok(markup.includes('id="costDetailChoice"'));
+    assert.ok(source.includes("window.addEventListener('hashchange', render)"));
+});

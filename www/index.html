@@ -341,8 +341,17 @@
         .analysis-heatmap td { color: var(--ink); }
         #analysisDiagnostics summary { cursor: pointer; font-weight: 600; }
         #analysisDiagnosticCards { margin-top: 12px; }
+        .detail-area { margin-top: 16px; }
+        .detail-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+        .detail-toolbar label { font-weight: 600; }
+        .detail-toolbar select { min-width: min(230px, 100%); max-width: 100%; padding: 7px 10px; font: inherit; }
+        .detail-area > .surface, .detail-area > div > .surface { margin-top: 10px; }
+        #overviewChartArea .stats-header h2, #costDetailArea h2 { margin-top: 0; }
+        #navigation { gap: 3px; }
+        #navigation a { padding: 9px 11px; }
+        @media (max-width: 520px) { .detail-toolbar select { width: 100%; } }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-load2"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-layout1"></script>
 </head>
 <body>
 <main>
@@ -417,6 +426,8 @@
                 <div id="insightsBarRows"></div>
             </div>
         </div>
+        <div id="overviewChartArea" class="detail-area">
+            <div class="detail-toolbar"><label for="overviewChartChoice" data-text="overviewChartChoice"></label><select id="overviewChartChoice"></select></div>
         <div id="flowPanel" data-view-mode="normal" class="surface overview-chart">
             <div class="stats-header">
                 <h2 data-text="energyFlow"></h2>
@@ -424,7 +435,7 @@
             </div>
             <div id="flowChart"></div>
         </div>
-        <div class="chart-grid">
+        <div>
             <div id="hourPanel" data-view-mode="normal" class="surface"><h2 data-text="hourlyUsage"></h2><div id="hourChart"></div></div>
             <div id="weekCostPanel" data-view-mode="normal" class="surface"><h2 data-text="weeklyCosts"></h2><div id="costChart"></div></div>
         </div>
@@ -437,6 +448,7 @@
             </p>
             <canvas id="priceChart" width="900" height="340" role="img"></canvas>
             <p id="priceHistoryStatus" class="note"></p>
+        </div>
         </div>
     </section>
     <section id="devices" data-page hidden>
@@ -543,13 +555,15 @@
         <h2 data-text="costs"></h2>
         <p class="note" data-text="costScope"></p>
         <div class="grid" id="costCards" data-view-mode="normal"></div>
+        <div id="costDetailArea" class="detail-area">
+            <div class="detail-toolbar"><label for="costDetailChoice" data-text="costDetailChoice"></label><select id="costDetailChoice"></select></div>
         <div id="costProjectionPanel" data-view-mode="normal" class="surface overview-chart">
             <h2 data-text="costProjection"></h2>
             <p id="costCoverage" class="note"></p>
             <div class="grid" id="costForecastCards"></div>
             <p class="note" data-text="forecastHint"></p>
         </div>
-        <div class="chart-grid">
+        <div>
             <div id="costSevenPanel" data-view-mode="normal" class="surface">
                 <h2 data-text="costSeven"></h2>
                 <div id="costSevenBars"></div>
@@ -587,6 +601,7 @@
         <div id="exportPanel" data-view-mode="normal" class="surface overview-chart">
             <button id="costExport" type="button" class="github-button" data-text="costExport"></button>
             <p class="note" data-text="costExportHint"></p>
+        </div>
         </div>
     </section>
     <section id="contract" data-page hidden>

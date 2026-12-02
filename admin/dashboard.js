@@ -120,6 +120,7 @@ const translations = {
         diagSync: "Last successful daily check",
         diagIncomplete: "Remainder allocation incomplete",
         diagNote: "Reading age: power > 60 s, energy > 180 s. Slow-updating devices are not necessarily faulty.",
+        overviewChartChoice: 'Chart', costDetailChoice: 'Cost details',
         analysisToday: "Today",
         analysisLiveMode: "Live", analysisMonthMode: "Month", analysisYearMode: "Year", analysisDecadeMode: "10 years",
         analysisRange: "Display period", analysisLiveNote: "Recorded minute averages, updated each measurement cycle. Phase power is displayed separately and is not added to the total.",
@@ -304,6 +305,7 @@ const translations = {
         diagSync: "Letzte erfolgreiche Tagesprüfung",
         diagIncomplete: "Restverbrauch teilweise ungeklärt",
         diagNote: "Messwertalter: Leistung > 60 s, Zählerstand > 180 s. Langsam aktualisierte Geräte sind nicht automatisch defekt.",
+        overviewChartChoice: 'Diagramm', costDetailChoice: 'Kostendetails',
         analysisToday: "Heute",
         analysisLiveMode: "Live", analysisMonthMode: "Monat", analysisYearMode: "Jahr", analysisDecadeMode: "10 Jahre",
         analysisRange: "Anzeigezeitraum", analysisLiveNote: "Minutenmittelwerte, aktualisiert mit dem Messzyklus. Phasenleistungen werden separat angezeigt und nicht zur Summe addiert.",
@@ -1003,6 +1005,7 @@ function renderHistoryBars(id, points, unit, missing) {
 }
 
 function renderPriceHistory(now) {
+    if (el('overview').hidden || el('priceHistoryPanel').hidden || el('priceHistoryPanel').dataset.viewMode === 'hidden') return;
     const canvas = el('priceChart');
     const status = el('priceHistoryStatus');
     const start = now - 24 * hourMs;
@@ -1101,12 +1104,52 @@ function hourlyPoints(hourDay, now) {
         .map(time => [formatHour.format(time), snapshot?.hourly?.[time]]);
 }
 
+// Keep the panel's configured visibility separate from the user's current selection.
+function choosePanel(options, current, modes) {
+    const allowed = options.filter(([id]) => modes[id] !== 'hidden');
+    return { allowed, active: allowed.some(([id]) => id === current) ? current : allowed[0]?.[0] || '' };
+}
+
+function selectDetailPanel(containerId, selectId, options) {
+    const select = el(selectId);
+    const modes = Object.fromEntries(options.map(([id]) => [id, el(id).dataset.viewMode]));
+    const { allowed, active } = choosePanel(options, select.value, modes);
+    // Avoid rebuilding the select during normal snapshot refreshes.
+    const signature = JSON.stringify(allowed.map(([id, label]) => [id, words[label]]));
+    if (select.dataset.options !== signature) {
+        select.replaceChildren(...allowed.map(([id, label]) => new Option(words[label], id)));
+        select.dataset.options = signature;
+    }
+    select.value = active;
+    select.disabled = allowed.length < 2;
+    el(containerId).hidden = !active;
+    for (const [id] of options) el(id).hidden = id !== active;
+    return active;
+}
+
+const overviewDetails = [['flowPanel','energyFlow'], ['hourPanel','hourlyUsage'], ['weekCostPanel','weeklyCosts'], ['priceHistoryPanel','priceHistory']];
+const costDetails = [['costProjectionPanel','costProjection'], ['costSevenPanel','costSeven'], ['energySevenPanel','energySeven'], ['budgetPanel','costBudget'], ['deviceComparisonPanel','deviceComparison'], ['paybackPanel','paybackTitle'], ['exportPanel','costExport']];
+
 function renderOverviewCharts() {
+    if (el('overview').hidden) return;
+    const active = selectDetailPanel('overviewChartArea', 'overviewChartChoice', overviewDetails);
     const now = Date.now();
     const period = el('flowPeriod').value;
-    renderFlow(...periodBounds(period, now));
-    const hourDay = periodBounds(period === 'yesterday' ? 'yesterday' : 'today', now)[1];
-    const hours = hourlyPoints(hourDay, now);
+    if (active === 'flowPanel') {
+        renderFlow(...periodBounds(period, now));
+        return;
+    }
+    if (active === 'priceHistoryPanel') {
+        renderPriceHistory(now);
+        return;
+    }
+    if (active === 'hourPanel') {
+        const hourDay = periodBounds(period === 'yesterday' ? 'yesterday' : 'today', now)[1];
+        const hours = hourlyPoints(hourDay, now);
+        renderHistoryBars('hourChart', hours, 'kWh', words.missingMeasurement);
+        return;
+    }
+    if (active !== 'weekCostPanel') return;
     const [weekStart] = periodBounds('seven', now);
     const formatDay = new Intl.DateTimeFormat(language, { weekday: 'short', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
     const costs = Array.from({ length: 7 }, (_, index) => {
@@ -1114,9 +1157,7 @@ function renderOverviewCharts() {
         const day = snapshot?.daily?.[date.toISOString().slice(0, 10)];
         return [formatDay.format(date), day?.pricedKWh > 0 ? day.costEUR : null];
     });
-    renderHistoryBars('hourChart', hours, 'kWh', words.missingMeasurement);
     renderHistoryBars('costChart', costs, '€', words.missingPrice);
-    renderPriceHistory(now);
 }
 
 function renderDevices(devices, roomTotals) {
@@ -1482,7 +1523,8 @@ function renderCostDevices() {
 }
 
 function renderCosts() {
-    renderPayback();
+    if (el('costs').hidden) return;
+    const active = selectDetailPanel('costDetailArea', 'costDetailChoice', costDetails);
     const costs = snapshot?.costs;
     const month = costs?.month;
     const sample = costs?.sample;
@@ -1494,24 +1536,27 @@ function renderCosts() {
         [words.costFixed, format(costs?.fixedMonthly, '€')],
         [words.costAdvance, format(costs?.advanceMonthly, '€')],
     ]);
-    el('costCoverage').textContent = [
-        words.coverageLabel + ': ' + format(Number.isFinite(month?.coverage) ? month.coverage * 100 : null, '%', 1),
-        words.sampleLabel + ': ' + (sample?.days ?? '–'),
-        words.sampleCoverage + ': ' + format(Number.isFinite(sample?.coverage) ? sample.coverage * 100 : null, '%', 1),
-    ].join(' · ');
-    cards('costForecastCards', [
-        [words.monthForecast, format(costs?.monthForecast, '€')],
-        [words.yearForecast, format(costs?.yearForecast, '€')],
-        [words.monthBalance, format(costs?.monthBalance, '€')],
-        [words.yearBalance, format(costs?.annualBalance, '€')],
-        [words.monthEnergyForecast, format(costs?.monthEnergyForecast, 'kWh', 1)],
-        [words.yearEnergyForecast, format(costs?.annualEnergyForecast, 'kWh', 1)],
-    ]);
-    renderHistoryBars('costSevenBars', (costs?.seven || []).map(item => [item.day, item.costEUR]), '€', words.missingPrice);
-    renderHistoryBars('energySevenBars', (costs?.seven || []).map(item => [item.day, item.kWh]), 'kWh', words.missingMeasurement);
-    renderCostBudget(costs);
-    renderCostDevices();
-    el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;
+    if (active === 'costProjectionPanel') {
+        el('costCoverage').textContent = [
+            words.coverageLabel + ': ' + format(Number.isFinite(month?.coverage) ? month.coverage * 100 : null, '%', 1),
+            words.sampleLabel + ': ' + (sample?.days ?? '–'),
+            words.sampleCoverage + ': ' + format(Number.isFinite(sample?.coverage) ? sample.coverage * 100 : null, '%', 1),
+        ].join(' · ');
+        cards('costForecastCards', [
+            [words.monthForecast, format(costs?.monthForecast, '€')],
+            [words.yearForecast, format(costs?.yearForecast, '€')],
+            [words.monthBalance, format(costs?.monthBalance, '€')],
+            [words.yearBalance, format(costs?.annualBalance, '€')],
+            [words.monthEnergyForecast, format(costs?.monthEnergyForecast, 'kWh', 1)],
+            [words.yearEnergyForecast, format(costs?.annualEnergyForecast, 'kWh', 1)],
+        ]);
+    }
+    if (active === 'costSevenPanel') renderHistoryBars('costSevenBars', (costs?.seven || []).map(item => [item.day, item.costEUR]), '€', words.missingPrice);
+    if (active === 'energySevenPanel') renderHistoryBars('energySevenBars', (costs?.seven || []).map(item => [item.day, item.kWh]), 'kWh', words.missingMeasurement);
+    if (active === 'budgetPanel') renderCostBudget(costs);
+    if (active === 'deviceComparisonPanel') renderCostDevices();
+    if (active === 'paybackPanel') renderPayback();
+    if (active === 'exportPanel') el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;
 }
 
 function restoreCostInputs() {
@@ -1567,8 +1612,8 @@ function render() {
         ['todayEnergy', format(data.houseAccounting ? deviceEnergy : today?.kWh, 'kWh', 3), 'statistics'],
         ['todayCost', format(data.houseAccounting ? deviceCost : today?.pricedKWh > 0 ? today.costEUR : null, '€'), 'statistics'],
     ]);
-    renderDevices(data.devices || [], data.rooms || []);
-    renderRooms(data.rooms || [], data.devices || []);
+    if (!el('devices').hidden && el('deviceGroups').dataset.viewMode !== 'hidden') renderDevices(data.devices || [], data.rooms || []);
+    if (!el('rooms').hidden && el('roomCards').dataset.viewMode !== 'hidden') renderRooms(data.rooms || [], data.devices || []);
     rows(el('priceRows'), (data.prices || []).filter(price => price.end_timestamp > Date.now()).map(price => [
         dateTime(price.start_timestamp), dateTime(price.end_timestamp), format(price.marketprice / 10, 'ct/kWh'),
         format(price.tariffCt, 'ct/kWh'),
@@ -1584,7 +1629,7 @@ function render() {
     ]);
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
     el('availableVersion').textContent = words.updateVersion + ' · ' + (updateVisible ? data.update.latest : '–');
-    renderStats();
+    if (!el('statistics').hidden && el('statisticsPanel').dataset.viewMode !== 'hidden') renderStats();
     renderAnalysis();
     renderCosts();
     renderOverviewCharts();
@@ -1952,11 +1997,9 @@ window.addEventListener('message', event => {
 });
 applyTheme();
 
-window.addEventListener('hashchange', () => {
-    selectPage();
-    renderPriceHistory(Date.now());
-    renderAnalysis();
-});
+window.addEventListener('hashchange', render);
+el('overviewChartChoice').addEventListener('change', renderOverviewCharts);
+el('costDetailChoice').addEventListener('change', renderCosts);
 for (const id of ['analysisDate', 'analysisMonth', 'analysisYear', 'analysisLoadPeriod']) el(id).addEventListener('change', renderAnalysis);
 el('analysisAdvancedMode').addEventListener('change', () => {
     analysisAdvancedMode = el('analysisAdvancedMode').value;
