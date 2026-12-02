@@ -1067,7 +1067,7 @@ function renderHistoryBars(id, points, unit, missing) {
 }
 
 function renderPriceHistory(now) {
-    if (el('overview').hidden || el('priceHistoryPanel').hidden || el('priceHistoryPanel').dataset.viewMode === 'hidden') return;
+    if (el('overview').hidden || !el('designMore').open || el('priceHistoryPanel').hidden || el('priceHistoryPanel').dataset.viewMode === 'hidden') return;
     const canvas = el('priceChart');
     const status = el('priceHistoryStatus');
     const start = now - 24 * hourMs;
@@ -1226,7 +1226,7 @@ const overviewDetails = [['flowPanel','energyFlow'], ['hourPanel','hourlyUsage']
 const costDetails = [['costProjectionPanel','costProjection'], ['costSevenPanel','costSeven'], ['energySevenPanel','energySeven'], ['budgetPanel','costBudget'], ['deviceComparisonPanel','deviceComparison'], ['paybackPanel','paybackTitle'], ['exportPanel','costExport']];
 
 function renderOverviewCharts() {
-    if (el('overview').hidden) return;
+    if (el('overview').hidden || !el('designMore').open) return;
     const active = selectDetailPanel('overviewChartArea', 'overviewChartChoice', overviewDetails, renderOverviewCharts, 'overviewChartChoice');
     const now = Date.now();
     const period = el('flowPeriod').value;
@@ -1709,8 +1709,9 @@ function designValues(data, now, today) {
 }
 
 function designKpi(label, value, detail, href, icon, tone) {
-    const card = node('a', null, 'design-kpi surface');
-    card.href = '#' + href;
+    const linked = visiblePages.includes(href);
+    const card = node(linked ? 'a' : 'article', null, 'design-kpi surface');
+    if (linked) card.href = '#' + href;
     card.dataset.tone = tone;
     const mark = node('span', icon, 'design-kpi-icon');
     mark.setAttribute('aria-hidden', 'true');
@@ -1746,6 +1747,7 @@ function renderDesignOverview(data, now) {
     el('designFlow').hidden = !showFlow;
     if (showFlow) {
         const valid = Number.isFinite(values.house) && Number.isFinite(values.rest) && Number.isFinite(values.devices);
+        el('designFlowGrid').dataset.comparable = String(valid);
         el('designFlowGrid').replaceChildren(
             designFlowNode(words.designHouse, format(values.house, 'W'), 'house'),
             node('span', '→', 'design-flow-arrow'),
@@ -1767,11 +1769,18 @@ function renderDesignOverview(data, now) {
     el('designPhases').hidden = !meterVisible;
     if (meterVisible) {
         const configured = Object.keys(data.phasePower || {}).length > 0;
+        const phaseSum = values.phases.every(item => Number.isFinite(item.watts) && item.watts >= 0)
+            ? values.phases.reduce((sum, item) => sum + item.watts, 0) : null;
         el('designPhaseRows').replaceChildren(...values.phases.map(({ key, watts }, index) => {
             const row = node('div', null, 'design-phase-row');
             const label = node('span', key, 'design-phase-label');
             label.dataset.phase = String(index);
             row.append(label, node('strong', format(watts, 'W')));
+            if (phaseSum > 0) {
+                const share = node('progress'); share.max = phaseSum; share.value = watts;
+                share.setAttribute('aria-label', key + ' · ' + format(watts / phaseSum * 100, '%', 1));
+                row.append(share, node('small', format(watts / phaseSum * 100, '%', 1)));
+            }
             return row;
         }));
         el('designPhaseHint').textContent = configured ? words.designPartial : words.designNoPhases;
@@ -1870,6 +1879,7 @@ function render() {
 }
 
 el('flowPeriod').addEventListener('change', renderOverviewCharts);
+el('designMore').addEventListener('toggle', () => { if (el('designMore').open) renderOverviewCharts(); });
 
 const given = params.get('instance') ?? [...params.keys()].find(key => /^\d+$/.test(key));
 let selectedInstance = /^\d+$/.test(given) ? given : '0';

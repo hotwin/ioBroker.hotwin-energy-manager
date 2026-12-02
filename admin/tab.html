@@ -416,8 +416,13 @@
             .design-credit { display: none; }
         }
         @media (max-width: 480px) { .design-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; } .design-kpi { padding: 10px !important; gap: 5px; } .design-kpi-icon { flex-basis: 21px; width: 21px; font-size: 20px; } }
+        .design-flow-grid[data-comparable="false"] .design-flow-arrow { visibility: hidden; }
+        .design-phase-row { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(40px,1fr) auto; gap: 7px; }
+        .design-phase-row progress { height: 8px; }
+        .design-phase-row:has(.design-phase-label[data-phase="1"]) progress { accent-color: var(--chart-amber); }
+        .design-phase-row:has(.design-phase-label[data-phase="2"]) progress { accent-color: var(--chart-purple); }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-design.1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-design.1-ui2"></script>
 </head>
 <body>
 <main>
@@ -504,7 +509,7 @@
                 <div id="insightsBarRows"></div>
             </div>
         </div>
-        <details class="design-disclosure"><summary data-text="designAnalysis"></summary>
+        <details id="designMore" class="design-disclosure"><summary data-text="designAnalysis"></summary>
         <div id="overviewChartArea" class="detail-area">
             <div id="overviewChartChoice" class="detail-tabs" role="tablist"></div>
         <div id="flowPanel" data-view-mode="normal" class="surface overview-chart">
