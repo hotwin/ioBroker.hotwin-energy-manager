@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "hotwin-energy-manager",
-    "version": "0.6.2-dev.7-design.1",
+    "version": "0.6.2-dev.7-design.2",
     "titleLang": {
       "de": "Energy Manager",
       "en": "Energy Manager",
@@ -46,6 +46,10 @@
       "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
     },
     "news": {
+      "0.6.2-dev.7-design.2": {
+        "en": "Switchable classic and modern layout, device icons and measured load indicators.",
+        "de": "Umschaltbares klassisches und modernes Dashboard, Gerätesymbole und Lastkennzahlen."
+      },
       "0.6.2-dev.7-design.1": {
         "en": "Experimental dashboard with sidebar navigation, overview cards and existing measurement data.",
         "de": "Experimentelles Dashboard mit Seitennavigation, Kennzahlen und vorhandenen Messdaten."

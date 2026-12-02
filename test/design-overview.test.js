@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../admin/dashboard.js'), 'utf8');
 const markup = fs.readFileSync(path.join(__dirname, '../admin/tab.html'), 'utf8');
 const context = vm.createContext({});
-vm.runInContext(source.slice(source.indexOf('function designValues('), source.indexOf('function designKpi(')), context);
+vm.runInContext(source.slice(source.indexOf('function normalizeLayout('), source.indexOf('function designKpi(')), context);
 test('design uses fresh existing data and never invents missing phases or remainder', () => {
     const now = 1000000, day = '2026-12-02';
     const result = context.designValues({ts: now, houseMeter:{powerW: 900, powerTs:now, unassignedW: 100, unassignedUntil: now+1000}, totalPower:800, phasePower:{L1:{value:300,ts:now},L2:{value:400,ts:now-200000}}, deviceDays:{[day]:{a:{name:'A',kWh:3},'@unassigned-house':{kWh:5}}}}, now, day);
@@ -35,4 +35,27 @@ test('design icons are local inline vectors and use no external image sources', 
         assert.ok(icon.children[0].attrs.d.length > 10);
     }
     assert.ok(markup.includes('data-design-icon="trophy"'));
+});
+
+test('layout selection defaults to classic and device icons are conservative', () => {
+    assert.equal(context.normalizeLayout('modern'), 'modern');
+    assert.equal(context.normalizeLayout('invalid'), 'classic');
+    assert.equal(context.deviceIconName({name:'Waschmaschine'}), 'washer');
+    assert.equal(context.deviceIconName({name:'Fernseher'}), 'tv');
+    assert.equal(context.deviceIconName({name:'Unbekannt'}), 'plug');
+    assert.ok(markup.includes('id="layoutChoice"'));
+    assert.ok(markup.includes('id="modernStyles" media="not all"'));
+    assert.ok(source.includes("dataset.layout !== 'modern'"));
+});
+test('load indicators use recorded minutes and do not fill data gaps', () => {
+    const sparse = Array(1440).fill(null);
+    sparse[0] = 100; sparse[1] = 500;
+    const result = context.loadIndicators(sparse);
+    assert.equal(result.count, 2);
+    assert.equal(result.base, null);
+    assert.equal(result.peak, 500);
+    assert.equal(result.mean, 300);
+    const night = Array(300).fill(200); night[50] = 100;
+    assert.equal(context.loadIndicators(night).base, 200);
+    assert.equal(context.loadIndicators([]).peak, null);
 });

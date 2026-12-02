@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-layout="classic">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -357,6 +357,15 @@
         :root[data-theme="dark"] .detail-tabs button[aria-selected="true"] { background: #24475c; border-color: #38617a; color: #a1e6fa; }
         .detail-tabs button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
         @media (max-width: 520px) { .detail-tabs button { flex: 1 1 auto; padding: 9px; } }
+        /* Shared layout controls and classic presentation. */
+        .layout-switch { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+        .layout-switch select { border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--paper); }
+        :root[data-layout="classic"] .design-only, :root[data-layout="classic"] .design-credit, :root[data-layout="classic"] .design-nav-icon, :root[data-layout="classic"] .design-disclosure > summary { display: none !important; }
+        :root[data-layout="classic"] .design-disclosure { display: contents; }
+        .device-type-icon { width: 20px; height: 20px; flex-shrink: 0; color: var(--teal); }
+        .load-indicators { margin: 10px 0; }
+    </style>
+    <style id="modernStyles" media="not all">
         /* Experimental sidebar dashboard, using the existing light/dark palette. */
         body { background: #f3f6fb; font-size: 14px; }
         main { display: grid; grid-template-columns: minmax(0, 212px) minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 14px; max-width: none; padding: 14px; align-items: start; min-height: 100vh; }
@@ -437,7 +446,7 @@
         .design-device-label .design-icon { width: 18px; height: 18px; color: var(--chart-green); }
         @media (max-width: 480px) { .design-kpi-icon { flex-basis: 26px; width: 26px; height: 30px; } .design-kpi-icon .design-icon { width: 20px; height: 20px; } .design-flow-icon { width: 22px; height: 22px; } }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-design.1-icons1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-design.2"></script>
 </head>
 <body>
 <main>
@@ -445,12 +454,12 @@
         <div class="brand">
             <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="48" height="48"></span>
             <div class="brand-copy">
-                <h1>Hotwin Energy Manager <span class="design-version-label" data-text="designLabel"></span></h1>
+                <h1>Hotwin Energy Manager <span class="design-version-label design-only" data-text="designLabel"></span></h1>
                 <p class="brand-subtitle" data-text="headerSubtitle">Energy monitoring &amp; electricity costs</p>
             </div>
         </div>
         <div class="header-actions">
-            <span id="designVersion" class="design-version"></span><p id="status" role="status"></p>
+            <label class="layout-switch"><span data-text="layoutLabel"></span><select id="layoutChoice"><option value="classic" data-text="layoutClassic"></option><option value="modern" data-text="layoutModern"></option></select></label><span id="designVersion" class="design-version"></span><p id="status" role="status"></p>
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
     </header>
@@ -458,17 +467,17 @@
     <p id="dashboardEmpty" class="surface" data-text="noVisiblePages" role="status" hidden></p>
     <section id="overview" data-page>
         <h2 data-text="overview"></h2>
-        <div id="designKpis" class="design-kpis"></div>
-        <div id="designMiddle" class="design-middle">
+        <div id="designKpis" class="design-only design-kpis"></div>
+        <div id="designMiddle" class="design-only design-middle">
             <section id="designFlow" class="surface design-panel"><h2 data-text="designFlow" data-design-icon="pulse"></h2><div id="designFlowGrid" class="design-flow-grid"></div><p id="designFlowNote" class="note"></p></section>
-            <section id="designPower" class="surface design-panel"><h2 data-text="designPower" data-design-icon="line"></h2><div id="designPowerChart"></div></section>
+            <section id="designPower" class="surface design-panel"><h2 data-text="designPower" data-design-icon="line"></h2><div id="designPowerChart"></div><div id="designLoadIndicators" class="summary-metrics load-indicators"></div><small data-text="loadHint"></small></section>
         </div>
-        <div id="designBottom" class="design-bottom">
+        <div id="designBottom" class="design-only design-bottom">
             <section id="designPhases" class="surface design-panel"><h2 data-text="designPhases" data-design-icon="pulse"></h2><div id="designPhaseRows"></div><p id="designPhaseHint" class="note"></p></section>
             <section id="designTop" class="surface design-panel"><h2 data-text="designTop" data-design-icon="trophy"></h2><div id="designTopRows"></div></section>
             <section id="designBalance" class="surface design-panel"><h2 data-text="designBalance" data-design-icon="bars"></h2><div id="designBalanceTabs" class="detail-tabs"></div><div id="designBalanceMetrics" class="summary-metrics"></div><p class="note" data-text="designPartial"></p></section>
         </div>
-        <details class="design-disclosure"><summary data-text="designDetails"></summary>
+        <details id="designMeterDetails" class="design-disclosure" open><summary data-text="designDetails"></summary>
         <div class="summary-grid">
             <section id="meterSummary" data-view-mode="normal" class="surface summary-panel" hidden>
                 <h3 data-text="houseMeter"></h3>
@@ -524,7 +533,7 @@
                 <div id="insightsBarRows"></div>
             </div>
         </div>
-        <details id="designMore" class="design-disclosure"><summary data-text="designAnalysis"></summary>
+        <details id="designMore" class="design-disclosure" open><summary data-text="designAnalysis"></summary>
         <div id="overviewChartArea" class="detail-area">
             <div id="overviewChartChoice" class="detail-tabs" role="tablist"></div>
         <div id="flowPanel" data-view-mode="normal" class="surface overview-chart">
@@ -624,7 +633,7 @@
                 <div class="stats-header">
                     <label id="analysisLoadPeriodControl"><span data-text="analysisPeriod"></span> <select id="analysisLoadPeriod"></select></label>
                 </div>
-                <p id="analysisSource" class="note"></p>
+                <p id="analysisSource" class="note"></p><div id="analysisLoadIndicators" class="summary-metrics load-indicators"></div><small data-text="loadHint"></small>
                 <div id="analysisAdvanced_profile"><div id="analysisProfileChart"></div></div>
                 <div id="analysisAdvanced_histogram" hidden><div id="analysisHistogramChart"></div></div>
                 <div id="analysisAdvanced_duration" hidden><div id="analysisDurationChart"></div></div>

@@ -150,6 +150,16 @@ const translations = {
         designLive: "Current power",
         designPriceSource: "Gross energy rate",
         designNoMeter: "No comparable main meter configured.",
+        layoutLabel: "Layout",
+        layoutClassic: "Classic",
+        layoutModern: "Modern",
+        loadBase: "Night base load (P10)",
+        loadPeak: "Highest minute average",
+        loadMean: "Mean power today",
+        loadCoverage: "Available minute readings",
+        loadHint: "Base load: 10th percentile of valid minute values from 00–05 h, at least 60 readings. Missing minutes are not estimated.",
+        loadRestToday: "Unassigned energy today (compared)",
+        loadRestShare: "Share of main meter",
         overviewChartChoice: 'Chart', costDetailChoice: 'Cost details',
         analysisToday: "Today",
         analysisLiveMode: "Live", analysisMonthMode: "Month", analysisYearMode: "Year", analysisDecadeMode: "10 years",
@@ -365,6 +375,16 @@ const translations = {
         designLive: "Aktuelle Leistung",
         designPriceSource: "Brutto-Arbeitspreis",
         designNoMeter: "Kein vergleichbarer Hauptzähler eingerichtet.",
+        layoutLabel: "Ansicht",
+        layoutClassic: "Klassisch",
+        layoutModern: "Modern",
+        loadBase: "Nachtgrundlast (P10)",
+        loadPeak: "Höchster Minutenmittelwert",
+        loadMean: "Mittlere Leistung heute",
+        loadCoverage: "Verfügbare Minutenwerte",
+        loadHint: "Grundlast: 10. Perzentil der gültigen Minutenwerte von 00–05 Uhr, mindestens 60 Werte. Keine Schätzung fehlender Minuten.",
+        loadRestToday: "Restverbrauch heute (verglichen)",
+        loadRestShare: "Anteil am Hauptzähler",
         overviewChartChoice: 'Diagramm', costDetailChoice: 'Kostendetails',
         analysisToday: "Heute",
         analysisLiveMode: "Live", analysisMonthMode: "Monat", analysisYearMode: "Jahr", analysisDecadeMode: "10 Jahre",
@@ -518,7 +538,15 @@ function designIcon(name, className = '') {
         "branch": "M3 5v7a5 5 0 0 0 5 5h12 M14 11l6 6-6 6",
         "sun": "M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10",
         "battery": "M3 6h16v12H3Z M21 10v4 M7 12h8",
-        "meter": "M4 4h16v16H4Z M7 13a5 5 0 0 1 10 0 M12 13l3-3 M8 17h8"
+        "meter": "M4 4h16v16H4Z M7 13a5 5 0 0 1 10 0 M12 13l3-3 M8 17h8",
+        "washer": "M4 3h16v18H4Z M4 8h16 M8 5h.1 M16 5h.1 M8 14a4 4 0 1 0 8 0 4 4 0 1 0-8 0",
+        "dishwasher": "M4 3h16v18H4Z M4 8h16 M7 13h10 M7 17h10 M8 11v8 M16 11v8",
+        "fridge": "M6 3h12v18H6Z M6 10h12 M9 5v3 M9 13v4",
+        "tv": "M3 4h18v13H3Z M12 17v4 M7 21h10",
+        "computer": "M3 4h18v12H3Z M12 16v4 M8 20h8",
+        "heater": "M5 5v14 M9 5v14 M13 5v14 M17 5v14 M3 7h16 M3 17h16 M21 9v6",
+        "bulb": "M8 16c0-3-3-4-3-8a7 7 0 0 1 14 0c0 4-3 5-3 8Z M9 19h6 M10 22h4",
+        "vacuum": "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M9 8h6 M12 12h.1"
     };
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -865,6 +893,7 @@ function renderAnalysis() {
         });
     }
     const load = data.loadAnalysis;
+    renderLoadIndicators('analysisLoadIndicators', load?.days?.[today]);
     const period = loadPeriod.value === 'all' ? load : load?.years?.[loadPeriod.value];
     el('analysisSource').textContent = load ? [load.kind === 'main' ? words.analysisSourceMain : words.analysisSourceDevices,
         period?.first ? words.analysisSince + ': ' + dateTime(period.first) : '',
@@ -1727,6 +1756,55 @@ el('costExport').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+function normalizeLayout(value) {
+    return value === 'modern' ? 'modern' : 'classic';
+}
+
+function setDashboardLayout(value, persist = false) {
+    const layout = normalizeLayout(value);
+    const root = document.documentElement;
+    const changed = root.dataset.layout !== layout;
+    root.dataset.layout = layout;
+    el('modernStyles').media = layout === 'modern' ? 'all' : 'not all';
+    el('layoutChoice').value = layout;
+    if (changed) {
+        for (const id of ['designMeterDetails', 'designMore']) el(id).open = layout === 'classic';
+    }
+    if (persist) {
+        try { localStorage.setItem('hotwin-energy-manager.layout', layout); } catch { /* optional browser preference */ }
+    }
+}
+
+function deviceIconName(device) {
+    const name = [device?.name, device?.originalName, device?.technicalName].filter(Boolean).join(' ').toLowerCase();
+    if (/waschmaschine|washing machine|washer/.test(name)) return 'washer';
+    if (/geschirrsp[üu]ler|sp[üu]lmaschine|dishwasher/.test(name)) return 'dishwasher';
+    if (/k[üu]hlschrank|gefrier|fridge|freezer/.test(name)) return 'fridge';
+    if (/fernseher|television|smart tv|\btv\b|chromecast/.test(name)) return 'tv';
+    if (/computer|\bpc\b|laptop|notebook|monitor/.test(name)) return 'computer';
+    if (/heizung|heater|radiator|w[äa]rmepumpe/.test(name)) return 'heater';
+    if (/licht|lampe|light|lamp|leuchte/.test(name)) return 'bulb';
+    if (/staubsauger|vacuum|saugroboter/.test(name)) return 'vacuum';
+    return 'plug';
+}
+
+function loadIndicators(minutes) {
+    const values = Array.isArray(minutes) ? minutes.slice(0, 1440) : [];
+    const valid = value => Number.isFinite(value) && value >= 0;
+    const observed = values.filter(valid);
+    const night = values.slice(0, 300).filter(valid).sort((a, b) => a - b);
+    return { count: observed.length,
+        base: night.length >= 60 ? night[Math.floor((night.length - 1) * 0.1)] : null,
+        peak: observed.length ? Math.max(...observed) : null,
+        mean: observed.length ? observed.reduce((sum, value) => sum + value, 0) / observed.length : null };
+}
+
+function renderLoadIndicators(id, minutes) {
+    const values = loadIndicators(minutes);
+    renderSummary(id, [['loadBase', format(values.base, 'W')], ['loadPeak', format(values.peak, 'W')],
+        ['loadMean', format(values.mean, 'W')], ['loadCoverage', String(values.count) + ' / 1440']]);
+}
+
 // The design overview is a projection of the existing snapshot, not another collector.
 function designValues(data, now, today) {
     const meter = data.houseMeter;
@@ -1738,8 +1816,9 @@ function designValues(data, now, today) {
     const rest = snapshotFresh && meter?.unassignedUntil > now && Number.isFinite(meter.unassignedW) ? meter.unassignedW : null;
     const costs = data.costs || {};
     const records = data.deviceDays?.[today] || {};
+    const names = new Map((data.devices || []).flatMap(device => [device.id, device.aliasKey].filter(Boolean).map(id => [id, device])));
     const top = Object.entries(records).filter(([id, record]) => id !== '@unassigned-house' && Number.isFinite(record.kWh) && record.kWh > 0)
-        .map(([id, record]) => ({ id, name: record.name || id, kWh: record.kWh }))
+        .map(([id, record]) => ({ id, name: names.get(id)?.name || record.name || id, icon: deviceIconName(names.get(id) || { name: record.name || id }), kWh: record.kWh }))
         .sort((a, b) => b.kWh - a.kWh).slice(0, 4);
     const phases = ['L1','L2','L3'].map(key => {
         const sample = data.phasePower?.[key];
@@ -1763,7 +1842,7 @@ function designKpi(label, value, detail, href, icon, tone) {
 }
 
 function renderDesignOverview(data, now) {
-    if (el('overview').hidden) return;
+    if (document.documentElement.dataset.layout !== 'modern' || el('overview').hidden) return;
     const day = dayKey(now);
     const today = recordedDay(day);
     const values = designValues(data, now, day);
@@ -1795,12 +1874,16 @@ function renderDesignOverview(data, now) {
             designFlowNode(words.designMeasured, format(values.devices, 'W'), 'devices'),
             designIcon('arrow', 'design-flow-arrow'),
             designFlowNode(words.designRest, format(values.rest, 'W'), 'rest'));
-        el('designFlowNote').textContent = valid ? words.designPartial : data.houseMeter ? words.designComparePending : words.designNoMeter;
+        const dailyRest = data.daily?.[day]?.unassignedKWh;
+        const share = valid && values.house > 0 ? values.rest / values.house * 100 : null;
+        el('designFlowNote').textContent = [valid ? words.loadRestShare + ': ' + format(share, '%', 1) : data.houseMeter ? words.designComparePending : words.designNoMeter,
+            words.loadRestToday + ': ' + format(dailyRest, 'kWh', 3)].join(' · ');
     }
     const showPower = enabled('hourPanel');
     el('designPower').hidden = !showPower;
     if (showPower) {
         const power = data.loadAnalysis?.days?.[day] || [];
+        renderLoadIndicators('designLoadIndicators', power);
         const target = el('designPowerChart');
         target.dataset.label = words.designPower;
         analysisPlot('designPowerChart', [{ name: words.designPower, color: 'var(--chart-blue)', points: power.map((y, i) => ({ x: i / 60, y })) }],
@@ -1834,7 +1917,7 @@ function renderDesignOverview(data, now) {
             const meter = node('progress'); meter.max = maximum; meter.value = item.kWh;
             meter.setAttribute('aria-label', item.name);
             const name = node('span', null, 'design-device-label');
-            name.append(designIcon('plug'), node('span', item.name));
+            name.append(designIcon(item.icon), node('span', item.name));
             row.append(name, node('strong', format(item.kWh, 'kWh', 3)), meter);
             return row;
         }) : [node('p', words.designNoData, 'note')]));
@@ -1913,7 +1996,7 @@ function render() {
         [words.advance, format(contract.advanceMonthly, '€')],
         [words.contractStart, contract.start || '–'],
     ]);
-    el('designVersion').textContent = data.version || '0.6.2-dev.7-design.1';
+    el('designVersion').textContent = data.version || '0.6.2-dev.7-design.2';
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
     el('availableVersion').textContent = words.updateVersion + ' · ' + (updateVisible ? data.update.latest : '–');
     if (!el('statistics').hidden && el('statisticsPanel').dataset.viewMode !== 'hidden') renderStats();
@@ -1942,7 +2025,7 @@ let editingAlias;
 function deviceLabel(device) {
     const container = node('div', null, 'device-name');
     const label = node('span', device.name || device.id);
-    container.append(label);
+    container.append(designIcon(deviceIconName(device), 'device-type-icon'), label);
     if (adminTab && connected && device.aliasKey) {
         const edit = node('button', '✎', 'device-edit');
         edit.type = 'button';
@@ -2307,6 +2390,10 @@ window.addEventListener('resize', () => {
 el('period').addEventListener('change', renderStats);
 contractForm.hidden = !adminTab;
 el('contractWebHint').hidden = adminTab;
+let storedLayout = 'classic';
+try { storedLayout = localStorage.getItem('hotwin-energy-manager.layout') || 'classic'; } catch { /* optional browser preference */ }
+setDashboardLayout(storedLayout);
+el('layoutChoice').addEventListener('change', () => { setDashboardLayout(el('layoutChoice').value, true); render(); });
 translate();
 selectInstance();
 void connect();
