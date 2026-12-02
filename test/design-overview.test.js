@@ -59,3 +59,21 @@ test('load indicators use recorded minutes and do not fill data gaps', () => {
     assert.equal(context.loadIndicators(night).base, 200);
     assert.equal(context.loadIndicators([]).peak, null);
 });
+
+test('switching layout enables only modern styles and preserves the classic details', () => {
+    const elements = { modernStyles: {}, layoutChoice: {}, designMeterDetails: {open:true}, designMore: {open:true} };
+    const root = {dataset:{layout:'classic'}};
+    const storage = new Map();
+    const ctx = vm.createContext({document:{documentElement:root},el:id=>elements[id],localStorage:{setItem:(k,v)=>storage.set(k,v)}});
+    vm.runInContext(source.slice(source.indexOf('function normalizeLayout('),source.indexOf('function deviceIconName(')),ctx);
+    ctx.setDashboardLayout('modern',true);
+    assert.equal(root.dataset.layout,'modern');
+    assert.equal(elements.modernStyles.media,'all');
+    assert.equal(elements.designMore.open,false);
+    assert.equal(storage.get('hotwin-energy-manager.layout'),'modern');
+    ctx.setDashboardLayout('classic',true);
+    assert.equal(elements.modernStyles.media,'not all');
+    assert.equal(elements.designMeterDetails.open,true);
+    assert.equal(elements.designMore.open,true);
+    assert.equal(elements.layoutChoice.value,'classic');
+});
