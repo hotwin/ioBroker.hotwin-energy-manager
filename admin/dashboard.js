@@ -1802,7 +1802,7 @@ function loadIndicators(minutes) {
 function renderLoadIndicators(id, minutes) {
     const values = loadIndicators(minutes);
     renderSummary(id, [['loadBase', format(values.base, 'W')], ['loadPeak', format(values.peak, 'W')],
-        ['loadMean', format(values.mean, 'W')], ['loadCoverage', String(values.count) + ' / 1440']]);
+        ['loadMean', format(values.mean, 'W')]]);
 }
 
 // The design overview is a projection of the existing snapshot, not another collector.
