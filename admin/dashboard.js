@@ -496,16 +496,57 @@ function selectPage() {
     }
 }
 
+// Inline vector icons: no remote fonts, network assets, or additional packages.
+function designIcon(name, className = '') {
+    const paths = {
+        "home": "M3 11 12 3 21 11 M5 10v11h5v-6h4v6h5V10",
+        "plug": "M8 3v6 M16 3v6 M6 9h12v3a6 6 0 0 1-12 0Z M12 18v4",
+        "rooms": "M3 3h8v8H3Z M13 3h8v8h-8Z M3 13h8v8H3Z M13 13h8v8h-8Z",
+        "bars": "M3 3v18h18 M7 17v-6 M12 17V6 M17 17v-9",
+        "line": "M3 3v18h18 M6 15l4-5 4 3 6-7",
+        "bolt": "M13 2 4 14h7l-1 8L20 10h-8Z",
+        "wallet": "M3 6h16a2 2 0 0 1 2 2v12H3Z M3 6l12-3 2 3 M16 12h5v5h-5a2.5 2.5 0 0 1 0-5Z",
+        "file": "M5 3h10l4 4v14H5Z M15 3v5h4 M8 12h8 M8 16h8",
+        "upload": "M12 19V5 M6 11l6-6 6 6 M4 21h16",
+        "calendar": "M3 6h18v15H3Z M7 3v6 M17 3v6 M3 11h18 M7 15h2 M12 15h2 M17 15h1",
+        "coins": "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0 M4 6v6a8 3 0 0 0 16 0V6 M4 12v6a8 3 0 0 0 16 0v-6",
+        "tag": "M3 3h9l9 9-9 9-9-9Z M7 7h.1",
+        "pulse": "M2 12h5l3-8 4 16 3-8h5",
+        "trophy": "M7 3h10v7a5 5 0 0 1-10 0Z M7 5H3v3a4 4 0 0 0 4 4 M17 5h4v3a4 4 0 0 1-4 4 M12 15v5 M8 21h8",
+        "more": "M5 12h.1 M12 12h.1 M19 12h.1",
+        "arrow": "M3 12h17 M14 6l6 6-6 6",
+        "branch": "M3 5v7a5 5 0 0 0 5 5h12 M14 11l6 6-6 6",
+        "sun": "M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10",
+        "battery": "M3 6h16v12H3Z M21 10v4 M7 12h8",
+        "meter": "M4 4h16v16H4Z M7 13a5 5 0 0 1 10 0 M12 13l3-3 M8 17h8"
+    };
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.9');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('class', 'design-icon ' + className);
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', paths[name] || paths.meter);
+    svg.append(path);
+    return svg;
+}
+
 function translate() {
     document.documentElement.lang = language;
     words = translations[language];
     for (const item of document.querySelectorAll('[data-text]')) item.textContent = words[item.dataset.text];
+    for (const item of document.querySelectorAll('[data-design-icon]')) item.prepend(designIcon(item.dataset.designIcon, 'design-heading-icon'));
     el('navigation').replaceChildren(...pages.map(page => {
         const link = node('a', words[page]);
         link.href = '#' + page;
-        const icons = { overview: '⌂', devices: '▣', rooms: '▦', statistics: '▥', analysis: '↗', prices: 'ϟ', costs: '€', contract: '▤', updates: '↑' };
-        const glyph = node('span', icons[page] || '•', 'design-nav-icon');
-        glyph.setAttribute('aria-hidden', 'true');
+        const icons = { overview: 'home', devices: 'plug', rooms: 'rooms', statistics: 'bars', analysis: 'line', prices: 'bolt', costs: 'wallet', contract: 'file', updates: 'upload' };
+        const glyph = designIcon(icons[page], 'design-nav-icon');
         link.replaceChildren(glyph, node('span', words[page]));
         return link;
     }));
@@ -1713,8 +1754,8 @@ function designKpi(label, value, detail, href, icon, tone) {
     const card = node(linked ? 'a' : 'article', null, 'design-kpi surface');
     if (linked) card.href = '#' + href;
     card.dataset.tone = tone;
-    const mark = node('span', icon, 'design-kpi-icon');
-    mark.setAttribute('aria-hidden', 'true');
+    const mark = node('span', null, 'design-kpi-icon');
+    mark.append(designIcon(icon));
     const copy = node('div', null, 'design-kpi-copy');
     copy.append(node('small', label), node('strong', value, 'design-kpi-value'), node('small', detail, 'design-kpi-detail'));
     card.append(mark, copy);
@@ -1735,12 +1776,12 @@ function renderDesignOverview(data, now) {
     if (energyVisible) {
         const useHouse = meterVisible && data.houseMeter?.powerW !== undefined;
         cards.push(designKpi(words.power, format(useHouse ? values.house : deviceVisible ? values.devices : null, 'W'),
-            useHouse ? words.designMain : words.designDevices, 'devices', 'ϟ', 'amber'));
-        cards.push(designKpi(words.designTodayEnergy, format(today?.kWh, 'kWh', 3), format(values.todayCost, '€'), 'statistics', '◴', 'blue'));
-        cards.push(designKpi(words.designMonthEnergy, format(values.month, 'kWh', 2), format(data.costs?.month?.variableEUR, '€'), 'statistics', '▦', 'purple'));
-        cards.push(designKpi(words.designForecast, format(values.forecastEnergy, 'kWh', 1), format(values.forecast, '€'), 'costs', '€', 'amber'));
+            useHouse ? words.designMain : words.designDevices, 'devices', 'bolt', 'amber'));
+        cards.push(designKpi(words.designTodayEnergy, format(today?.kWh, 'kWh', 3), format(values.todayCost, '€'), 'statistics', 'plug', 'blue'));
+        cards.push(designKpi(words.designMonthEnergy, format(values.month, 'kWh', 2), format(data.costs?.month?.variableEUR, '€'), 'statistics', 'calendar', 'purple'));
+        cards.push(designKpi(words.designForecast, format(values.forecastEnergy, 'kWh', 1), format(values.forecast, '€'), 'costs', 'coins', 'amber'));
     }
-    if (pricesVisible) cards.push(designKpi(words.designDetailPrice, format(values.price, 'ct/kWh', 2), data.marketSource?.name || words.designPriceSource, 'prices', '◇', 'green'));
+    if (pricesVisible) cards.push(designKpi(words.designDetailPrice, format(values.price, 'ct/kWh', 2), data.marketSource?.name || words.designPriceSource, 'prices', 'tag', 'green'));
     el('designKpis').replaceChildren(...cards);
     el('designKpis').hidden = !cards.length;
     const showFlow = enabled('flowPanel') && meterVisible && deviceVisible;
@@ -1750,9 +1791,9 @@ function renderDesignOverview(data, now) {
         el('designFlowGrid').dataset.comparable = String(valid);
         el('designFlowGrid').replaceChildren(
             designFlowNode(words.designHouse, format(values.house, 'W'), 'house'),
-            node('span', '→', 'design-flow-arrow'),
+            designIcon('arrow', 'design-flow-arrow'),
             designFlowNode(words.designMeasured, format(values.devices, 'W'), 'devices'),
-            node('span', '↳', 'design-flow-arrow'),
+            designIcon('arrow', 'design-flow-arrow'),
             designFlowNode(words.designRest, format(values.rest, 'W'), 'rest'));
         el('designFlowNote').textContent = valid ? words.designPartial : data.houseMeter ? words.designComparePending : words.designNoMeter;
     }
@@ -1792,7 +1833,9 @@ function renderDesignOverview(data, now) {
             const row = node('div', null, 'design-top-row');
             const meter = node('progress'); meter.max = maximum; meter.value = item.kWh;
             meter.setAttribute('aria-label', item.name);
-            row.append(node('span', item.name), node('strong', format(item.kWh, 'kWh', 3)), meter);
+            const name = node('span', null, 'design-device-label');
+            name.append(designIcon('plug'), node('span', item.name));
+            row.append(name, node('strong', format(item.kWh, 'kWh', 3)), meter);
             return row;
         }) : [node('p', words.designNoData, 'note')]));
     }
@@ -1804,7 +1847,8 @@ function renderDesignOverview(data, now) {
 function designFlowNode(label, value, kind) {
     const item = node('div', null, 'design-flow-node');
     item.dataset.kind = kind;
-    item.append(node('small', label), node('strong', value));
+    const icons = { house: 'home', devices: 'plug', rest: 'more' };
+    item.append(designIcon(icons[kind], 'design-flow-icon'), node('small', label), node('strong', value));
     return item;
 }
 

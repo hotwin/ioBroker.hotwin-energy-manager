@@ -23,3 +23,16 @@ test('design overview preserves existing detail panels and includes responsive l
     for (const id of ['designKpis','designFlow','designPowerChart','designPhaseRows','designTopRows','designBalanceTabs','meterSummary','flowPanel','analysisPanel','navigation']) assert.ok(markup.includes('id="' + id + '"'));
     assert.ok(markup.includes('@media (max-width: 850px)'));
 });
+
+test('design icons are local inline vectors and use no external image sources', () => {
+    const context = vm.createContext({document: {createElementNS(namespace, tag) { return {namespace, tag, attrs:{}, children:[], setAttribute(key,value){this.attrs[key]=value;}, append(child){this.children.push(child);}}; }}});
+    vm.runInContext(source.slice(source.indexOf('function designIcon('), source.indexOf('function translate()')), context);
+    for (const key of ['home','plug','bolt','coins','tag','calendar','pulse','trophy']) {
+        const icon = context.designIcon(key);
+        assert.equal(icon.tag, 'svg');
+        assert.equal(icon.attrs['aria-hidden'], 'true');
+        assert.equal(icon.children[0].tag, 'path');
+        assert.ok(icon.children[0].attrs.d.length > 10);
+    }
+    assert.ok(markup.includes('data-design-icon="trophy"'));
+});
