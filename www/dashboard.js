@@ -120,6 +120,36 @@ const translations = {
         diagSync: "Last successful daily check",
         diagIncomplete: "Remainder allocation incomplete",
         diagNote: "Reading age: power > 60 s, energy > 180 s. Slow-updating devices are not necessarily faulty.",
+        designLabel: "Design preview",
+        designDetails: "Meter details and electricity prices",
+        designAnalysis: "More consumption analysis",
+        designFlow: "Energy flow (current power)",
+        designHouse: "Main electricity meter",
+        designMeasured: "Monitored devices",
+        designRest: "Unassigned",
+        designComparePending: "Remainder requires comparable readings.",
+        designPower: "Power today",
+        designPhases: "Phase power",
+        designTop: "Top consumers today",
+        designBalance: "Consumption & costs",
+        designToday: "Today",
+        designWeek: "Week",
+        designMonth: "Month",
+        designYear: "Year",
+        designMonthEnergy: "Consumption this month",
+        designForecast: "Monthly forecast",
+        designTodayEnergy: "Consumption today",
+        designDetailPrice: "Current energy rate",
+        designNoPhases: "Select L1, L2, L3 in adapter configuration.",
+        designNoData: "No readings yet",
+        designVariable: "Recorded variable costs",
+        designPartial: "Recorded values only; price coverage may be incomplete.",
+        designDevices: "Device sum",
+        designMain: "Main meter",
+        designUnknown: "Unavailable",
+        designLive: "Current power",
+        designPriceSource: "Gross energy rate",
+        designNoMeter: "No comparable main meter configured.",
         overviewChartChoice: 'Chart', costDetailChoice: 'Cost details',
         analysisToday: "Today",
         analysisLiveMode: "Live", analysisMonthMode: "Month", analysisYearMode: "Year", analysisDecadeMode: "10 years",
@@ -305,6 +335,36 @@ const translations = {
         diagSync: "Letzte erfolgreiche Tagesprüfung",
         diagIncomplete: "Restverbrauch teilweise ungeklärt",
         diagNote: "Messwertalter: Leistung > 60 s, Zählerstand > 180 s. Langsam aktualisierte Geräte sind nicht automatisch defekt.",
+        designLabel: "Design-Test",
+        designDetails: "Zählerdetails und Strompreise",
+        designAnalysis: "Weitere Verbrauchsauswertungen",
+        designFlow: "Energiefluss (aktuelle Leistung)",
+        designHouse: "Hausstromzähler",
+        designMeasured: "Erfasste Geräte",
+        designRest: "Nicht erfasst",
+        designComparePending: "Restleistung nur bei vergleichbaren Messwerten verfügbar.",
+        designPower: "Leistung heute",
+        designPhases: "Phasenleistung",
+        designTop: "Top-Verbraucher heute",
+        designBalance: "Verbrauch & Kosten",
+        designToday: "Heute",
+        designWeek: "Woche",
+        designMonth: "Monat",
+        designYear: "Jahr",
+        designMonthEnergy: "Verbrauch Monat",
+        designForecast: "Prognose Monat",
+        designTodayEnergy: "Verbrauch heute",
+        designDetailPrice: "Aktueller Arbeitspreis",
+        designNoPhases: "L1, L2, L3 in der Adapterkonfiguration auswählen.",
+        designNoData: "Noch keine Messwerte",
+        designVariable: "Erfasste variable Kosten",
+        designPartial: "Nur aufgezeichnete Werte; Preisabdeckung kann unvollständig sein.",
+        designDevices: "Gerätesumme",
+        designMain: "Hauptzähler",
+        designUnknown: "Nicht verfügbar",
+        designLive: "Aktuelle Leistung",
+        designPriceSource: "Brutto-Arbeitspreis",
+        designNoMeter: "Kein vergleichbarer Hauptzähler eingerichtet.",
         overviewChartChoice: 'Diagramm', costDetailChoice: 'Kostendetails',
         analysisToday: "Heute",
         analysisLiveMode: "Live", analysisMonthMode: "Monat", analysisYearMode: "Jahr", analysisDecadeMode: "10 Jahre",
@@ -443,6 +503,10 @@ function translate() {
     el('navigation').replaceChildren(...pages.map(page => {
         const link = node('a', words[page]);
         link.href = '#' + page;
+        const icons = { overview: '⌂', devices: '▣', rooms: '▦', statistics: '▥', analysis: '↗', prices: 'ϟ', costs: '€', contract: '▤', updates: '↑' };
+        const glyph = node('span', icons[page] || '•', 'design-nav-icon');
+        glyph.setAttribute('aria-hidden', 'true');
+        link.replaceChildren(glyph, node('span', words[page]));
         return link;
     }));
     const period = el('period').value || 'today';
@@ -570,7 +634,7 @@ function analysisPlot(id, series, { maximumX, xTicks, unit, bars = false, xTitle
         return element;
     };
     const width = Math.max(480, Math.round(target.clientWidth || 1000));
-    const height = el('analysisPanel').dataset.viewMode === 'compact' ? 240 : 340;
+    const height = id === 'designPowerChart' ? 240 : el('analysisPanel').dataset.viewMode === 'compact' ? 240 : 340;
     const left = 84, right = width - 28, top = 18, bottom = height - 55;
     const max = Math.max(0.001, ...finite.map(point => point.y));
     const min = Math.min(0, ...finite.map(point => point.y));
@@ -1453,6 +1517,7 @@ function renderLiveOverview(data) {
     el('houseCoverageBar').setAttribute('aria-label', words.housePowerShare);
     el('houseCoverageLabel').textContent = share === null ? '' : words.housePowerShare + ': ' + format(share, '%', 1);
     renderInsights(data.insights, now);
+    renderDesignOverview(data, now);
     const nextChange = Math.min(...[current && interval.end_timestamp, meter?.unassignedUntil,
         data.insights?.cheapest?.from, data.insights?.cheapestTwoHours?.from].filter(time => Number.isFinite(time) && time > now));
     if (Number.isFinite(nextChange)) overviewDeadline = setTimeout(() => renderLiveOverview(data), nextChange - now);
@@ -1621,6 +1686,143 @@ el('costExport').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+// The design overview is a projection of the existing snapshot, not another collector.
+function designValues(data, now, today) {
+    const meter = data.houseMeter;
+    const fresh = (value, ts, age = 120000) => Number.isFinite(value) && Number.isFinite(ts) && ts <= now && now - ts <= age;
+    const current = data.currentPrice && data.currentPrice.start_timestamp <= now && now < data.currentPrice.end_timestamp;
+    const snapshotFresh = fresh(0, data.ts);
+    const house = snapshotFresh && fresh(meter?.powerW, meter?.powerTs) ? meter.powerW : null;
+    const devices = snapshotFresh && Number.isFinite(data.totalPower) ? data.totalPower : null;
+    const rest = snapshotFresh && meter?.unassignedUntil > now && Number.isFinite(meter.unassignedW) ? meter.unassignedW : null;
+    const costs = data.costs || {};
+    const records = data.deviceDays?.[today] || {};
+    const top = Object.entries(records).filter(([id, record]) => id !== '@unassigned-house' && Number.isFinite(record.kWh) && record.kWh > 0)
+        .map(([id, record]) => ({ id, name: record.name || id, kWh: record.kWh }))
+        .sort((a, b) => b.kWh - a.kWh).slice(0, 4);
+    const phases = ['L1','L2','L3'].map(key => {
+        const sample = data.phasePower?.[key];
+        return { key, watts: snapshotFresh && fresh(sample?.value, sample?.ts, 120000) ? sample.value : null };
+    });
+    return { house, devices, rest, top, phases, price: current && Number.isFinite(data.tariffCt) ? data.tariffCt : null,
+        month: costs.month?.kWh, forecast: costs.monthForecast, forecastEnergy: costs.monthEnergyForecast, todayCost: costs.today?.costEUR };
+}
+
+function designKpi(label, value, detail, href, icon, tone) {
+    const card = node('a', null, 'design-kpi surface');
+    card.href = '#' + href;
+    card.dataset.tone = tone;
+    const mark = node('span', icon, 'design-kpi-icon');
+    mark.setAttribute('aria-hidden', 'true');
+    const copy = node('div', null, 'design-kpi-copy');
+    copy.append(node('small', label), node('strong', value, 'design-kpi-value'), node('small', detail, 'design-kpi-detail'));
+    card.append(mark, copy);
+    return card;
+}
+
+function renderDesignOverview(data, now) {
+    if (el('overview').hidden) return;
+    const day = dayKey(now);
+    const today = recordedDay(day);
+    const values = designValues(data, now, day);
+    const enabled = id => el(id).dataset.viewMode !== 'hidden';
+    const meterVisible = enabled('meterSummary');
+    const deviceVisible = enabled('deviceSummaryPanel');
+    const pricesVisible = enabled('priceSummaryPanel');
+    const energyVisible = meterVisible || deviceVisible;
+    const cards = [];
+    if (energyVisible) {
+        const useHouse = meterVisible && data.houseMeter?.powerW !== undefined;
+        cards.push(designKpi(words.power, format(useHouse ? values.house : deviceVisible ? values.devices : null, 'W'),
+            useHouse ? words.designMain : words.designDevices, 'devices', 'ϟ', 'amber'));
+        cards.push(designKpi(words.designTodayEnergy, format(today?.kWh, 'kWh', 3), format(values.todayCost, '€'), 'statistics', '◴', 'blue'));
+        cards.push(designKpi(words.designMonthEnergy, format(values.month, 'kWh', 2), format(data.costs?.month?.variableEUR, '€'), 'statistics', '▦', 'purple'));
+        cards.push(designKpi(words.designForecast, format(values.forecastEnergy, 'kWh', 1), format(values.forecast, '€'), 'costs', '€', 'amber'));
+    }
+    if (pricesVisible) cards.push(designKpi(words.designDetailPrice, format(values.price, 'ct/kWh', 2), data.marketSource?.name || words.designPriceSource, 'prices', '◇', 'green'));
+    el('designKpis').replaceChildren(...cards);
+    el('designKpis').hidden = !cards.length;
+    const showFlow = enabled('flowPanel') && meterVisible && deviceVisible;
+    el('designFlow').hidden = !showFlow;
+    if (showFlow) {
+        const valid = Number.isFinite(values.house) && Number.isFinite(values.rest) && Number.isFinite(values.devices);
+        el('designFlowGrid').replaceChildren(
+            designFlowNode(words.designHouse, format(values.house, 'W'), 'house'),
+            node('span', '→', 'design-flow-arrow'),
+            designFlowNode(words.designMeasured, format(values.devices, 'W'), 'devices'),
+            node('span', '↳', 'design-flow-arrow'),
+            designFlowNode(words.designRest, format(values.rest, 'W'), 'rest'));
+        el('designFlowNote').textContent = valid ? words.designPartial : data.houseMeter ? words.designComparePending : words.designNoMeter;
+    }
+    const showPower = enabled('hourPanel');
+    el('designPower').hidden = !showPower;
+    if (showPower) {
+        const power = data.loadAnalysis?.days?.[day] || [];
+        const target = el('designPowerChart');
+        target.dataset.label = words.designPower;
+        analysisPlot('designPowerChart', [{ name: words.designPower, color: 'var(--chart-blue)', points: power.map((y, i) => ({ x: i / 60, y })) }],
+            { maximumX: 24, unit: 'W', xTicks: [0,6,12,18,24].map(hour => [hour, String(hour).padStart(2, '0') + ':00']) });
+    }
+    el('designMiddle').hidden = !showFlow && !showPower;
+    el('designPhases').hidden = !meterVisible;
+    if (meterVisible) {
+        const configured = Object.keys(data.phasePower || {}).length > 0;
+        el('designPhaseRows').replaceChildren(...values.phases.map(({ key, watts }, index) => {
+            const row = node('div', null, 'design-phase-row');
+            const label = node('span', key, 'design-phase-label');
+            label.dataset.phase = String(index);
+            row.append(label, node('strong', format(watts, 'W')));
+            return row;
+        }));
+        el('designPhaseHint').textContent = configured ? words.designPartial : words.designNoPhases;
+    }
+    el('designTop').hidden = !deviceVisible;
+    if (deviceVisible) {
+        const maximum = Math.max(0.001, ...values.top.map(item => item.kWh));
+        el('designTopRows').replaceChildren(...(values.top.length ? values.top.map(item => {
+            const row = node('div', null, 'design-top-row');
+            const meter = node('progress'); meter.max = maximum; meter.value = item.kWh;
+            meter.setAttribute('aria-label', item.name);
+            row.append(node('span', item.name), node('strong', format(item.kWh, 'kWh', 3)), meter);
+            return row;
+        }) : [node('p', words.designNoData, 'note')]));
+    }
+    el('designBalance').hidden = !energyVisible;
+    if (energyVisible) renderDesignBalance(data, now);
+    el('designBottom').hidden = !energyVisible;
+}
+
+function designFlowNode(label, value, kind) {
+    const item = node('div', null, 'design-flow-node');
+    item.dataset.kind = kind;
+    item.append(node('small', label), node('strong', value));
+    return item;
+}
+
+function renderDesignBalance(data, now) {
+    const selected = el('designBalanceTabs').dataset.active || 'today';
+    const [from, through] = periodBounds(selected === 'week' ? 'seven' : selected, now);
+    const entries = Object.entries(data.daily || {}).filter(([day]) => day >= from && day <= through && recordedDay(day));
+    const energy = entries.length ? entries.reduce((sum, [, record]) => sum + record.kWh, 0) : null;
+    const priced = entries.filter(([, record]) => record.pricedKWh > 0 && Number.isFinite(record.costEUR));
+    const cost = priced.length ? priced.reduce((sum, [, record]) => sum + record.costEUR, 0) : null;
+    const current = { today: 'designToday', week: 'designWeek', month: 'designMonth', year: 'designYear' };
+    const tabs = el('designBalanceTabs');
+    const signature = language;
+    if (tabs.dataset.language !== signature) {
+        tabs.replaceChildren(...Object.entries(current).map(([key, label]) => {
+            const button = node('button', words[label]);
+            button.type = 'button';
+            button.dataset.period = key;
+            button.addEventListener('click', () => { tabs.dataset.active = key; renderDesignBalance(snapshot || {}, Date.now()); });
+            return button;
+        }));
+        tabs.dataset.language = signature;
+    }
+    for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.period === selected));
+    renderSummary('designBalanceMetrics', [['designBalance', format(energy, 'kWh', 3)], ['designVariable', format(cost, '€')]]);
+}
+
 function render() {
     const data = snapshot || {};
     applyDashboardView(data.dashboardView, data.update);
@@ -1658,6 +1860,7 @@ function render() {
         [words.advance, format(contract.advanceMonthly, '€')],
         [words.contractStart, contract.start || '–'],
     ]);
+    el('designVersion').textContent = data.version || '0.6.2-dev.7-design.1';
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
     el('availableVersion').textContent = words.updateVersion + ' · ' + (updateVisible ? data.update.latest : '–');
     if (!el('statistics').hidden && el('statisticsPanel').dataset.viewMode !== 'hidden') renderStats();
@@ -2016,7 +2219,7 @@ function applyTheme() {
     const next = dark ? 'dark' : 'light';
     const changed = document.documentElement.dataset.theme !== next;
     document.documentElement.dataset.theme = next;
-    if (changed && snapshot) renderOverviewCharts();
+    if (changed && snapshot) { renderOverviewCharts(); renderDesignOverview(snapshot, Date.now()); }
 }
 systemTheme.addEventListener('change', applyTheme);
 window.addEventListener('message', event => {
@@ -2045,6 +2248,7 @@ if (typeof ResizeObserver !== 'undefined') {
 window.addEventListener('resize', () => {
     renderPriceHistory(Date.now());
     renderAnalysis();
+    if (!el('overview').hidden && snapshot) renderDesignOverview(snapshot, Date.now());
 });
 el('period').addEventListener('change', renderStats);
 contractForm.hidden = !adminTab;

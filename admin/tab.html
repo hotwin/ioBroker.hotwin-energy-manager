@@ -357,8 +357,67 @@
         :root[data-theme="dark"] .detail-tabs button[aria-selected="true"] { background: #24475c; border-color: #38617a; color: #a1e6fa; }
         .detail-tabs button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
         @media (max-width: 520px) { .detail-tabs button { flex: 1 1 auto; padding: 9px; } }
+        /* Experimental sidebar dashboard, using the existing light/dark palette. */
+        body { background: #f3f6fb; font-size: 14px; }
+        main { display: grid; grid-template-columns: minmax(0, 212px) minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 14px; max-width: none; padding: 14px; align-items: start; min-height: 100vh; }
+        main > header { grid-column: 1 / -1; margin: 0; min-height: 66px !important; padding: 10px 18px !important; }
+        main > [data-page], #dashboardEmpty { grid-column: 2; grid-row: 2; min-width: 0; }
+        .design-sidebar { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 14px; align-self: stretch; background: var(--paper); border: 1px solid var(--line); padding: 10px; border-radius: 12px; }
+        .design-sidebar nav { display: flex; flex-direction: column; border: 0; padding: 0; margin: 0; overflow: visible; gap: 3px; }
+        .design-sidebar nav a { display: flex; align-items: center; gap: 10px; white-space: normal; font-size: 14px; min-height: 42px; }
+        .design-sidebar nav a[aria-current] { background: #087f8b; color: white; }
+        .design-nav-icon { font-size: 20px; width: 23px; text-align: center; line-height: 1; }
+        .design-credit { margin-top: auto; padding: 12px; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 5px; font-size: 12px; }
+        main > footer { grid-column: 1 / -1; margin: 0; }
+        .app-header h1 { font-size: clamp(18px, 2.4vw, 26px); letter-spacing: -.025em; }
+        .design-version-label { font-size: 11px; vertical-align: middle; background: #e8dcf7; color: #694193; border-radius: 20px; padding: 4px 8px; white-space: nowrap; letter-spacing: 0; }
+        .design-version { border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; color: var(--muted); font-size: 12px; }
+        #overview > h2 { margin: 0 0 10px; font-size: 18px; }
+        .design-kpis { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr)); gap: 12px; }
+        .design-kpi { display: flex; align-items: flex-start; gap: 12px; min-width: 0; text-decoration: none; color: var(--ink); padding: 14px !important; }
+        .design-kpi-icon { display: grid; place-items: center; width: 35px; height: 40px; flex: 0 0 35px; font-size: 29px; font-weight: 700; color: var(--chart-blue); }
+        .design-kpi[data-tone="green"] .design-kpi-icon { color: var(--chart-green); }
+        .design-kpi[data-tone="purple"] .design-kpi-icon { color: var(--chart-purple); }
+        .design-kpi[data-tone="amber"] .design-kpi-icon { color: var(--chart-amber); }
+        .design-kpi-copy { min-width: 0; display: grid; gap: 4px; }
+        .design-kpi-value { font-size: clamp(17px, 1.65vw, 24px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .design-kpi-detail { font-size: 12px; }
+        .design-middle { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,370px),1fr)); gap: 12px; margin-top: 12px; align-items: stretch; }
+        .design-bottom { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)); gap: 12px; margin-top: 12px; align-items: stretch; }
+        .design-panel { min-width: 0; padding: 15px; }
+        .design-panel h2 { font-size: 17px; margin-bottom: 12px; }
+        .design-flow-grid { min-height: 212px; display: grid; grid-template-columns: minmax(0,1fr) 24px minmax(0,1fr); grid-template-rows: 1fr 1fr; gap: 10px; align-items: center; }
+        .design-flow-node { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); display: grid; gap: 4px; min-width: 0; }
+        .design-flow-node strong { font-size: 20px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .design-flow-node[data-kind="house"] { grid-row: 1 / 3; border: 2px solid var(--chart-green); text-align: center; }
+        .design-flow-node[data-kind="devices"] { border-color: var(--chart-blue); }
+        .design-flow-node[data-kind="rest"] { border-color: var(--chart-amber); }
+        .design-flow-arrow { color: var(--chart-green); font-size: 23px; text-align: center; }
+        .design-phase-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+        .design-phase-label { border-radius: 6px; background: #dceafa; color: #285d9c; padding: 4px 10px; font-weight: 700; }
+        .design-phase-label[data-phase="1"] { background: #fae7cd; color: #895214; }
+        .design-phase-label[data-phase="2"] { background: #e9ddf6; color: #6d3c9b; }
+        .design-top-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; margin: 9px 0; align-items: center; font-size: 13px; }
+        .design-top-row span { overflow-wrap: anywhere; }
+        .design-top-row progress { grid-column: 1 / -1; height: 6px; }
+        #designBalanceTabs { gap: 2px; padding: 3px; }
+        #designBalanceTabs button { padding: 6px 8px; flex: 1 1 auto; }
+        #designBalanceTabs button[aria-pressed="true"] { background: #087f8b; color: white; }
+        .design-disclosure { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 12px; }
+        .design-disclosure > summary { cursor: pointer; font-weight: 600; }
+        .design-disclosure[open] > summary { margin-bottom: 12px; }
+        #designPowerChart .analysis-chart-svg { min-width: 420px; }
+        @media (max-width: 850px) {
+            main { grid-template-columns: minmax(0,1fr); padding: 8px; gap: 9px; }
+            main > [data-page], #dashboardEmpty { grid-column: 1; grid-row: 3; }
+            .design-sidebar { grid-column: 1; grid-row: 2; padding: 5px; min-width: 0; }
+            .design-sidebar nav { flex-direction: row; overflow-x: auto; flex-wrap: nowrap; }
+            .design-sidebar nav a { white-space: nowrap; }
+            .design-credit { display: none; }
+        }
+        @media (max-width: 480px) { .design-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; } .design-kpi { padding: 10px !important; gap: 5px; } .design-kpi-icon { flex-basis: 21px; width: 21px; font-size: 20px; } }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-layout2"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-design.1"></script>
 </head>
 <body>
 <main>
@@ -366,19 +425,30 @@
         <div class="brand">
             <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="48" height="48"></span>
             <div class="brand-copy">
-                <h1>Energy Manager</h1>
+                <h1>Hotwin Energy Manager <span class="design-version-label" data-text="designLabel"></span></h1>
                 <p class="brand-subtitle" data-text="headerSubtitle">Energy monitoring &amp; electricity costs</p>
             </div>
         </div>
         <div class="header-actions">
-            <p id="status" role="status"></p>
+            <span id="designVersion" class="design-version"></span><p id="status" role="status"></p>
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
     </header>
-    <nav id="navigation" aria-label="Energy Manager"></nav>
+    <aside class="design-sidebar"><nav id="navigation" aria-label="Energy Manager"></nav><div class="design-credit"><strong>Hotwin Energy Manager</strong><small data-text="projectResponsible"></small><a href="https://boettcher-services.duckdns.org/" target="_blank" rel="noopener noreferrer">Böttcher Services ↗</a></div></aside>
     <p id="dashboardEmpty" class="surface" data-text="noVisiblePages" role="status" hidden></p>
     <section id="overview" data-page>
         <h2 data-text="overview"></h2>
+        <div id="designKpis" class="design-kpis"></div>
+        <div id="designMiddle" class="design-middle">
+            <section id="designFlow" class="surface design-panel"><h2 data-text="designFlow"></h2><div id="designFlowGrid" class="design-flow-grid"></div><p id="designFlowNote" class="note"></p></section>
+            <section id="designPower" class="surface design-panel"><h2 data-text="designPower"></h2><div id="designPowerChart"></div></section>
+        </div>
+        <div id="designBottom" class="design-bottom">
+            <section id="designPhases" class="surface design-panel"><h2 data-text="designPhases"></h2><div id="designPhaseRows"></div><p id="designPhaseHint" class="note"></p></section>
+            <section id="designTop" class="surface design-panel"><h2 data-text="designTop"></h2><div id="designTopRows"></div></section>
+            <section id="designBalance" class="surface design-panel"><h2 data-text="designBalance"></h2><div id="designBalanceTabs" class="detail-tabs"></div><div id="designBalanceMetrics" class="summary-metrics"></div><p class="note" data-text="designPartial"></p></section>
+        </div>
+        <details class="design-disclosure"><summary data-text="designDetails"></summary>
         <div class="summary-grid">
             <section id="meterSummary" data-view-mode="normal" class="surface summary-panel" hidden>
                 <h3 data-text="houseMeter"></h3>
@@ -416,6 +486,7 @@
                 </details>
             </section>
         </div>
+        </details>
         <section id="solarSection" data-view-mode="normal" class="surface overview-chart" hidden>
             <h2 data-text="solarHeading"></h2>
             <div id="solarCards" class="grid"></div>
@@ -433,6 +504,7 @@
                 <div id="insightsBarRows"></div>
             </div>
         </div>
+        <details class="design-disclosure"><summary data-text="designAnalysis"></summary>
         <div id="overviewChartArea" class="detail-area">
             <div id="overviewChartChoice" class="detail-tabs" role="tablist"></div>
         <div id="flowPanel" data-view-mode="normal" class="surface overview-chart">
@@ -457,6 +529,7 @@
             <p id="priceHistoryStatus" class="note"></p>
         </div>
         </div>
+        </details>
     </section>
     <section id="devices" data-page hidden>
         <h2 data-text="devices"></h2><p class="note" data-text="deviceHint"></p>

@@ -359,7 +359,7 @@ class EnergyManager extends utils.Adapter {
                         return [id, ['normal', 'compact', 'hidden'].includes(mode) ? mode : 'inherit'];
                     })),
                 },
-                monthlyArchive, analysisMonthly: monthlyTotalEnergy(this, collectedAt), loadAnalysis: loadView(ledger.loadAnalysis), phaseAnalysis: phaseView(ledger.phaseAnalysis), daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
+                monthlyArchive, analysisMonthly: monthlyTotalEnergy(this, collectedAt), loadAnalysis: loadView(ledger.loadAnalysis), phaseAnalysis: phaseView(ledger.phaseAnalysis), phasePower: Object.fromEntries(Object.entries(phases).map(([key, item]) => [key, { value: item.value, ts: item.ts }])), daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
                 priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] });
             await this.setStateAsync('snapshot', fullSnapshot, true);
             this.snapshotPublication = { ts: collectedAt, day: ledger.day };

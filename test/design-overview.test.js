@@ -1,0 +1,25 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const source = fs.readFileSync(path.join(__dirname, '../admin/dashboard.js'), 'utf8');
+const markup = fs.readFileSync(path.join(__dirname, '../admin/tab.html'), 'utf8');
+const context = vm.createContext({});
+vm.runInContext(source.slice(source.indexOf('function designValues('), source.indexOf('function designKpi(')), context);
+test('design uses fresh existing data and never invents missing phases or remainder', () => {
+    const now = 1000000, day = '2026-12-02';
+    const result = context.designValues({ts: now, houseMeter:{powerW: 900, powerTs:now, unassignedW: 100, unassignedUntil: now+1000}, totalPower:800, phasePower:{L1:{value:300,ts:now},L2:{value:400,ts:now-200000}}, deviceDays:{[day]:{a:{name:'A',kWh:3},'@unassigned-house':{kWh:5}}}}, now, day);
+    assert.equal(result.house,900);
+    assert.equal(result.rest,100);
+    assert.equal(result.phases[0].watts,300);
+    assert.equal(result.phases[1].watts,null);
+    assert.equal(result.phases[2].watts,null);
+    assert.equal(result.top.length,1);
+    assert.equal(context.designValues({ts:now-300000,totalPower:20},now,day).devices,null);
+});
+test('design overview preserves existing detail panels and includes responsive layout', () => {
+    for (const id of ['designKpis','designFlow','designPowerChart','designPhaseRows','designTopRows','designBalanceTabs','meterSummary','flowPanel','analysisPanel','navigation']) assert.ok(markup.includes('id="' + id + '"'));
+    assert.ok(markup.includes('@media (max-width: 850px)'));
+});
