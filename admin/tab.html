@@ -350,8 +350,15 @@
         #navigation { gap: 3px; }
         #navigation a { padding: 9px 11px; }
         @media (max-width: 520px) { .detail-toolbar select { width: 100%; } }
+        .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+        .detail-tabs button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: transparent; padding: 10px 13px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+        .detail-tabs button:hover { color: var(--ink); border-color: var(--line); }
+        .detail-tabs button[aria-selected="true"] { color: #075b52; background: #dff1ed; border-color: #b7ddd5; }
+        :root[data-theme="dark"] .detail-tabs button[aria-selected="true"] { background: #24475c; border-color: #38617a; color: #a1e6fa; }
+        .detail-tabs button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+        @media (max-width: 520px) { .detail-tabs button { flex: 1 1 auto; padding: 9px; } }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-dev.7-layout1"></script>
+    <script defer src="dashboard.js?v=0.6.2-dev.7-layout2"></script>
 </head>
 <body>
 <main>
@@ -427,7 +434,7 @@
             </div>
         </div>
         <div id="overviewChartArea" class="detail-area">
-            <div class="detail-toolbar"><label for="overviewChartChoice" data-text="overviewChartChoice"></label><select id="overviewChartChoice"></select></div>
+            <div id="overviewChartChoice" class="detail-tabs" role="tablist"></div>
         <div id="flowPanel" data-view-mode="normal" class="surface overview-chart">
             <div class="stats-header">
                 <h2 data-text="energyFlow"></h2>
@@ -519,14 +526,9 @@
                 <div id="analysisSelectedChart"></div>
                 <p id="analysisSelectedNote" class="note"></p>
             </section>
-            <section class="surface overview-chart">
+            <section id="analysisAdvancedArea" class="surface overview-chart">
+                <div id="analysisAdvancedMode" class="detail-tabs" role="tablist"></div>
                 <div class="stats-header">
-                    <label><span data-text="analysisAdvanced"></span> <select id="analysisAdvancedMode">
-                        <option value="profile" data-text="analysisProfile"></option>
-                        <option value="histogram" data-text="analysisHistogram"></option>
-                        <option value="duration" data-text="analysisDuration"></option>
-                        <option value="heatmap" data-text="analysisHeatmap"></option>
-                    </select></label>
                     <label id="analysisLoadPeriodControl"><span data-text="analysisPeriod"></span> <select id="analysisLoadPeriod"></select></label>
                 </div>
                 <p id="analysisSource" class="note"></p>
@@ -556,7 +558,7 @@
         <p class="note" data-text="costScope"></p>
         <div class="grid" id="costCards" data-view-mode="normal"></div>
         <div id="costDetailArea" class="detail-area">
-            <div class="detail-toolbar"><label for="costDetailChoice" data-text="costDetailChoice"></label><select id="costDetailChoice"></select></div>
+            <div id="costDetailChoice" class="detail-tabs" role="tablist"></div>
         <div id="costProjectionPanel" data-view-mode="normal" class="surface overview-chart">
             <h2 data-text="costProjection"></h2>
             <p id="costCoverage" class="note"></p>

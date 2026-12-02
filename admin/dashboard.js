@@ -390,7 +390,6 @@ let displayStatus = 'waiting';
 let overviewDeadline;
 let insightsMode = 'normal';
 let analysisMode = 'live';
-let analysisAdvancedMode = 'profile';
 const analysisLines = { total: true, L1: true, L2: true, L3: true };
 const dashboardPanels = ["meterSummary","deviceSummaryPanel","priceSummaryPanel","solarSection","flowPanel","hourPanel","weekCostPanel","priceHistoryPanel","deviceGroups","roomCards","statisticsPanel","analysisPanel","priceTablePanel","costCards","costProjectionPanel","costSevenPanel","energySevenPanel","budgetPanel","deviceComparisonPanel","paybackPanel","exportPanel","contractCards","contractForm","updatesPanel"];
 
@@ -705,6 +704,8 @@ function renderDiagnostics(data, now) {
 
 function renderAnalysis() {
     if (el('analysis').hidden || el('analysisPanel').dataset.viewMode === 'hidden') return;
+    const advanced = [['analysisAdvanced_profile','analysisProfile'], ['analysisAdvanced_histogram','analysisHistogram'], ['analysisAdvanced_duration','analysisDuration'], ['analysisAdvanced_heatmap','analysisHeatmap']];
+    const analysisAdvancedMode = selectDetailPanel('analysisAdvancedArea', 'analysisAdvancedMode', advanced, renderAnalysis, 'analysisAdvanced').replace('analysisAdvanced_', '');
     const data = snapshot || {};
     const today = dayKey(Date.now());
     const year = Number(today.slice(0, 4));
@@ -784,9 +785,6 @@ function renderAnalysis() {
         el('analysisPhaseHint').hidden = ['L1', 'L2', 'L3'].every(phase => Object.hasOwn(data.phaseAnalysis || {}, phase));
         analysisPlot('analysisSelectedChart', series, { maximumX: 24, unit: 'W', xTicks: tickHours });
     }
-    const modeNames = ['profile','histogram','duration','heatmap'];
-    el('analysisAdvancedMode').value = analysisAdvancedMode;
-    for (const key of modeNames) el('analysisAdvanced_' + key).hidden = analysisAdvancedMode !== key;
     el('analysisLoadPeriodControl').hidden = analysisAdvancedMode === 'heatmap';
     if (analysisAdvancedMode === 'heatmap') renderHeatmap(load);
     if (analysisAdvancedMode === 'histogram' || analysisAdvancedMode === 'duration') {
@@ -1110,20 +1108,53 @@ function choosePanel(options, current, modes) {
     return { allowed, active: allowed.some(([id]) => id === current) ? current : allowed[0]?.[0] || '' };
 }
 
-function selectDetailPanel(containerId, selectId, options) {
-    const select = el(selectId);
+function selectDetailPanel(containerId, tabId, options, onSelect, labelKey) {
+    const tabs = el(tabId);
     const modes = Object.fromEntries(options.map(([id]) => [id, el(id).dataset.viewMode]));
-    const { allowed, active } = choosePanel(options, select.value, modes);
-    // Avoid rebuilding the select during normal snapshot refreshes.
+    const { allowed, active } = choosePanel(options, tabs.dataset.active, modes);
     const signature = JSON.stringify(allowed.map(([id, label]) => [id, words[label]]));
-    if (select.dataset.options !== signature) {
-        select.replaceChildren(...allowed.map(([id, label]) => new Option(words[label], id)));
-        select.dataset.options = signature;
+    tabs.setAttribute('aria-label', words[labelKey]);
+    if (tabs.dataset.options !== signature) {
+        tabs.replaceChildren(...allowed.map(([id, label]) => {
+            const button = node('button', words[label]);
+            button.type = 'button';
+            button.id = tabId + '-' + id;
+            button.dataset.panel = id;
+            button.setAttribute('role', 'tab');
+            button.setAttribute('aria-controls', id);
+            button.addEventListener('click', () => {
+                tabs.dataset.active = id;
+                onSelect();
+            });
+            button.addEventListener('keydown', event => {
+                const buttons = [...tabs.children];
+                const index = buttons.indexOf(button);
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+                    : event.key === 'ArrowRight' ? (index + 1) % buttons.length
+                    : event.key === 'ArrowLeft' ? (index + buttons.length - 1) % buttons.length : -1;
+                if (next < 0) return;
+                event.preventDefault();
+                buttons[next].focus();
+                buttons[next].click();
+            });
+            return button;
+        }));
+        tabs.dataset.options = signature;
     }
-    select.value = active;
-    select.disabled = allowed.length < 2;
+    tabs.dataset.active = active;
     el(containerId).hidden = !active;
-    for (const [id] of options) el(id).hidden = id !== active;
+    for (const button of tabs.children) {
+        const selected = button.dataset.panel === active;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+    }
+    for (const [id] of options) {
+        const panel = el(id);
+        panel.hidden = id !== active;
+        panel.setAttribute('role', 'tabpanel');
+        if (allowed.some(([allowedId]) => allowedId === id)) panel.setAttribute('aria-labelledby', tabId + '-' + id);
+        else panel.removeAttribute('aria-labelledby');
+    }
     return active;
 }
 
@@ -1132,7 +1163,7 @@ const costDetails = [['costProjectionPanel','costProjection'], ['costSevenPanel'
 
 function renderOverviewCharts() {
     if (el('overview').hidden) return;
-    const active = selectDetailPanel('overviewChartArea', 'overviewChartChoice', overviewDetails);
+    const active = selectDetailPanel('overviewChartArea', 'overviewChartChoice', overviewDetails, renderOverviewCharts, 'overviewChartChoice');
     const now = Date.now();
     const period = el('flowPeriod').value;
     if (active === 'flowPanel') {
@@ -1524,7 +1555,7 @@ function renderCostDevices() {
 
 function renderCosts() {
     if (el('costs').hidden) return;
-    const active = selectDetailPanel('costDetailArea', 'costDetailChoice', costDetails);
+    const active = selectDetailPanel('costDetailArea', 'costDetailChoice', costDetails, renderCosts, 'costDetailChoice');
     const costs = snapshot?.costs;
     const month = costs?.month;
     const sample = costs?.sample;
@@ -1998,13 +2029,7 @@ window.addEventListener('message', event => {
 applyTheme();
 
 window.addEventListener('hashchange', render);
-el('overviewChartChoice').addEventListener('change', renderOverviewCharts);
-el('costDetailChoice').addEventListener('change', renderCosts);
 for (const id of ['analysisDate', 'analysisMonth', 'analysisYear', 'analysisLoadPeriod']) el(id).addEventListener('change', renderAnalysis);
-el('analysisAdvancedMode').addEventListener('change', () => {
-    analysisAdvancedMode = el('analysisAdvancedMode').value;
-    renderAnalysis();
-});
 el('analysisDiagnostics').addEventListener('toggle', () => { if (el('analysisDiagnostics').open) renderDiagnostics(snapshot || {}, Date.now()); });
 for (const button of el('analysisModes').children) button.addEventListener('click', () => {
     analysisMode = button.dataset.mode;

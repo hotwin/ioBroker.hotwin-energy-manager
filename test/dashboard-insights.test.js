@@ -186,3 +186,13 @@ test('detail selectors keep the current permitted panel and fall back when hidde
     assert.ok(markup.includes('id="costDetailChoice"'));
     assert.ok(source.includes("window.addEventListener('hashchange', render)"));
 });
+
+test('detail navigation uses accessible tab buttons instead of dropdown menus', () => {
+    for (const id of ['overviewChartChoice','costDetailChoice','analysisAdvancedMode']) {
+        assert.ok(markup.includes('id="' + id + '" class="detail-tabs" role="tablist"'));
+        assert.ok(!markup.includes('<select id="' + id + '"'));
+    }
+    assert.ok(source.includes("button.setAttribute('aria-selected', String(selected))"));
+    assert.ok(source.includes("panel.setAttribute('role', 'tabpanel')"));
+    assert.ok(source.includes("event.key === 'ArrowRight'"));
+});
