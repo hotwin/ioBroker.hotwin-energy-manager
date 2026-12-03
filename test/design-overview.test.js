@@ -10,13 +10,14 @@ const context = vm.createContext({});
 vm.runInContext(source.slice(source.indexOf('function normalizeLayout('), source.indexOf('function designKpi(')), context);
 test('design uses fresh existing data and never invents missing phases or remainder', () => {
     const now = 1000000, day = '2026-12-02';
-    const result = context.designValues({ts: now, houseMeter:{powerW: 900, powerTs:now, unassignedW: 100, unassignedUntil: now+1000}, totalPower:800, phasePower:{L1:{value:300,ts:now},L2:{value:400,ts:now-200000}}, deviceDays:{[day]:{a:{name:'A',kWh:3},'@unassigned-house':{kWh:5}}}}, now, day);
+    const result = context.designValues({ts: now, houseMeter:{powerW: 900, powerTs:now, unassignedW: 100, unassignedUntil: now+1000}, totalPower:800, phasePower:{L1:{value:300,ts:now},L2:{value:400,ts:now-200000}}, deviceDays:{[day]:{a:{name:'A',kWh:3,pricedKWh:3,costEUR:0.9},'@unassigned-house':{kWh:5,pricedKWh:5,costEUR:2}}}}, now, day);
     assert.equal(result.house,900);
     assert.equal(result.rest,100);
     assert.equal(result.phases[0].watts,300);
     assert.equal(result.phases[1].watts,null);
     assert.equal(result.phases[2].watts,null);
     assert.equal(result.top.length,1);
+    assert.equal(result.top[0].costEUR,0.9);
     assert.equal(context.designValues({ts:now-300000,totalPower:20},now,day).devices,null);
 });
 test('design overview preserves existing detail panels and includes responsive layout', () => {
@@ -76,4 +77,22 @@ test('switching layout enables only modern styles and preserves the classic deta
     assert.equal(elements.designMeterDetails.open,true);
     assert.equal(elements.designMore.open,true);
     assert.equal(elements.layoutChoice.value,'classic');
+});
+
+test('device cost ranking excludes unpriced and unassigned energy, retains zero and negative prices and limits to five', () => {
+    const now = 1000000, day = '2026-12-02';
+    const records = {
+        a: {kWh: 1, pricedKWh: 1, costEUR: 3},
+        b: {kWh: 10, pricedKWh: 2, costEUR: 2},
+        c: {kWh: 2, pricedKWh: 2, costEUR: 0},
+        d: {kWh: 1, pricedKWh: 1, costEUR: -1},
+        e: {kWh: 1, pricedKWh: 1, costEUR: -2},
+        f: {kWh: 1, pricedKWh: 1, costEUR: -3},
+        missing: {kWh: 99, pricedKWh: 0, costEUR: 0},
+        '@unassigned-house': {kWh: 100, pricedKWh: 100, costEUR: 100},
+    };
+    const result = context.designValues({ts: now, deviceDays: {[day]: records}}, now, day);
+    assert.equal(Array.from(result.top, item => item.id).join(','), 'a,b,c,d,e');
+    assert.equal(result.top[1].kWh, 10);
+    assert.equal(result.top[2].costEUR, 0);
 });
