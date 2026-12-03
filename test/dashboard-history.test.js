@@ -39,3 +39,16 @@ test('distinguishes a measured zero from an empty daily entry', () => {
     assert.equal(accumulate.recordedKWh(ledger, 'third'), 4);
     assert.equal(accumulate.recordedKWh(ledger, 'fourth'), null);
 });
+
+test('validates existing consumption data without treating damaged data as a fresh start', () => {
+    const legacy = { days: { '2026-11-24': { kWh: 3 } } };
+    assert.deepEqual(accumulate.parseLedger(JSON.stringify(legacy)), legacy);
+    const current = accumulate(legacy, [], Date.parse('2026-11-24T10:00:00Z'), 30);
+    assert.deepEqual(accumulate.parseLedger(JSON.stringify(current)), JSON.parse(JSON.stringify(current)));
+    for (const empty of [null, undefined, '', 'null']) assert.equal(accumulate.parseLedger(empty), null);
+    for (const corrupt of ['{', '[]', '{}', 'false', '{"days":[]}', '{"days":{"day":null}}',
+        '{"days":{"day":{"kWh":"3"}}}', '{"days":{},"deviceDays":{"day":null}}',
+        '{"days":{},"hourly":{"hour":null}}', '{"days":{},"priceHistory":{"slot":null}}']) {
+        assert.throws(() => accumulate.parseLedger(corrupt), /original state preserved/);
+    }
+});
