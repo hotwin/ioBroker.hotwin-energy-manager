@@ -23,7 +23,8 @@ test('maintains legacy totals and records per-device and hourly deltas without c
     assert.equal(second.hourly[Date.parse('2026-11-24T09:00:00Z')], 0.75);
     const third = accumulate(second, [meter('washer', 11), meter('dryer', 20.25)], start + 90000, 30);
     assert.equal(third.days[day].kWh, 4.25);
-    assert.equal(Object.hasOwn(third.hourly, Date.parse('2026-11-24T10:00:00Z')), false);
+    assert.equal(third.hourly[Date.parse('2026-11-24T09:00:00Z')], 1);
+    assert.equal(third.hourly[Date.parse('2026-11-24T10:00:00Z')], 0.25);
     const gap = accumulate(third, [meter('washer', 12)], start + 360000, 30);
     assert.equal(gap.days[day].kWh, 4.25);
 });
