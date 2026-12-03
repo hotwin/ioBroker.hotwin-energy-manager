@@ -129,6 +129,16 @@
           "md": 6,
           "lg": 6,
           "xl": 6
+        },
+        "houseMaxPowerW": {
+          "type": "number",
+          "label": "houseMaxPowerW",
+          "min": 0,
+          "xs": 12,
+          "sm": 6,
+          "md": 6,
+          "lg": 6,
+          "xl": 6
         }
       }
     },
@@ -208,6 +218,12 @@
               "type": "checkbox",
               "attr": "exclude",
               "title": "source_exclude"
+            },
+            {
+              "type": "number",
+              "attr": "maxPowerW",
+              "title": "source_maxPowerW",
+              "min": 0
             }
           ],
           "xs": 12,
