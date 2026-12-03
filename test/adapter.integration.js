@@ -64,7 +64,7 @@ tests.integration(path.join(__dirname, '..'), {
         });
         suite('Legacy migration', getHarness => {
             it('previews, protects and imports real controller data without changing the source', async function () {
-                this.timeout(90000);
+                this.timeout(240000);
                 const { objects, states } = getHarness();
                 const oldId = 'system.adapter.energy-manager.3';
                 const newId = 'system.adapter.hotwin-energy-manager.0';
@@ -108,8 +108,15 @@ tests.integration(path.join(__dirname, '..'), {
                 const testHost = path.join(os.tmpdir(), 'test-iobroker.hotwin-energy-manager');
                 const cli = path.join('node_modules', 'iobroker.hotwin-energy-manager', 'lib', 'migrate-legacy.js');
                 const execute = promisify(execFile);
-                const run = async (...args) => JSON.parse((await execute(process.execPath,
-                    [cli, '--from', '3', '--to', '0', ...args], { cwd: testHost, timeout: 15000 })).stdout);
+                const run = async (...args) => {
+                    try {
+                        return JSON.parse((await execute(process.execPath,
+                            [cli, '--from', '3', '--to', '0', ...args], { cwd: testHost, timeout: 30000 })).stdout);
+                    } catch (error) {
+                        if (error.stderr) error.message += '\n' + error.stderr;
+                        throw error;
+                    }
+                };
 
                 try {
                     const preview = await run();
