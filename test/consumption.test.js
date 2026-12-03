@@ -145,3 +145,49 @@ test('future-dated first device sample cannot establish a baseline', () => {
     const a = accumulate(null, [{ id: 'meter', energyKWh: 900, energyTs: t + 1 }], t, 30);
     assert.equal(a.meters.meter, undefined);
 });
+
+test('optional power limit rejects positive spikes and recovers the original baseline once', () => {
+    const reading = (energyKWh, energyTs) => [{ id: 'meter', meterId: 'energy', energyKWh, energyTs, maxPowerW: 6000 }];
+    const a = accumulate(null, reading(100, t), t, 30);
+    const spike = accumulate(a, reading(900, t + 60000), t + 60000, 30);
+    assert.equal(spike.meters.meter.value, 100);
+    assert.equal(spike.meters.meter.pendingJump, true);
+    assert.equal(spike.days[spike.day].kWh, 0);
+    const b = accumulate(JSON.parse(JSON.stringify(spike)), reading(100.2, t + 180000), t + 180000, 30);
+    assert.ok(Math.abs(b.days[b.day].kWh - 0.2) < 1e-9);
+    assert.equal(b.days[b.day].pricedKWh, 0);
+    assert.equal(b.meters.meter.pendingJump, undefined);
+    const c = accumulate(b, reading(100.2, t + 180000), t + 210000, 30);
+    assert.equal(c.days[c.day].kWh, b.days[b.day].kWh);
+});
+
+test('power limit uses reading timestamps, not repeated polling times', () => {
+    const reading = (energyKWh, energyTs) => [{ id: 'meter', meterId: 'energy', energyKWh, energyTs, maxPowerW: 6000 }];
+    let a = accumulate(null, reading(100, t), t, 30);
+    a = accumulate(a, reading(100, t), t + 30000, 30);
+    const b = accumulate(a, reading(100.1, t + 60000), t + 60000, 30);
+    assert.ok(Math.abs(b.days[b.day].kWh - 0.1) < 1e-9);
+    assert.equal(b.meters.meter.pendingJump, undefined);
+});
+
+test('power limit is opt-in and accepts a plausible long-gap delta', () => {
+    const reading = (energyKWh, energyTs, maxPowerW) => [{ id: 'meter', meterId: 'energy', energyKWh, energyTs, maxPowerW }];
+    const a = accumulate(null, reading(100, t, 6000), t, 30);
+    const b = accumulate(a, reading(124, t + 8 * 3600000, 6000), t + 8 * 3600000, 30);
+    assert.equal(b.days[b.day].kWh, 24);
+    assert.equal(b.days[b.day].pricedKWh, 0);
+    const unrestricted = accumulate(a, reading(200, t + 60000, 0), t + 60000, 30);
+    assert.equal(unrestricted.days[unrestricted.day].kWh, 100);
+});
+
+test('main meter uses its own optional power limit', () => {
+    const main = (energyKWh, energyTs) => ({ meterId: 'house', energyKWh, energyTs, maxPowerW: 12000 });
+    const run = (previous, value, at) => accumulate(previous, [], at, 30, 'Europe/Berlin', null, null, main(value, at));
+    const a = run(null, 100, t);
+    const b = run(a, 500, t + 60000);
+    assert.equal(b.meters['@house-meter'].value, 100);
+    assert.equal(b.meters['@house-meter'].pendingJump, true);
+    assert.equal(b.days[b.day].kWh, 0);
+    const c = run(b, 100.3, t + 120000);
+    assert.ok(Math.abs(c.days[c.day].kWh - 0.3) < 1e-9);
+});
