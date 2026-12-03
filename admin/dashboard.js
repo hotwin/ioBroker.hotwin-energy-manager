@@ -1146,11 +1146,15 @@ contractForm.addEventListener('submit', async event => {
     }
 });
 
+let lastSnapshotReceivedAt = 0;
+
 function accept(state) {
     try {
         const data = typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
         if (!Number.isFinite(data?.ts)) throw Error('Missing snapshot');
         if (snapshot && data.ts < snapshot.ts) return;
+        lastSnapshotReceivedAt = Date.now();
+        if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
         snapshot = data;
         displayStatus = 'ready';
     } catch {
@@ -1178,6 +1182,7 @@ function selectInstance() {
     stateId = 'hotwin-energy-manager.' + selectedInstance + '.snapshot';
     subscribed = false;
     snapshot = null;
+    lastSnapshotReceivedAt = 0;
     displayStatus = 'waiting';
     render();
     savedContract = null;
@@ -1284,7 +1289,8 @@ async function connect() {
         window.setInterval(() => {
             if (!connected) return;
             if (adminTab) syncAdminSession();
-            read();
+            // The subscription supplies live snapshots. Poll only to recover missing events.
+            if (!subscribed || !snapshot || Date.now() - lastSnapshotReceivedAt > 65000) read();
         }, 30000);
         window.setInterval(updateStatus, 10000);
     } catch {
