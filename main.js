@@ -61,11 +61,10 @@ class EnergyManager extends utils.Adapter {
                 type: 'state', common: { name, type, role, ...(unit && { unit }), read: true, write: false }, native: {},
             });
         }
-        try {
-            this.ledger = JSON.parse((await this.getStateAsync('consumption'))?.val || 'null');
-        } catch {
-            this.ledger = null;
-        }
+        // Fail closed on damaged history or a failed database read.
+        // Leave the original state untouched and mark the instance disconnected.
+        await this.clearStatus();
+        this.ledger = accumulate.parseLedger((await this.getStateAsync('consumption'))?.val);
         for (const id of ['devices', 'rooms']) {
             await this.setObjectNotExistsAsync(id, { type: 'folder', common: { name: id }, native: {} });
         }
@@ -77,7 +76,6 @@ class EnergyManager extends utils.Adapter {
             .filter(id => /^(devices|rooms)\.[a-f0-9]{24}$/.test(id))
             .map(id => [id, null]));
         await this.subscribeForeignObjectsAsync('*');
-        await this.clearStatus();
         if (!this.stopping) await this.poll();
     }
 
