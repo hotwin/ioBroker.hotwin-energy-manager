@@ -128,3 +128,20 @@ test('a gap beyond the recoverable history retains the accepted baseline', () =>
     assert.equal(b.meters.meter.value, 100);
     assert.equal(b.meters.meter.recoveryPending, true);
 });
+
+test('future-dated device samples cannot replace the baseline or inflate consumption', () => {
+    const reading = (energyKWh, energyTs) => [{ id: 'meter', meterId: 'energy', energyKWh, energyTs }];
+    const a = accumulate(null, reading(100, t), t, 30);
+    const b = accumulate(a, reading(900, t + 120000), t + 30000, 30);
+    assert.equal(b.meters.meter.value, 100);
+    assert.equal(b.days[b.day].kWh, 0);
+    const c = accumulate(b, reading(102, t + 60000), t + 60000, 30);
+    assert.equal(c.days[c.day].kWh, 2);
+    assert.equal(c.days[c.day].pricedKWh, 0);
+    const d = accumulate(c, reading(102, t + 60000), t + 90000, 30);
+    assert.equal(d.days[d.day].kWh, 2);
+});
+test('future-dated first device sample cannot establish a baseline', () => {
+    const a = accumulate(null, [{ id: 'meter', energyKWh: 900, energyTs: t + 1 }], t, 30);
+    assert.equal(a.meters.meter, undefined);
+});
