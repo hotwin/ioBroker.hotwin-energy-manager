@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: '22.x'
           lint: true
+      - run: npm run test:unit
       - run: npm run check:dashboard
       - run: npm pack --dry-run
 
