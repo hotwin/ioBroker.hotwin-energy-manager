@@ -64,3 +64,18 @@ test('persisted ledger resumes once after a short restart without double countin
     const afterLongGap = accumulate(unchanged, meter(105), t + 360000, 30);
     assert.equal(afterLongGap.days[afterLongGap.day].kWh, 2);
 });
+
+test('hour boundary preserves the full measured delta', () => {
+    const a = accumulate(null, meter(100), t - 30000, 30);
+    const b = accumulate(a, meter(101), t + 30000, 30);
+    assert.equal(b.hourly[t - 3600000], 0.5);
+    assert.equal(b.hourly[t], 0.5);
+    assert.equal(b.days[b.day].kWh, 1);
+});
+
+test('sample exactly at the hour boundary belongs to the preceding interval', () => {
+    const a = accumulate(null, meter(100), t - 60000, 30);
+    const b = accumulate(a, meter(101), t, 30);
+    assert.equal(b.hourly[t - 3600000], 1);
+    assert.equal(b.hourly[t], undefined);
+});
