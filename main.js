@@ -292,7 +292,7 @@ class EnergyManager extends utils.Adapter {
         const collectedAt = Date.now();
         const accountFromHouse = this.config.compareHousePower === true && Boolean(this.config.houseEnergyId);
         const accountingMeter = accountFromHouse ? { meterId: this.config.houseEnergyId,
-            energyKWh: meter?.energyKWh, energyTs: meter?.energyTs } : null;
+            energyKWh: meter?.energyKWh, energyTs: meter?.energyTs, maxPowerW: this.config.houseMaxPowerW } : null;
         const rateValid = currentPrice && currentPrice.start_timestamp <= collectedAt && collectedAt < currentPrice.end_timestamp;
         const ledger = accumulate(this.ledger, devices, collectedAt, rateValid ? tariffCt : null, 'Europe/Berlin',
             rateValid ? currentPrice.start_timestamp : null, rateValid ? currentPrice.end_timestamp : null, accountingMeter);
@@ -348,7 +348,7 @@ class EnergyManager extends utils.Adapter {
                 insights, costs,
                 diagnostics: {
                     ledgerBytes: Buffer.byteLength(ledgerJson),
-                    pendingMeters: Object.values(ledger.meters).filter(item => item.pendingReset || item.recoveryPending).length,
+                    pendingMeters: Object.values(ledger.meters).filter(item => item.pendingReset || item.recoveryPending || item.pendingJump).length,
                     storageTarget: Object.hasOwn(this.config, 'storageInstance') ? this.config.storageInstance : 'history.0',
                     lastDailySync: this.archivedDay || null,
                 },
