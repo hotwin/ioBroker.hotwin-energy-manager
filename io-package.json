@@ -159,6 +159,7 @@
     "sources": [],
     "housePowerId": "",
     "houseEnergyId": "",
+    "houseMaxPowerW": 0,
     "compareHousePower": false,
     "autoShelly": true,
     "baseMonthly": null,
