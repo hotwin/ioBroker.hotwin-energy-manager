@@ -82,5 +82,7 @@
   "dashboardView_analysisPanel": "Analyse de la consommation",
   "housePhase1PowerId": "L1 · W / kW",
   "housePhase2PowerId": "L2 · W / kW",
-  "housePhase3PowerId": "L3 · W / kW"
+  "housePhase3PowerId": "L3 · W / kW",
+  "houseMaxPowerW": "Compteur principal : puissance maximale plausible (W, 0 = désactivé)",
+  "source_maxPowerW": "Puissance maximale plausible (W, 0 = désactivé)"
 }
