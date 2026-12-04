@@ -255,12 +255,12 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.equal((await states.getStateAsync(instance + '.info.awattarAvailable')).val, false);
                 }
             });
+        });
+        suite('Dashboard updates', getHarness => {
             it('writes a compact dashboard frame after real controller meter updates', async function () {
-                this.timeout(30000);
+                this.timeout(85000);
                 const harness = getHarness();
                 const { objects, states } = harness;
-                const createAdapter = require(path.join(os.tmpdir(), 'test-iobroker.hotwin-energy-manager',
-                    'node_modules', 'iobroker.hotwin-energy-manager'));
                 const instance = 'hotwin-energy-manager.0';
                 const powerId = 'fixture.0.compactMeter.power';
                 const energyId = 'fixture.0.compactMeter.energy';
@@ -280,29 +280,29 @@ tests.integration(path.join(__dirname, '..'), {
                 }
                 await states.setStateAsync(instance + '.consumption', { val: null, ack: true });
                 await states.setStateAsync(instance + '.snapshotLive', { val: null, ack: true });
-                const adapter = createAdapter({ compact: true, compactInstance: 0 });
                 async function until(predicate, message) {
-                    const deadline = Date.now() + 10000;
+                    const deadline = Date.now() + 45000;
                     while (Date.now() < deadline) {
                         if (await predicate()) return;
-                        await wait(50);
+                        await wait(100);
                     }
                     assert.fail(message);
                 }
                 try {
-                    await until(async () => (await readState('info.connection'))?.val === true, 'Adapter did not connect');
+                    await harness.startAdapterAndWait(true);
                     const baseState = await readState('snapshot');
                     const base = JSON.parse(baseState.val);
                     assert.equal(base.totalPower, 10);
                     assert.equal(base.devices[0].energyKWh, 42);
                     assert.equal((await readState('snapshotLive'))?.val, null);
 
-                    // Exercise the real collector twice without waiting for the scheduled timer to fire.
                     await states.setStateAsync(powerId, { val: 25, ack: true });
                     await states.setStateAsync(energyId, { val: 42.125, ack: true });
-                    await until(() => adapter.measurements.states.get(powerId)?.val === 25 &&
-                        adapter.measurements.states.get(energyId)?.val === 42.125, 'Subscribed meter values did not arrive');
-                    await adapter.collect();
+                    await until(async () => {
+                        const value = (await readState('snapshotLive'))?.val;
+                        return typeof value === 'string' && JSON.parse(value).live.totalPower === 25 &&
+                            (await readState('totalPower'))?.val === 25;
+                    }, 'Second poll did not publish the updated meter values');
 
                     const liveState = await readState('snapshotLive');
                     const frame = JSON.parse(liveState.val);
@@ -317,9 +317,7 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.equal((await readState('totalPower')).val, 25);
                     assert.ok(Math.abs(total(JSON.parse((await readState('consumption')).val).days) - 0.125) < 1e-10);
                 } finally {
-                    const exit = once(adapter, 'exit');
-                    await adapter.stop();
-                    await exit;
+                    await harness.stopAdapter();
                 }
             });
         });
