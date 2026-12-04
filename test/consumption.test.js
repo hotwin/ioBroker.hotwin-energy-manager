@@ -147,3 +147,24 @@ test('a gap older than daily retention only materializes retained dates', () => 
     assert.equal(Object.values(after.days).reduce((total, day) => total + day.kWh, 0), 399);
     assert.deepEqual(after.hourly, {});
 });
+
+test('invalid samples from the same meter preserve its last good reading', () => {
+    const first = accumulate(null, meter(10), t, 32);
+    const missing = accumulate(first, meter(null), t + 30000, 32);
+    const invalid = accumulate(missing, meter(-1), t + 60000, 32);
+    const restored = accumulate.parseLedger(JSON.stringify(invalid));
+    const next = accumulate(restored, meter(11), t + 90000, 32);
+    assert.equal(next.days[next.day].kWh, 1);
+    assert.equal(next.days[next.day].estimatedKWh, 1);
+    assert.equal(next.days[next.day].pricedKWh, 0);
+    assert.deepEqual(next.hourly, {});
+});
+
+test('an invalid sample from a changed or excluded meter does not bridge the old baseline', () => {
+    const first = accumulate(null, [{ id: 'm', meterId: 'original', energyKWh: 50 }], t, 32);
+    for (const [meterId, exclude] of [['replacement', false], ['original', true]]) {
+        const missing = accumulate(first, [{ id: 'm', meterId, exclude, energyKWh: null }], t + 30000, 32);
+        const next = accumulate(missing, [{ id: 'm', meterId, energyKWh: 52 }], t + 60000, 32);
+        assert.equal(next.days[next.day].kWh, 0);
+    }
+});
