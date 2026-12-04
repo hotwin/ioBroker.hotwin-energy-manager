@@ -6,6 +6,10 @@ Edit the Admin dashboard in `admin/` and run `npm run sync:dashboard` to regener
 
 The [ioBroker Adapter Checker](https://www.iobroker.dev/adapter-check) checks repository and release requirements. It requires signing in. Follow the [ioBroker adapter development guide](https://github.com/Jey-Cee/iobroker-ai-developer-guide) for repository submissions.
 
+## Discovery subscriptions
+
+The adapter watches measurement enums, active source scopes, and exact objects needed to resolve meter configuration and aliases. Shelly discovery watches the Shelly namespace only when enabled. Object changes outside those scopes do not reach the discovery cache. The next poll reconciles subscriptions after a relevant enum or source change; meter state subscriptions are still handled separately.
+
 ## Preliminary repository audit (2026-11-24)
 
 Reviewed `45e1ec9` (0.3.0-beta.6) against the [ioBroker repository requirements](https://github.com/ioBroker/ioBroker.repositories/blob/master/README.md) and the linked developer guide.
