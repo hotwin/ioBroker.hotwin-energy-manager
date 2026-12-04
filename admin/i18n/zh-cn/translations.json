@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "紧凑型仪表板更新",
+  "compactDashboardUpdatesHelp": "减少数据库流量。内置仪表板仍实时更新；使用 snapshot 状态的脚本约每五分钟收到一次完整数据。",
   "settings_storage": "数据存储",
   "storageInstance": "存储实例",
   "storageInstanceHelp": "如需 MySQL，请先将 ioBroker SQL 实例配置为使用 MySQL，然后在此选择。",

@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Aggiornamenti compatti del pannello",
+  "compactDashboardUpdatesHelp": "Riduce il traffico del database. Il pannello integrato resta in tempo reale; gli script che usano snapshot ricevono i dati completi ogni cinque minuti circa.",
   "settings_storage": "Archiviazione dati",
   "storageInstance": "Istanza di archiviazione",
   "storageInstanceHelp": "Per MySQL, configura un’istanza SQL di ioBroker con MySQL e selezionala qui.",

@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Компактні оновлення панелі",
+  "compactDashboardUpdatesHelp": "Зменшує навантаження на базу даних. Вбудована панель оновлюється наживо; скрипти, які використовують snapshot, отримують повні дані приблизно кожні п’ять хвилин.",
   "settings_storage": "Зберігання даних",
   "storageInstance": "Екземпляр сховища",
   "storageInstanceHelp": "Для MySQL налаштуйте екземпляр SQL ioBroker на MySQL і виберіть його тут.",

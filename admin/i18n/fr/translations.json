@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Mises à jour compactes du tableau de bord",
+  "compactDashboardUpdatesHelp": "Réduit le trafic de la base de données. Le tableau de bord intégré reste en direct ; les scripts utilisant snapshot ne reçoivent les données complètes que toutes les cinq minutes environ.",
   "settings_storage": "Stockage des données",
   "storageInstance": "Instance de stockage",
   "storageInstanceHelp": "Pour MySQL, configurez une instance SQL ioBroker avec MySQL et sélectionnez-la ici.",

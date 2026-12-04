@@ -10,6 +10,12 @@ The [ioBroker Adapter Checker](https://www.iobroker.dev/adapter-check) checks re
 
 When no meter baselines exist, idle polls do not rewrite unchanged consumption history. Changes to prices, the day, or saved meter readings still write immediately. Read `snapshot.ts` for the live heartbeat, not the ioBroker timestamp of the `consumption` state.
 
+## Compact dashboard snapshots
+
+Admin and Web use the full `snapshot` state. The shipped VIS examples instead read the small `display*` states. Existing scripts keep the normal 30-second full snapshot by default.
+
+When **Compact dashboard updates** is explicitly enabled, the server writes a full snapshot on startup and roughly every five minutes. In between, `snapshotLive` sends the current data and history changes relative to the most recent full snapshot. This is not a chain: the dashboard can recover from dropped messages by reading the two current states. The persisted `consumption` state, measurement cadence, and VIS outputs are unchanged by this option.
+
 ## Discovery subscriptions
 
 The adapter watches measurement enums, active source scopes, and exact objects needed to resolve meter configuration and aliases. Shelly discovery watches the Shelly namespace only when enabled. Object changes outside those scopes do not reach the discovery cache. The next poll reconciles subscriptions after a relevant enum or source change; meter state subscriptions are still handled separately.

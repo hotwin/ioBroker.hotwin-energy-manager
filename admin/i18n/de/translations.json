@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Kompakte Dashboard-Updates",
+  "compactDashboardUpdatesHelp": "Entlastet die Datenbank. Das mitgelieferte Dashboard bleibt live; eigene Skripte am Datenpunkt snapshot erhalten die vollständigen Daten nur etwa alle fünf Minuten.",
   "settings_storage": "Datenspeicherung",
   "storageInstance": "Speicherinstanz",
   "storageInstanceHelp": "Für MySQL zuerst eine ioBroker-SQL-Instanz mit MySQL einrichten und hier auswählen.",

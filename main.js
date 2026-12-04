@@ -3,6 +3,7 @@
 const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
 const { publishPeriods, publishMonthlyArchive } = require('./lib/period-totals');
 const MeasurementCache = require('./lib/measurement-cache');
+const SnapshotPublisher = require('./lib/snapshot');
 const utils = require('@iobroker/adapter-core');
 const accumulate = require('./lib/consumption');
 const readDevices = require('./lib/sources');
@@ -23,6 +24,7 @@ const historyStates = {
 
 const states = {
     snapshot: ['Energy snapshot', 'string', 'json'],
+    snapshotLive: ['Compact dashboard update', 'string', 'json'],
     todayEnergy: ['Energy today', 'number', 'value', 'kWh'],
     todayCost: ['Recorded variable cost today', 'number', 'value', 'EUR'],
     currentMarketPrice: ['Current market price', 'number', 'value', 'ct/kWh'],
@@ -44,6 +46,7 @@ class EnergyManager extends utils.Adapter {
     constructor(options = {}) {
         super({ ...options, name: 'hotwin-energy-manager' });
         this.measurements = new MeasurementCache(this);
+        this.snapshots = new SnapshotPublisher();
         this.on('objectChange', id => this.measurements.invalidate(id));
         this.on('stateChange', (id, state) => this.measurements.update(id, state));
         this.on('ready', () => {
@@ -295,15 +298,15 @@ class EnergyManager extends utils.Adapter {
             displayTariff: show(tariffCt, 'ct/kWh'),
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
-            snapshot: JSON.stringify({ ts: now, version, devices, houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
-                prices: prices.filter(item => item.end_timestamp > now),
-                insights, costs,
-                monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
-                priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] }),
         };
-        // The snapshot timestamp is a heartbeat; other display states need only change writes.
-        await Promise.all(Object.entries(display).map(([id, value]) => id === 'snapshot'
-            ? this.setStateAsync(id, value, true) : this.setStateChangedAsync(id, value, true)));
+        const snapshot = { ts: now, version, devices, houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
+            prices: prices.filter(item => item.end_timestamp > now), insights, costs,
+            monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
+            priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] };
+        await Promise.all([
+            this.snapshots.write(this, snapshot),
+            ...Object.entries(display).map(([id, value]) => this.setStateChangedAsync(id, value, true)),
+        ]);
         const liveValues = await this.publishHistory(devices, rooms, ledger);
         const target = Object.hasOwn(this.config, 'storageInstance') ? this.config.storageInstance : 'history.0';
         if (typeof target !== 'string' || !/^(history|influxdb|sql)\.\d+$/.test(target) || this.stopping) return;

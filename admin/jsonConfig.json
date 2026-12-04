@@ -22,6 +22,12 @@
                     "sm": 12,
                     "lg": 8,
                     "xl": 8
+                },
+                "compactDashboardUpdates": {
+                    "type": "checkbox",
+                    "label": "compactDashboardUpdates",
+                    "help": "compactDashboardUpdatesHelp",
+                    "xs": 12
                 }
             }
         },

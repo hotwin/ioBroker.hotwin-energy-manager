@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Actualizaciones compactas del panel",
+  "compactDashboardUpdatesHelp": "Reduce el tráfico de la base de datos. El panel incluido sigue en directo; los scripts que usan snapshot reciben los datos completos aproximadamente cada cinco minutos.",
   "settings_storage": "Almacenamiento de datos",
   "storageInstance": "Instancia de almacenamiento",
   "storageInstanceHelp": "Para MySQL, configura una instancia SQL de ioBroker con MySQL y selecciónala aquí.",

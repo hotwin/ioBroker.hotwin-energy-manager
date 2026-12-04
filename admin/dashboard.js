@@ -1152,20 +1152,68 @@ contractForm.addEventListener('submit', async event => {
 });
 
 let lastSnapshotReceivedAt = 0;
+let snapshotBase;
+let queuedDelta;
+
+function materializeSnapshot(base, frame) {
+    if (!base || base.ts !== frame?.baseTs || !(frame.live?.ts > base.ts)) return null;
+    const merged = { ...frame.live };
+    const isRecord = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+    for (const key of ['daily', 'deviceDays', 'hourly']) {
+        const part = frame.delta?.[key];
+        if (!isRecord(base[key]) || !isRecord(part?.replace) || !Array.isArray(part.remove) ||
+            part.remove.some(item => typeof item !== 'string')) return null;
+        merged[key] = { ...base[key], ...part.replace };
+        for (const item of part.remove) delete merged[key][item];
+    }
+    return merged;
+}
+
+function readSnapshotValue(state) {
+    return typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
+}
+
+function showSnapshot(data) {
+    if (snapshot && data.ts < snapshot.ts) return;
+    lastSnapshotReceivedAt = Date.now();
+    if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
+    snapshot = data;
+    displayStatus = 'ready';
+    render();
+}
 
 function accept(state) {
     try {
-        const data = typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
+        const data = readSnapshotValue(state);
         if (!Number.isFinite(data?.ts)) throw Error('Missing snapshot');
-        if (snapshot && data.ts < snapshot.ts) return;
-        lastSnapshotReceivedAt = Date.now();
-        if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
-        snapshot = data;
-        displayStatus = 'ready';
+        if (snapshotBase && data.ts < snapshotBase.ts) return;
+        snapshotBase = data;
+        const merged = materializeSnapshot(data, queuedDelta);
+        if (queuedDelta && queuedDelta.baseTs <= data.ts) queuedDelta = null;
+        showSnapshot(merged ?? data);
     } catch {
-        displayStatus = 'waiting';
+        if (!snapshot) {
+            displayStatus = 'waiting';
+            render();
+        }
     }
-    render();
+}
+
+function acceptLive(state) {
+    try {
+        const frame = readSnapshotValue(state);
+        if (!Number.isFinite(frame?.baseTs) || !Number.isFinite(frame.live?.ts) || frame.live.ts <= frame.baseTs ||
+            snapshot && frame.live.ts < snapshot.ts || snapshotBase && frame.baseTs < snapshotBase.ts) return;
+        const merged = materializeSnapshot(snapshotBase, frame);
+        if (merged) {
+            showSnapshot(merged);
+        } else if ((!snapshotBase || frame.baseTs > snapshotBase.ts) &&
+            (!queuedDelta || frame.live.ts > queuedDelta.live.ts)) {
+            queuedDelta = frame;
+        }
+    } catch {
+        // A missing or malformed optional update cannot replace the last valid full snapshot.
+    }
 }
 
 function read() {
@@ -1177,16 +1225,24 @@ function read() {
             updateStatus();
         } else accept(state);
     });
+    socket.emit('getState', requested + 'Live', (error, state) => {
+        if (!error && connected && stateId === requested) acceptLive(state);
+    });
 }
 
 function selectInstance() {
     restoreCostInputs();
     el('roomCards').replaceChildren();
     if (aliasDialog.open) aliasDialog.close();
-    if (subscribed) socket.emit('unsubscribe', stateId);
+    if (subscribed) {
+        socket.emit('unsubscribe', stateId);
+        socket.emit('unsubscribe', stateId + 'Live');
+    }
     stateId = 'hotwin-energy-manager.' + selectedInstance + '.snapshot';
     subscribed = false;
     snapshot = null;
+    snapshotBase = null;
+    queuedDelta = null;
     lastSnapshotReceivedAt = 0;
     displayStatus = 'waiting';
     render();
@@ -1203,6 +1259,7 @@ function selectInstance() {
 
 function subscribe() {
     socket.emit('subscribe', stateId);
+    socket.emit('subscribe', stateId + 'Live');
     subscribed = true;
     read();
 }
@@ -1264,7 +1321,11 @@ async function connect() {
         if (!adminTab) options.transports = ['websocket'];
         const client = window.io || window.iob;
         socket = client.connect ? client.connect(base.origin + (window.socketPath || ''), options) : client(base.origin, options);
-        socket.on('stateChange', (id, state) => { if (id === stateId && connected) accept(state); });
+        socket.on('stateChange', (id, state) => {
+            if (!connected) return;
+            if (id === stateId) accept(state);
+            else if (id === stateId + 'Live') acceptLive(state);
+        });
         socket.on('disconnect', () => {
             connected = false;
             contractFields.disabled = true;
