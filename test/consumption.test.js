@@ -274,3 +274,75 @@ test('a configured limit uses source time rather than time since a cached poll',
     assert.ok(Math.abs(next.days[next.day].kWh - 0.03) < 1e-10);
     assert.equal(next.meters.m.pendingSpike, undefined);
 });
+
+test('idle polling preserves a full ledger while skipping consumption state writes', async () => {
+    const saved = [];
+    const adapter = { setStateAsync: async (id, value, ack) => {
+        assert.equal(id, 'consumption');
+        assert.equal(ack, true);
+        saved.push(value);
+    } };
+    const tz = 'Europe/Berlin';
+    const pollTime = Date.parse('2026-11-24T11:00:00Z');
+    const days = {}, deviceDays = {};
+    for (let index = 1; index < 400; index++) {
+        const date = accumulate.localDay(pollTime - index * 86400000, tz);
+        days[date] = { kWh: 16, costEUR: 4.8, pricedKWh: 16 };
+        deviceDays[date] = Object.fromEntries(Array.from({ length: 20 }, (_, socket) =>
+            ['meter:' + socket, { name: 'Socket ' + socket, room: 'Room ' + socket % 4, kWh: 0.8, pricedKWh: 0.8, costEUR: 0.24 }]));
+    }
+    const nextPoll = (previous, time) => ({
+        ...accumulate(previous, [], time, 30, tz), priceHistory: previous.priceHistory || {},
+    });
+    let current = null;
+    let originalBytes = 0;
+    for (let scan = 0; scan < 40; scan++) {
+        const next = nextPoll(current ?? { days, deviceDays }, pollTime + scan * 30000);
+        originalBytes += Buffer.byteLength(JSON.stringify(next));
+        await accumulate.writeLedger(adapter, current, next);
+        current = next;
+    }
+    assert.equal(saved.length, 1);
+    assert.ok(originalBytes > 25000000);
+    assert.deepEqual(accumulate.parseLedger(saved[0]).deviceDays, current.deviceDays);
+    assert.equal(current.lastSampleTs, pollTime + 39 * 30000);
+
+    const restored = accumulate.parseLedger(saved[0]);
+    const first = accumulate(restored, meter(10), pollTime + 40 * 30000, 30, tz);
+    await accumulate.writeLedger(adapter, restored, first);
+    assert.equal(accumulate.recordedKWh(first, first.day), null);
+    const second = accumulate(accumulate.parseLedger(saved.at(-1)), meter(10.5), pollTime + 41 * 30000, 30, tz);
+    await accumulate.writeLedger(adapter, first, second);
+    assert.equal(accumulate.recordedKWh(second, second.day), 0.5);
+    assert.equal(saved.length, 3);
+});
+
+test('idle writes persist price changes, a new day, and removal of the last meter', async () => {
+    const saved = [];
+    const adapter = { setStateAsync: async (_id, value) => saved.push(accumulate.parseLedger(value)) };
+    const midnight = Date.parse('2026-11-24T23:00:00Z');
+    let current = null;
+    async function poll(devices, now, priceHistory) {
+        const next = { ...accumulate(current, devices, now, 30), priceHistory };
+        await accumulate.writeLedger(adapter, current, next);
+        current = next;
+    }
+    const prices = { [t]: { end_timestamp: t + 3600000, marketprice: 5 } };
+    await poll([], midnight - 90000, {});
+    await poll([], midnight - 60000, prices);
+    await poll([], midnight - 30000, { ...prices });
+    await poll([], midnight, prices);
+    await poll(meter(10), midnight + 30000, prices);
+    await poll(meter(10), midnight + 60000, prices);
+    await poll([], midnight + 90000, prices);
+    await poll([], midnight + 120000, prices);
+    assert.deepEqual(saved.map(item => item.lastSampleTs),
+        [-90000, -60000, 0, 30000, 60000, 90000].map(offset => midnight + offset));
+    assert.deepEqual(saved[1].priceHistory, prices);
+    assert.notEqual(saved[1].day, saved[2].day);
+    assert.equal(saved[4].meters.meter.ts, midnight + 60000);
+    assert.deepEqual(saved[5].meters, {});
+    const next = accumulate(saved[5], meter(20), midnight + 150000, 30);
+    assert.equal(next.meters.meter.value, 20);
+    assert.equal(accumulate.recordedKWh(next, next.day), 0);
+});

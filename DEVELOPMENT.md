@@ -6,6 +6,10 @@ Edit the Admin dashboard in `admin/` and run `npm run sync:dashboard` to regener
 
 The [ioBroker Adapter Checker](https://www.iobroker.dev/adapter-check) checks repository and release requirements. It requires signing in. Follow the [ioBroker adapter development guide](https://github.com/Jey-Cee/iobroker-ai-developer-guide) for repository submissions.
 
+## Consumption history writes
+
+When no meter baselines exist, idle polls do not rewrite unchanged consumption history. Changes to prices, the day, or saved meter readings still write immediately. Read `snapshot.ts` for the live heartbeat, not the ioBroker timestamp of the `consumption` state.
+
 ## Discovery subscriptions
 
 The adapter watches measurement enums, active source scopes, and exact objects needed to resolve meter configuration and aliases. Shelly discovery watches the Shelly namespace only when enabled. Object changes outside those scopes do not reach the discovery cache. The next poll reconciles subscriptions after a relevant enum or source change; meter state subscriptions are still handled separately.

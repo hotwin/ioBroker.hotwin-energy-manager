@@ -273,7 +273,7 @@ class EnergyManager extends utils.Adapter {
         }
         const cutoff = now - 7 * 86400000;
         ledger.priceHistory = Object.fromEntries([...priceHistory].filter(([, item]) => item.end_timestamp > cutoff));
-        await this.setStateAsync('consumption', JSON.stringify(ledger), true);
+        await accumulate.writeLedger(this, this.ledger, ledger);
         this.ledger = ledger;
         const today = ledger.days[ledger.day];
         const show = (value, unit) => Number.isFinite(value) ? value.toFixed(2) + ' ' + unit : '–';
