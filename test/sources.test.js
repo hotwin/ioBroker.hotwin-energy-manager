@@ -169,3 +169,89 @@ test('manual meter limits are optional and normalized without affecting other so
     assert.equal(devices[0].maxPowerW, 2400);
     for (const device of devices.slice(1)) assert.equal(device.maxPowerW, undefined);
 });
+
+function shellyStrip() {
+    const device = 'shelly.0.pstrip4';
+    const relays = Array.from({ length: 4 }, (_, index) => device + '.Relay' + index);
+    const members = [...relays];
+    const objects = {
+        [device]: { type: 'device', common: { name: 'Power Strip 4 Gen4' } },
+        'enum.functions.meter': { type: 'enum', common: { name: 'Strommessung', members } },
+    };
+    const measurements = {};
+    let ts = Date.parse('2026-11-24T12:00:00Z');
+    const state = (unit, role, target) => ({
+        type: 'state', common: { type: 'number', unit, role, ...(target && { alias: { id: { read: target } } }) },
+    });
+    for (const [index, relay] of relays.entries()) {
+        objects[relay] = { type: 'channel', common: { name: 'Relay' + index } };
+        objects[relay + '.Power'] = state('W', 'value.power');
+        objects[relay + '.Energy'] = state('Wh', 'value.energy');
+        objects[relay + '.ReturnedEnergy'] = state('Wh', 'value.energy');
+        measurements[relay + '.Power'] = [0, 50.4, 8.7, 2.2][index];
+        measurements[relay + '.Energy'] = 31507 + 1000 * index;
+        measurements[relay + '.ReturnedEnergy'] = 0;
+    }
+    const aliases = 'alias.0.strip0';
+    objects[aliases + '.power'] = state('W', 'value.power', relays[0] + '.Power');
+    objects[aliases + '.total'] = state('Wh', 'value.energy', relays[0] + '.Energy');
+    objects['alias.0.export.total'] = state('Wh', 'value.energy', relays[2] + '.ReturnedEnergy');
+    const adapter = {
+        config: {},
+        getForeignObjectAsync: async id => objects[id],
+        getForeignObjectsAsync: async (pattern, type) => Object.fromEntries(
+            Object.entries(objects).filter(([id, object]) => id.startsWith(pattern.slice(0, -1)) && object.type === type),
+        ),
+        getForeignStateAsync: async id => ({ val: measurements[objects[id]?.common?.alias?.id.read ?? id], ts }),
+    };
+    return {
+        device, relays, aliases, members, objects, adapter, read: () => readDevices(adapter),
+        get ts() { return ts; },
+        advance() {
+            ts += 60000;
+            for (const [index, relay] of relays.entries()) {
+                measurements[relay + '.Energy'] += index;
+                measurements[relay + '.ReturnedEnergy'] += 500;
+            }
+        },
+    };
+}
+
+test('Shelly strip counts four independent import meters without counting a physical alias twice', async () => {
+    const strip = shellyStrip();
+    const [first, second, third, fourth] = strip.relays;
+    strip.members.push(strip.aliases, second + '.ReturnedEnergy', 'alias.0.export.total');
+    const accumulate = require('../lib/consumption');
+    const measurements = await strip.read();
+    assert.equal(measurements.length, 4);
+    assert.deepEqual(measurements.map(meter => meter.meterId).sort(),
+        [strip.aliases + '.total', second + '.Energy', third + '.Energy', fourth + '.Energy'].sort());
+    assert.equal(measurements.find(meter => meter.id === strip.aliases).powerW, 0);
+    assert.ok(!measurements.some(meter => meter.id === first));
+
+    const baseline = accumulate(null, measurements, strip.ts, 30);
+    strip.advance();
+    const ledger = accumulate(baseline, await strip.read(), strip.ts, 30);
+    assert.ok(Math.abs(ledger.days[ledger.day].kWh - 0.006) < 1e-10);
+    for (const [offset, relay] of strip.relays.slice(1).entries()) {
+        assert.ok(Math.abs(ledger.deviceDays[ledger.day]['meter:' + relay + '.Power'].kWh - (offset + 1) / 1000) < 1e-10);
+    }
+});
+
+test('missing Shelly import meter does not treat returned energy or an alias of it as consumption', async () => {
+    const strip = shellyStrip();
+    const relay = strip.relays[2];
+    delete strip.objects[relay + '.Energy'];
+    strip.members.length = 0;
+    assert.equal((await strip.read()).find(meter => meter.id === relay).meterId, undefined);
+    strip.members.push(strip.device, 'alias.0.export.total');
+    strip.adapter.config.autoShelly = false;
+    const discovered = await strip.read();
+    assert.equal(discovered.length, 4);
+    assert.equal(discovered.find(meter => meter.id === relay).powerW, 8.7);
+    assert.equal(discovered.find(meter => meter.id === relay).meterId, undefined);
+
+    strip.adapter.config.sources = [{ energyId: 'alias.0.export.total' }];
+    const manual = (await strip.read()).find(meter => meter.source === 'manual');
+    assert.equal(manual.meterId, 'alias.0.export.total');
+});

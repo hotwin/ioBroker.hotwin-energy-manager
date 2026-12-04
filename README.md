@@ -103,7 +103,7 @@ Once listed, install it from **Adapters** in ioBroker Admin.
 
 ## Setup and data accuracy
 
-Add measurement states, channels or devices to the Strommessung or Energy measurement function enum. Assign rooms, configure manual sources and exclusions as needed, and enter verified contract components. Open Energy Manager in the Admin sidebar. The optional Web dashboard is available at /hotwin-energy-manager/index.html with integrated socket and WebSockets.
+Add measurement states, channels or devices to the Strommessung or Energy measurement function enum. Automatic discovery ignores `ReturnedEnergy` counters and aliases of those counters; they record exported energy, not consumption. An explicit manual source mapping is unchanged. Assign rooms, configure manual sources and exclusions as needed, and enter verified contract components. Open Energy Manager in the Admin sidebar. The optional Web dashboard is available at /hotwin-energy-manager/index.html with integrated socket and WebSockets.
 
 Consumption is calculated from cumulative meter differences after recording begins. Resets, long gaps and midnight boundaries reset the baseline. Intervals spanning a price or tariff change are recorded without cost valuation. Exclude overlapping meters to avoid double counting. Market prices may differ from your supplier's index.
 
