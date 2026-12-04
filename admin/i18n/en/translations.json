@@ -22,6 +22,7 @@
   "source_room": "Room",
   "source_powerId": "Power state (W or kW)",
   "source_energyId": "Energy counter state",
+  "source_maxPowerW": "Maximum meter load (W, optional)",
   "source_unit": "Energy counter unit",
   "source_exclude": "Exclude from totals",
   "settings_measurement": "Metering & main meter",

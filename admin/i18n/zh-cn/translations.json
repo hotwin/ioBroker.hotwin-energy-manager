@@ -22,6 +22,7 @@
   "source_room": "房间",
   "source_powerId": "功率状态（W 或 kW）",
   "source_energyId": "电能表状态",
+  "source_maxPowerW": "电表最大功率（W，可选）",
   "source_unit": "电能表单位",
   "source_exclude": "不计入合计",
   "settings_measurement": "测量与总电表",

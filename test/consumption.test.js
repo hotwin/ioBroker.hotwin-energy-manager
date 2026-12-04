@@ -217,3 +217,60 @@ test('a source sample older than the last good reading cannot roll back the base
     assert.equal(next.days[next.day].kWh, 1);
     assert.equal(next.days[next.day].pricedKWh, 0);
 });
+
+test('a configured power ceiling rejects a spike without poisoning later usage', () => {
+    const read = (energyKWh, energyTs) => [{ id: 'm', meterId: 'original', energyKWh, energyTs, maxPowerW: 3600 }];
+    const first = accumulate(null, read(10, t), t, 30);
+    const spike = accumulate(first, read(13, t + 30000), t + 30000, 30);
+    assert.equal(spike.meters.m.value, 10);
+    assert.equal(spike.days[spike.day].kWh, 0);
+    const cached = accumulate(spike, read(13, t + 30000), t + 45000, 30);
+    assert.equal(cached.meters.m.value, 10);
+    const normal = accumulate(cached, read(10.03, t + 60000), t + 60000, 30);
+    assert.ok(Math.abs(normal.days[normal.day].kWh - 0.03) < 1e-10);
+    assert.equal(normal.days[normal.day].pricedKWh, 0);
+    assert.equal(normal.meters.m.pendingSpike, undefined);
+});
+
+test('a persisting high jump establishes a fresh baseline without counting the jump', () => {
+    const read = (energyKWh, energyTs) => [{ id: 'm', energyKWh, energyTs, maxPowerW: 3600 }];
+    const first = accumulate(null, read(10, t), t, 30);
+    const spike = accumulate(first, read(13, t + 30000), t + 30000, 30);
+    const resumed = accumulate.parseLedger(JSON.stringify(spike));
+    const confirmed = accumulate(resumed, read(13.02, t + 60000), t + 60000, 30);
+    assert.equal(confirmed.meters.m.value, 13.02);
+    assert.equal(confirmed.days[confirmed.day].kWh, 0);
+    const next = accumulate(confirmed, read(13.04, t + 90000), t + 90000, 30);
+    assert.ok(Math.abs(next.days[next.day].kWh - 0.02) < 1e-10);
+});
+
+test('valid delayed readings and readings without a configured limit are still counted', () => {
+    const read = (energyKWh, maxPowerW) => [{ id: 'm', energyKWh, maxPowerW }];
+    const first = accumulate(null, read(10, 3600), t, 30);
+    const later = accumulate(first, read(12, 3600), t + 7200000, 30);
+    assert.equal(later.days[later.day].kWh, 2);
+    assert.equal(later.days[later.day].pricedKWh, 0);
+    const uncapped = accumulate(first, read(14, undefined), t + 30000, 30);
+    assert.equal(uncapped.days[uncapped.day].kWh, 4);
+});
+
+test('a lower reading replaces a pending high spike with reset confirmation', () => {
+    const read = (energyKWh, energyTs) => [{ id: 'm', energyKWh, energyTs, maxPowerW: 3600 }];
+    const first = accumulate(null, read(10, t), t, 30);
+    const spike = accumulate(first, read(13, t + 30000), t + 30000, 30);
+    const low = accumulate(spike, read(2, t + 60000), t + 60000, 30);
+    assert.equal(low.meters.m.pendingSpike, undefined);
+    assert.equal(low.meters.m.pendingReset.value, 2);
+    const reset = accumulate(low, read(2.01, t + 90000), t + 90000, 30);
+    assert.equal(reset.meters.m.value, 2.01);
+    assert.equal(reset.days[reset.day].kWh, 0);
+});
+
+test('a configured limit uses source time rather than time since a cached poll', () => {
+    const read = (energyKWh, energyTs) => [{ id: 'm', energyKWh, energyTs, maxPowerW: 3600 }];
+    const first = accumulate(null, read(10, t), t, 30);
+    const cached = accumulate(first, read(10, t), t + 29999, 30);
+    const next = accumulate(cached, read(10.03, t + 30000), t + 30000, 30);
+    assert.ok(Math.abs(next.days[next.day].kWh - 0.03) < 1e-10);
+    assert.equal(next.meters.m.pendingSpike, undefined);
+});

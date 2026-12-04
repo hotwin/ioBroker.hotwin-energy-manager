@@ -178,6 +178,12 @@
                             ]
                         },
                         {
+                            "type": "number",
+                            "attr": "maxPowerW",
+                            "title": "source_maxPowerW",
+                            "min": 0
+                        },
+                        {
                             "type": "checkbox",
                             "attr": "exclude",
                             "title": "source_exclude"

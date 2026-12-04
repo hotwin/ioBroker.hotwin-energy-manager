@@ -22,6 +22,7 @@
   "source_room": "Pièce",
   "source_powerId": "État de puissance (W ou kW)",
   "source_energyId": "État du compteur d’énergie",
+  "source_maxPowerW": "Puissance maximale du compteur (W, facultatif)",
   "source_unit": "Unité du compteur d’énergie",
   "source_exclude": "Exclure des totaux",
   "settings_measurement": "Mesures et compteur principal",

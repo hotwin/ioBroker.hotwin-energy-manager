@@ -22,6 +22,7 @@
   "source_room": "Divisão",
   "source_powerId": "Estado da potência (W ou kW)",
   "source_energyId": "Estado do contador de energia",
+  "source_maxPowerW": "Potência máxima do medidor (W, opcional)",
   "source_unit": "Unidade do contador de energia",
   "source_exclude": "Excluir dos totais",
   "settings_measurement": "Medição e contador principal",

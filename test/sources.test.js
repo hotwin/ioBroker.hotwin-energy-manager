@@ -155,3 +155,17 @@ test('alias chains cannot count a main meter or another selected meter twice', a
     });
     assert.deepEqual(devices.map(device => device.powerId), ['alias.0.device.power']);
 });
+
+test('manual meter limits are optional and normalized without affecting other sources', async () => {
+    const sources = ['2400', '', 0, -1, true, 'not a number', undefined]
+        .map((maxPowerW, index) => ({ energyId: 'meter.0.socket' + index + '.total', unit: 'Wh', maxPowerW }));
+    const devices = await readDevices({
+        config: { autoShelly: false, sources },
+        getForeignObjectsAsync: async () => ({}),
+        getForeignObjectAsync: async () => ({ type: 'state', common: { type: 'number', unit: 'Wh' } }),
+        getForeignStateAsync: async () => ({ val: 1500, ts: 10 }),
+    });
+    assert.equal(devices.length, sources.length);
+    assert.equal(devices[0].maxPowerW, 2400);
+    for (const device of devices.slice(1)) assert.equal(device.maxPowerW, undefined);
+});

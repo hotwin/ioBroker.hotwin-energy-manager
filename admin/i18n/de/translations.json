@@ -22,6 +22,7 @@
   "source_room": "Raum",
   "source_powerId": "Leistungsdatenpunkt (W oder kW)",
   "source_energyId": "Energiedatenpunkt",
+  "source_maxPowerW": "Maximale Messleistung (W, optional)",
   "source_unit": "Einheit des Energiezählers",
   "source_exclude": "Von Summen ausschließen",
   "settings_measurement": "Messung & Hauptzähler",

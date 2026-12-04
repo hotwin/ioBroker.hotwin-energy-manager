@@ -22,6 +22,7 @@
   "source_room": "Stanza",
   "source_powerId": "Stato della potenza (W o kW)",
   "source_energyId": "Stato del contatore di energia",
+  "source_maxPowerW": "Potenza massima del contatore (W, facoltativa)",
   "source_unit": "Unità del contatore di energia",
   "source_exclude": "Escludi dai totali",
   "settings_measurement": "Misurazione e contatore principale",

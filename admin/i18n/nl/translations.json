@@ -22,6 +22,7 @@
   "source_room": "Ruimte",
   "source_powerId": "Vermogensstatus (W of kW)",
   "source_energyId": "Status van de energiemeter",
+  "source_maxPowerW": "Maximaal meetvermogen (W, optioneel)",
   "source_unit": "Eenheid van de energiemeter",
   "source_exclude": "Uitsluiten van totalen",
   "settings_measurement": "Meting en hoofdmeter",

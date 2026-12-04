@@ -22,6 +22,7 @@
   "source_room": "Pomieszczenie",
   "source_powerId": "Stan mocy (W lub kW)",
   "source_energyId": "Stan licznika energii",
+  "source_maxPowerW": "Maksymalna moc licznika (W, opcjonalnie)",
   "source_unit": "Jednostka licznika energii",
   "source_exclude": "Wyklucz z sum",
   "settings_measurement": "Pomiary i licznik główny",
