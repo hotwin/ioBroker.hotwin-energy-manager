@@ -68,6 +68,7 @@ const translations = {
         flowDetail: 'Rooms and devices', chartsNoData: 'No measurements for this period.',
         flowCoverage: 'Device history is available from the start of recording in this version.',
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
+        estimatedDistribution: '* Daily allocation estimated after a measurement gap',
         editName: 'Edit device name', saveName: 'Save', resetName: 'Restore original name', cancelName: 'Cancel',
         aliasError: 'Could not save the device name. Check your instance configuration permissions.',
         overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics',
@@ -181,6 +182,7 @@ const translations = {
         flowDetail: 'Räume und Geräte', chartsNoData: 'Für diesen Zeitraum liegen keine Messwerte vor.',
         flowCoverage: 'Die Gerätehistorie beginnt mit der Aufzeichnung in dieser Version.',
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
+        estimatedDistribution: '* Tagesverteilung nach Messlücke geschätzt',
         editName: 'Gerätenamen bearbeiten', saveName: 'Speichern', resetName: 'Originalnamen wiederherstellen', cancelName: 'Abbrechen',
         aliasError: 'Der Gerätename konnte nicht gespeichert werden. Prüfe deine Berechtigung für die Instanzkonfiguration.',
         overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik',
@@ -873,10 +875,13 @@ function renderCosts() {
         [words.costFixed, format(costs?.fixedMonthly, '€')],
         [words.costAdvance, format(costs?.advanceMonthly, '€')],
     ]);
+    const seven = costs?.seven || [];
+    const estimated = day => snapshot?.daily?.[day]?.estimatedKWh > 0;
     el('costCoverage').textContent = [
         words.coverageLabel + ': ' + format(Number.isFinite(month?.coverage) ? month.coverage * 100 : null, '%', 1),
         words.sampleLabel + ': ' + (sample?.days ?? '–'),
         words.sampleCoverage + ': ' + format(Number.isFinite(sample?.coverage) ? sample.coverage * 100 : null, '%', 1),
+        ...(seven.some(item => estimated(item.day)) ? [words.estimatedDistribution] : []),
     ].join(' · ');
     cards('costForecastCards', [
         [words.monthForecast, format(costs?.monthForecast, '€')],
@@ -886,8 +891,8 @@ function renderCosts() {
         [words.monthEnergyForecast, format(costs?.monthEnergyForecast, 'kWh', 1)],
         [words.yearEnergyForecast, format(costs?.annualEnergyForecast, 'kWh', 1)],
     ]);
-    renderHistoryBars('costSevenBars', (costs?.seven || []).map(item => [item.day, item.costEUR]), '€', words.missingPrice);
-    renderHistoryBars('energySevenBars', (costs?.seven || []).map(item => [item.day, item.kWh]), 'kWh', words.missingMeasurement);
+    renderHistoryBars('costSevenBars', seven.map(item => [item.day, item.costEUR]), '€', words.missingPrice);
+    renderHistoryBars('energySevenBars', seven.map(item => [item.day + (estimated(item.day) ? ' *' : ''), item.kWh]), 'kWh', words.missingMeasurement);
     renderCostBudget(costs);
     renderCostDevices();
     el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;

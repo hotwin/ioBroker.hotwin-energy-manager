@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const accumulate = require('../lib/consumption');
 
-test('maintains legacy totals and records per-device and hourly deltas without crossing gaps', () => {
+test('restores daily consumption without inventing hourly readings across a gap', () => {
     const start = Date.parse('2026-11-24T09:59:00Z');
     const day = '2026-11-24';
     const meter = (id, energyKWh, exclude = false) => ({
@@ -26,7 +26,10 @@ test('maintains legacy totals and records per-device and hourly deltas without c
     assert.equal(third.hourly[Date.parse('2026-11-24T09:00:00Z')], 1);
     assert.equal(third.hourly[Date.parse('2026-11-24T10:00:00Z')], 0.25);
     const gap = accumulate(third, [meter('washer', 12)], start + 360000, 30);
-    assert.equal(gap.days[day].kWh, 4.25);
+    assert.equal(gap.days[day].kWh, 5.25);
+    assert.equal(gap.days[day].estimatedKWh, 1);
+    assert.equal(gap.days[day].pricedKWh, 1.25);
+    assert.deepEqual(gap.hourly, third.hourly);
 });
 
 test('distinguishes a measured zero from an empty daily entry', () => {

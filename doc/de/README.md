@@ -26,6 +26,7 @@ Der Energy Manager erfasst Stromverbrauch, Leistung und variable Stromkosten lok
 ### Historie und Datenspeicherung
 - Numerische Verlaufsdatenpunkte für Räume und Geräte; wählbare History-, InfluxDB- oder SQL-Instanz für Tageswerte und laufende Messwerte.
 - Vergleiche laufender und vorheriger Wochen, Monate und Jahre, Monatsarchiv sowie Gerätevergleich anhand erfasster Messtage.
+- Bei einer Messlücke von mehr als drei Minuten wird der Verbrauch desselben fortlaufenden Zählers nachgeholt. Die Verteilung auf Tage wird geschätzt und in der Sieben-Tage-Ansicht markiert. Fehlende Stundenwerte und Stromkosten werden nicht ergänzt.
 
 ### Kosten und Verbrauchsanalyse
 - Erfasste variable Kosten und Preisabdeckung auch je Gerät, Monats- und Jahreshochrechnung, Abschlagsvergleich, Fixkosten, Budgetwarnung und Sieben-Tage-Übersicht.

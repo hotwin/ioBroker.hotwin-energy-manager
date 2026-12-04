@@ -14,7 +14,7 @@ test('meter delta and unchanged tariff produce consumption and cost',()=>{
  assert.equal(b.days[b.day].kWh,1);
  assert.equal(b.days[b.day].costEUR,0.3);
 });
-for(const [name,value,delay,exclude] of [['reset',99,60000,false],['gap',101,240000,false],['excluded',101,60000,true]]){
+for(const [name,value,delay,exclude] of [['reset',99,60000,false],['excluded',101,60000,true]]){
  test(name+' does not add consumption',()=>{
  const a=accumulate(null,meter(100),t,30);
  const b=accumulate(a,meter(value,exclude),t+delay,30);
@@ -62,7 +62,10 @@ test('persisted ledger resumes once after a short restart without double countin
     const unchanged = accumulate(resumed, meter(102), t + 90000, 30);
     assert.equal(unchanged.days[unchanged.day].kWh, 2);
     const afterLongGap = accumulate(unchanged, meter(105), t + 360000, 30);
-    assert.equal(afterLongGap.days[afterLongGap.day].kWh, 2);
+    assert.equal(afterLongGap.days[afterLongGap.day].kWh, 5);
+    assert.equal(afterLongGap.days[afterLongGap.day].estimatedKWh, 3);
+    assert.equal(afterLongGap.days[afterLongGap.day].pricedKWh, 2);
+    assert.equal(afterLongGap.days[afterLongGap.day].costEUR, 0.6);
 });
 
 test('hour boundary preserves the full measured delta', () => {
@@ -106,4 +109,41 @@ test('a late empty poll cannot clear the last valid meter baseline', () => {
     const late = accumulate(a, [], t - 1000, 30);
     assert.equal(late, a);
     assert.equal(accumulate(late, meter(101), t + 30000, 30).days[a.day].kWh, 1);
+});
+
+
+test('a long gap across the Berlin spring clock change uses actual elapsed hours', () => {
+    const start = Date.parse('2026-03-28T22:00:00Z');
+    const end = Date.parse('2026-03-29T23:00:00Z');
+    const first = accumulate(null, meter(10), start, 32);
+    const recovered = accumulate(JSON.parse(JSON.stringify(first)), meter(35), end, 32);
+    assert.deepEqual(Object.values(recovered.days).map(day => day.kWh).sort((a, b) => a - b), [1, 1, 23]);
+    for (const [day, hours] of [['2026-03-28', 1], ['2026-03-29', 23], ['2026-03-30', 1]]) {
+        assert.equal(recovered.days[day].kWh, hours);
+        assert.equal(recovered.days[day].estimatedKWh, hours);
+        assert.equal(recovered.days[day].pricedKWh, 0);
+        assert.equal(recovered.days[day].costEUR, 0);
+        assert.equal(recovered.deviceDays[day].meter.kWh, hours);
+    }
+    assert.deepEqual(recovered.hourly, {});
+    assert.equal(accumulate(recovered, meter(35), end, 32), recovered);
+});
+
+test('long gaps do not count a reset or a replacement meter', () => {
+    const first = accumulate(null, [{ id: 'm', meterId: 'original', energyKWh: 50 }], t, 32);
+    for (const [meterId, energyKWh] of [['original', 2], ['replacement', 100]]) {
+        const after = accumulate(first, [{ id: 'm', meterId, energyKWh }], t + 7200000, 32);
+        assert.equal(after.days[after.day].kWh, 0);
+    }
+});
+
+test('a gap older than daily retention only materializes retained dates', () => {
+    const dayMs = 86400000;
+    const start = Date.parse('2024-01-01T00:00:00.000Z');
+    const end = start + 450 * dayMs;
+    const first = accumulate(null, meter(0), start, 25, 'UTC');
+    const after = accumulate(first, meter(450), end, 25, 'UTC');
+    assert.equal(Object.keys(after.days).length, 400);
+    assert.equal(Object.values(after.days).reduce((total, day) => total + day.kWh, 0), 399);
+    assert.deepEqual(after.hourly, {});
 });
