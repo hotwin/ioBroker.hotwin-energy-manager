@@ -28,6 +28,10 @@ test('native settings tabs preserve unique configuration fields and translated l
   return Object.entries(panel.items).filter(([, item]) => item.type !== 'header').map(([key]) => key);
  });
  assert.equal(new Set(fields).size, fields.length);
+ const compactUpdates = config.items.storage.items.compactDashboardUpdates;
+ for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) {
+  assert.ok(Number.isInteger(compactUpdates[size]) && compactUpdates[size] >= 1 && compactUpdates[size] <= 12, size);
+ }
  assert.deepEqual(fields.sort(), ["advanceMonthly","autoShelly","baseMonthly","batterySocId","compactDashboardUpdates","compareHousePower","concessionCt","contractStart","electricityTaxCt","feedInPowerId","houseEnergyId","housePowerId","leviesCt","marketPriceSource","marketPriceStateId","markupCt","meterAnnual","networkCt","solarPowerId","sources","storageInstance","tariffConfigured","vatPercent"]);
  for (const lang of fs.readdirSync(path.join(root, 'admin', 'i18n'))) {
   const translations = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'i18n', lang, 'translations.json'), 'utf8'));

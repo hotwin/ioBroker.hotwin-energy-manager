@@ -20,6 +20,22 @@ When **Compact dashboard updates** is explicitly enabled, the server writes a fu
 
 The adapter watches measurement enums, active source scopes, and exact objects needed to resolve meter configuration and aliases. Shelly discovery watches the Shelly namespace only when enabled. Object changes outside those scopes do not reach the discovery cache. The next poll reconciles subscriptions after a relevant enum or source change; meter state subscriptions are still handled separately.
 
+## Unreleased changes for 0.6.2
+
+The following summarizes [PR #64](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/64), not a published version:
+
+- Preserve measured energy at hourly boundaries and across recoverable gaps. Keep estimated allocation separate from measured totals and do not assign prices to unobserved intervals.
+- Ignore repeated and out-of-order polls. Confirm resets and quarantine suspect meter jumps when a per-meter power limit is configured.
+- Subscribe only to the objects needed for measurement discovery. Exclude automatic discovery of Shelly returned-energy counters and their aliases.
+- Avoid rewriting unchanged consumption history when there is no meter baseline. Offer optional compact dashboard updates for active installations without changing the existing default or VIS bindings.
+- Calculate price coverage and estimated advances without presenting an estimate as a recorded payment.
+
+**Verification and remaining work.** The [December 4 CI run on 2fec0c6](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/47386032410) passed all nine adapter jobs on Windows, Linux and macOS. Its Repository Checker was not green: it flagged the new checkbox layout, the historical v0.6.1 run and the still-open repository admission/workflow findings. The layout fix in this PR needs a fresh checker run; it does not change those other findings.
+
+- [Issue #59](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/59) is partially addressed. The default complete snapshot, on-demand history loading, ledger storage/migration and the live-history/legacy-state transition remain separate work. The direct installation command is documented in the repository; external material has not been changed by this PR.
+- [Issue #60](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/60) has meter reliability regression coverage; more detailed field diagnostics remain open. The Shelly scenarios in [#58](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/58) were checked with fixtures, not with a live installation.
+- [Issue #39](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/39), official repository admission and release approval remain separate gates. The version fields still identify the current development package baseline; this PR does not publish or change the v0.6.1 tag.
+
 ## Preliminary repository audit (2026-11-24)
 
 Reviewed `45e1ec9` (0.3.0-beta.6) against the [ioBroker repository requirements](https://github.com/ioBroker/ioBroker.repositories/blob/master/README.md) and the linked developer guide.
