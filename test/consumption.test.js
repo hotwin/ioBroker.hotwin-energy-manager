@@ -346,3 +346,31 @@ test('idle writes persist price changes, a new day, and removal of the last mete
     assert.equal(next.meters.meter.value, 20);
     assert.equal(accumulate.recordedKWh(next, next.day), 0);
 });
+
+test('dashboard diagnostics distinguish missing, stale, reset and spike readings without changing accounting', () => {
+    const reading = (value, ts, extra = {}) => ({
+        id: 'socket', meterId: 'meter.0.socket.energy', energyKWh: value, energyTs: ts, maxPowerW: 3600, ...extra,
+    });
+    const base = accumulate(null, [reading(40, t)], t, 30);
+    function verify(previous, device, now, status, expectedEnergy) {
+        const ledger = accumulate(previous, [device], now, 30);
+        const serialized = JSON.stringify(ledger);
+        const [view] = accumulate.withMeterDiagnostics([device], ledger);
+        assert.equal(view.energyReadingStatus, status);
+        assert.equal(view.energyKWh, device.energyKWh);
+        assert.equal(JSON.stringify(ledger), serialized);
+        assert.equal(ledger.days[ledger.day].kWh, expectedEnergy);
+        return ledger;
+    }
+    const missing = verify(base, reading(null, t + 30000), t + 30000, 'missing', 0);
+    verify(missing, reading(40, t), t + 60000, 'notAccepted', 0);
+    verify(null, reading(-1, t), t, 'missing', 0);
+    const reset = verify(base, reading(1, t + 30000), t + 30000, 'resetPending', 0);
+    verify(reset, reading(1, t + 30000), t + 60000, 'resetPending', 0);
+    verify(reset, reading(1.015625, t + 60000), t + 60000, undefined, 0);
+    const spike = verify(base, reading(44, t + 30000), t + 30000, 'spikePending', 0);
+    verify(spike, reading(40.03125, t + 60000), t + 60000, undefined, 0.03125);
+    verify(base, reading(0, t + 30000, { meterId: 'different-meter' }), t + 30000, undefined, 0);
+    verify(base, reading(null, t + 30000, { exclude: true }), t + 30000, undefined, 0);
+    verify(base, reading(null, t + 30000, { meterId: undefined }), t + 30000, undefined, 0);
+});

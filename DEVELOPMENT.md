@@ -10,6 +10,10 @@ The [ioBroker Adapter Checker](https://www.iobroker.dev/adapter-check) checks re
 
 When no meter baselines exist, idle polls do not rewrite unchanged consumption history. Changes to prices, the day, or saved meter readings still write immediately. Read `snapshot.ts` for the live heartbeat, not the ioBroker timestamp of the `consumption` state.
 
+## Meter-reading status
+
+The Devices table shows why an individual consumption reading was not used instead of displaying it as an accepted kWh value. The optional `devices[].energyReadingStatus` in the dashboard payload is only present for anomalies: `missing`, `resetPending`, `spikePending` or `notAccepted`. The unprocessed `energyKWh` field, instantaneous power and persisted consumption calculation stay unchanged. These statuses describe the latest poll, not a fault history or device diagnosis.
+
 ## Compact dashboard snapshots
 
 Admin and Web use the full `snapshot` state. The shipped VIS examples instead read the small `display*` states. Existing scripts keep the normal 30-second full snapshot by default.

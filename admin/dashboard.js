@@ -45,6 +45,10 @@ const translations = {
         meterMissing: 'The configured meter state was not found.',
         meterUnit: 'The configured meter state needs a Wh or kWh unit.',
         meterUnavailable: 'The configured meter has no valid reading.',
+        deviceMeterStatus: {
+            missing: 'No valid meter reading', resetPending: 'Possible reset: awaiting confirmation',
+            spikePending: 'Meter jump: awaiting confirmation', notAccepted: 'Reading not used',
+        },
         currentMarket: 'Current market price', currentTariff: 'Current gross contract rate',
         priceValidity: (start, end) => `Valid from ${start} until ${end}`,
         priceAwaiting: 'Waiting for prices for the current interval.',
@@ -159,6 +163,10 @@ const translations = {
         meterMissing: 'Der eingestellte Zählerdatenpunkt wurde nicht gefunden.',
         meterUnit: 'Der eingestellte Zählerdatenpunkt benötigt die Einheit Wh oder kWh.',
         meterUnavailable: 'Für den eingestellten Zähler liegt kein gültiger Messwert vor.',
+        deviceMeterStatus: {
+            missing: 'Kein gültiger Zählerwert', resetPending: 'Möglicher Reset: Bestätigung steht aus',
+            spikePending: 'Zählersprung: Bestätigung steht aus', notAccepted: 'Zählerwert nicht übernommen',
+        },
         currentMarket: 'Aktueller Börsenpreis', currentTariff: 'Aktueller Brutto-Arbeitspreis',
         priceValidity: (start, end) => `Gültig von ${start} bis ${end}`,
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
@@ -586,6 +594,13 @@ function renderOverviewCharts() {
     renderPriceHistory(now);
 }
 
+function deviceEnergyReading(device) {
+    const status = device.energyReadingStatus;
+    return Object.hasOwn(words.deviceMeterStatus, status)
+        ? words.deviceMeterStatus[status]
+        : format(device.energyKWh, 'kWh', 3);
+}
+
 function renderDevices(devices, roomTotals) {
     const powerByRoom = new Map(roomTotals.map(room => [room.name, room.powerW]));
     const target = el('deviceGroups');
@@ -614,7 +629,7 @@ function renderDevices(devices, roomTotals) {
             header.textContent = words[header.dataset.text];
         }
         rows(group.querySelector('tbody'), members.map(device => [
-            deviceLabel(device), format(device.powerW, 'W'), format(device.energyKWh, 'kWh', 3),
+            deviceLabel(device), format(device.powerW, 'W'), deviceEnergyReading(device),
             [words[device.source], device.exclude && words.excluded].filter(Boolean).join(' · '),
         ]), words.noDevices, 4);
         return group;

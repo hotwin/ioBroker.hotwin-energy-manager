@@ -55,3 +55,19 @@ test('validates existing consumption data without treating damaged data as a fre
         assert.throws(() => accumulate.parseLedger(corrupt), /original state preserved/);
     }
 });
+
+test('device table substitutes the warning for rejected readings but still shows measured zero', () => {
+    const { readFileSync } = require('node:fs');
+    const { runInNewContext } = require('node:vm');
+    const ui = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
+    const start = ui.indexOf('function deviceEnergyReading');
+    const end = ui.indexOf('function renderDevices', start);
+    const renderReading = runInNewContext(ui.slice(start, end) + '; deviceEnergyReading', {
+        words: { deviceMeterStatus: { spikePending: 'Zählersprung: Bestätigung steht aus' } },
+        format: (value, unit) => Number.isFinite(value) ? `${value} ${unit}` : '–',
+    });
+    assert.equal(renderReading({ energyKWh: 9999, energyReadingStatus: 'spikePending' }), 'Zählersprung: Bestätigung steht aus');
+    assert.equal(renderReading({ energyKWh: 0 }), '0 kWh');
+    assert.equal(renderReading({ energyKWh: null }), '–');
+    assert.equal(renderReading({ energyKWh: 0, energyReadingStatus: '__proto__' }), '0 kWh');
+});

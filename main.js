@@ -299,7 +299,8 @@ class EnergyManager extends utils.Adapter {
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
         };
-        const snapshot = { ts: now, version, devices, houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
+        const snapshot = { ts: now, version, devices: accumulate.withMeterDiagnostics(devices, ledger),
+            houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
             prices: prices.filter(item => item.end_timestamp > now), insights, costs,
             monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
             priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] };
