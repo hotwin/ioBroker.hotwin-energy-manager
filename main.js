@@ -229,6 +229,7 @@ class EnergyManager extends utils.Adapter {
         const feed = externalFeed ? externalFeed.prices : this.prices;
         if (this.stopping) return;
         const now = Date.now();
+        if (accumulate.isReplay(this.ledger, now)) return;
         const { prices, currentPrice, marketCt, tariffCt, contract } = priceSnapshot(this.config, feed, now);
         const marketSource = {
             external: externalPrices,

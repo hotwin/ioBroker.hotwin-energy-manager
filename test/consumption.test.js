@@ -79,3 +79,31 @@ test('sample exactly at the hour boundary belongs to the preceding interval', ()
     assert.equal(b.hourly[t - 3600000], 1);
     assert.equal(b.hourly[t], undefined);
 });
+
+test('older and duplicate polls do not replace the meter baseline or tariff', () => {
+    const first = accumulate(null, meter(100), t, 30);
+    const latest = accumulate(first, meter(101), t + 60000, 30);
+    const older = accumulate(latest, meter(100.5), t + 30000, 99);
+    assert.equal(older, latest);
+    const duplicate = accumulate(older, meter(100.75), t + 60000, 99);
+    assert.equal(duplicate, latest);
+    const next = accumulate(duplicate, meter(102), t + 90000, 30);
+    assert.equal(next.days[next.day].kWh, 2);
+    assert.equal(next.days[next.day].pricedKWh, 2);
+    assert.equal(next.days[next.day].costEUR, 0.6);
+});
+
+test('legacy persisted meter timestamps reject replay after a restart', () => {
+    const restored = JSON.parse(JSON.stringify(accumulate(null, meter(100), t, 30)));
+    delete restored.lastSampleTs;
+    const replay = accumulate(restored, meter(99), t - 1000, 40);
+    assert.equal(replay, restored);
+    assert.equal(accumulate(replay, meter(101), t + 30000, 30).days[restored.day].kWh, 1);
+});
+
+test('a late empty poll cannot clear the last valid meter baseline', () => {
+    const a = accumulate(null, meter(100), t, 30);
+    const late = accumulate(a, [], t - 1000, 30);
+    assert.equal(late, a);
+    assert.equal(accumulate(late, meter(101), t + 30000, 30).days[a.day].kWh, 1);
+});
