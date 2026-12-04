@@ -28,6 +28,7 @@ test('Strommessung accepts states and channels across vendors and groups room as
     const devices = await readDevices(adapter);
     assert.equal(devices.length, 2);
     assert.equal(devices[0].energyKWh, 1500);
+    assert.equal(devices[0].energyTs, 10);
     assert.equal(devices[1].powerW, 1250);
     assert.equal(devices[1].energyKWh, 1.5);
     assert.equal(devices[1].room, 'Office');

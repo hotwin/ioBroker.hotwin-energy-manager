@@ -168,3 +168,52 @@ test('an invalid sample from a changed or excluded meter does not bridge the old
         assert.equal(next.days[next.day].kWh, 0);
     }
 });
+
+test('one low outlier cannot replace the last valid counter or inflate the next delta', () => {
+    const first = accumulate(null, meter(100), t, 30);
+    const dip = accumulate(first, meter(1), t + 30000, 30);
+    assert.equal(dip.meters.meter.value, 100);
+    const recovered = accumulate(dip, meter(101), t + 60000, 30);
+    assert.equal(recovered.days[recovered.day].kWh, 1);
+    assert.equal(recovered.days[recovered.day].pricedKWh, 0);
+    assert.equal(recovered.meters.meter.pendingReset, undefined);
+});
+
+test('a cached or older source reading cannot confirm a reset; a fresh reading can', () => {
+    const reading = (value, energyTs) => [{ id: 'm', meterId: 'original', energyKWh: value, energyTs }];
+    const first = accumulate(null, reading(100, t), t, 30);
+    const measured = accumulate(first, reading(101, t + 30000), t + 30000, 30);
+    const dip = accumulate(measured, reading(2, t + 60000), t + 60000, 30);
+    const persisted = accumulate.parseLedger(JSON.stringify(dip));
+    const repeated = accumulate(persisted, reading(2, t + 60000), t + 90000, 30);
+    assert.equal(repeated.meters.m.value, 101);
+    const outOfOrder = accumulate(repeated, reading(100, t + 45000), t + 105000, 30);
+    assert.equal(outOfOrder.meters.m.value, 101);
+    const confirmed = accumulate(outOfOrder, reading(3, t + 120000), t + 120000, 30);
+    assert.equal(confirmed.meters.m.value, 3);
+    assert.equal(confirmed.days[confirmed.day].kWh, 1);
+    const next = accumulate(confirmed, reading(4, t + 150000), t + 150000, 30);
+    assert.equal(next.days[next.day].kWh, 2);
+    assert.equal(next.days[next.day].pricedKWh, 2);
+});
+
+test('a second falling value postpones confirmation until the new counter is nondecreasing', () => {
+    const first = accumulate(null, meter(100), t, 30);
+    const low = accumulate(first, meter(9), t + 30000, 30);
+    const lower = accumulate(low, meter(3), t + 60000, 30);
+    assert.equal(lower.meters.meter.value, 100);
+    const confirmed = accumulate(lower, meter(4), t + 90000, 30);
+    assert.equal(confirmed.meters.meter.value, 4);
+    assert.equal(confirmed.days[confirmed.day].kWh, 0);
+});
+
+test('a source sample older than the last good reading cannot roll back the baseline', () => {
+    const reading = (value, energyTs) => [{ id: 'm', meterId: 'original', energyKWh: value, energyTs }];
+    const first = accumulate(null, reading(100, t), t, 30);
+    const old = accumulate(first, reading(101, t - 1000), t + 30000, 30);
+    assert.equal(old.meters.m.value, 100);
+    assert.equal(old.days[old.day].kWh, 0);
+    const next = accumulate(old, reading(101, t + 60000), t + 60000, 30);
+    assert.equal(next.days[next.day].kWh, 1);
+    assert.equal(next.days[next.day].pricedKWh, 0);
+});
