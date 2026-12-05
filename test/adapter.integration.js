@@ -262,17 +262,17 @@ tests.integration(path.join(__dirname, '..'), {
                 const harness = getHarness();
                 const { objects, states } = harness;
                 const instance = 'hotwin-energy-manager.0';
-                const powerId = 'fixture.0.compactMeter.power';
-                const energyId = 'fixture.0.compactMeter.energy';
+                const powerId = 'shelly.0.fixture.Relay0.Power';
+                const energyId = 'shelly.0.fixture.Relay0.Energy';
                 const readState = id => states.getStateAsync(instance + '.' + id);
                 await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
                     compactDashboardUpdates: true, marketPriceSource: 'state', storageInstance: '',
-                    housePowerId: '', houseEnergyId: '', autoShelly: false, sources: [{ powerId, energyId }],
+                    housePowerId: '', houseEnergyId: '', autoShelly: true, sources: [{ powerId }],
                 } });
                 await objects.setObjectAsync('enum.functions.strommessung', {
                     type: 'enum', common: { name: 'Strommessung', members: [] }, native: {},
                 });
-                for (const [id, unit, value] of [[powerId, 'W', 10], [energyId, 'kWh', 42]]) {
+                for (const [id, unit, value] of [[powerId, 'W', 10], [energyId, 'Wh', 42000]]) {
                     await objects.setObjectAsync(id, {
                         type: 'state', common: { name: id, type: 'number', role: 'value', unit, read: true, write: false }, native: {},
                     });
@@ -293,11 +293,15 @@ tests.integration(path.join(__dirname, '..'), {
                     const baseState = await readState('snapshot');
                     const base = JSON.parse(baseState.val);
                     assert.equal(base.totalPower, 10);
+                    assert.equal(base.devices.length, 1);
+                    assert.equal(base.devices[0].source, 'manual');
+                    assert.equal(base.devices[0].id, powerId);
+                    assert.equal(base.devices[0].meterId, energyId);
                     assert.equal(base.devices[0].energyKWh, 42);
                     assert.equal((await readState('snapshotLive'))?.val, null);
 
                     await states.setStateAsync(powerId, { val: 25, ack: true });
-                    await states.setStateAsync(energyId, { val: 42.125, ack: true });
+                    await states.setStateAsync(energyId, { val: 42125, ack: true });
                     await until(async () => {
                         const value = (await readState('snapshotLive'))?.val;
                         return typeof value === 'string' && JSON.parse(value).live.totalPower === 25 &&

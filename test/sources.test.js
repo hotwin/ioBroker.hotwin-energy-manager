@@ -255,3 +255,100 @@ test('missing Shelly import meter does not treat returned energy or an alias of 
     const manual = (await strip.read()).find(meter => meter.source === 'manual');
     assert.equal(manual.meterId, 'alias.0.export.total');
 });
+
+test('power-only manual Shelly mapping retains its native import counter and manual identity', async () => {
+    const strip = shellyStrip();
+    const relay = strip.relays[1];
+    const powerId = relay + '.Power';
+    const energyId = relay + '.Energy';
+    const key = 'meter:' + powerId;
+    strip.adapter.config = {
+        deviceAliases: { [key]: 'Washer' }, sources: [{ powerId, name: 'Manual', room: 'Utility' }],
+    };
+    const devices = await strip.read();
+    const device = devices.find(item => item.source === 'manual');
+    assert.equal(devices.length, 4);
+    assert.deepEqual([device.id, device.aliasKey, device.name, device.room], [powerId, key, 'Washer', 'Utility']);
+    assert.equal(device.powerW, 50.4);
+    assert.equal(device.meterId, energyId);
+    assert.equal(device.energyKWh, 32.507);
+    assert.equal(devices.filter(item => item.meterId === energyId).length, 1);
+
+    const accumulate = require('../lib/consumption');
+    const old = accumulate(null, [], strip.ts, 30);
+    old.days[old.day].kWh = 2;
+    old.deviceDays[old.day] = { [key]: { kWh: 2, pricedKWh: 0, costEUR: 0 } };
+    strip.advance();
+    const baseline = accumulate(old, [device], strip.ts, 30);
+    assert.equal(baseline.days[baseline.day].kWh, 2);
+    assert.equal(baseline.deviceDays[baseline.day][key].kWh, 2);
+    strip.advance();
+    const subsequent = (await strip.read()).find(item => item.id === powerId);
+    const ledger = accumulate(baseline, [subsequent], strip.ts, 30);
+    assert.ok(Math.abs(ledger.days[ledger.day].kWh - 2.002) < 1e-10);
+    assert.ok(Math.abs(ledger.deviceDays[ledger.day][key].kWh - 2.002) < 1e-10);
+});
+
+test('manual Shelly power alias inherits only its physical sibling without changing its ID', async () => {
+    const strip = shellyStrip();
+    const powerId = strip.aliases + '.power';
+    const energyId = strip.relays[0] + '.Energy';
+    strip.members.push(strip.aliases);
+    strip.adapter.config.sources = [{ powerId }];
+    const devices = await strip.read();
+    const device = devices.find(item => item.id === powerId);
+    assert.equal(devices.length, 4);
+    assert.equal(device.aliasKey, 'meter:' + powerId);
+    assert.equal(device.powerW, 0);
+    assert.equal(device.meterId, energyId);
+    assert.equal(devices.filter(item => [energyId, strip.aliases + '.total'].includes(item.meterId)).length, 1);
+
+    strip.objects[powerId].common.alias.read = 'val * 2';
+    assert.equal((await strip.read()).find(item => item.id === powerId).meterId, undefined);
+});
+
+test('inference never uses an excluded, manually claimed, non-native, or main meter counter', async () => {
+    const probe = async (label, setup) => {
+        const strip = shellyStrip();
+        const powerId = strip.relays[0] + '.Power';
+        const energyId = strip.relays[0] + '.Energy';
+        const manualEnergy = strip.aliases + '.total';
+        strip.adapter.config.sources = [{ powerId }];
+        setup({ strip, powerId, energyId, manualEnergy });
+        const devices = await strip.read();
+        const device = devices.find(item => item.id === powerId);
+        assert.ok(device, label);
+        assert.equal(device.meterId, undefined, label);
+        return devices;
+    };
+    const excluded = await probe('excluded power', ({ strip }) => { strip.adapter.config.sources[0].exclude = true; });
+    assert.equal(excluded.find(item => item.exclude).energyKWh, null);
+    await probe('house energy alias', ({ strip, manualEnergy }) => { strip.adapter.config.houseEnergyId = manualEnergy; });
+    await probe('explicit auto off, including enum-selected Shelly', ({ strip }) => { strip.adapter.config.autoShelly = false; });
+    await probe('missing import counter', ({ strip, energyId }) => { delete strip.objects[energyId]; });
+    await probe('unreadable import counter', ({ strip, energyId }) => { strip.objects[energyId].common.read = false; });
+    await probe('alias to export counter', ({ strip, energyId }) => {
+        strip.objects[energyId].common.alias = { id: { read: strip.relays[0] + '.ReturnedEnergy' } };
+    });
+    const manual = await probe('explicit later energy selection', ({ strip, manualEnergy }) => {
+        strip.adapter.config.sources.push({ energyId: manualEnergy });
+    });
+    assert.equal(manual.find(item => item.id === 'alias.0.strip0.total').powerId, undefined);
+    const manualExcluded = await probe('explicit later energy exclusion', ({ strip, manualEnergy }) => {
+        strip.adapter.config.sources.push({ energyId: manualEnergy, exclude: true });
+    });
+    assert.equal(manualExcluded.find(item => item.id === 'alias.0.strip0.total').exclude, true);
+    await probe('conflicting later power alias', ({ strip }) => {
+        strip.adapter.config.sources.push({ powerId: strip.aliases + '.power', exclude: true });
+    });
+});
+
+test('explicit manual cross-channel and energy-only selections do not receive inferred states', async () => {
+    const strip = shellyStrip();
+    const [first, second, third] = strip.relays;
+    strip.adapter.config.sources = [{ powerId: first + '.Power', energyId: second + '.Energy' },
+        { energyId: third + '.Energy' }];
+    const devices = await strip.read();
+    assert.equal(devices.find(item => item.id === first + '.Power').meterId, second + '.Energy');
+    assert.equal(devices.find(item => item.id === third + '.Energy').powerId, undefined);
+});
