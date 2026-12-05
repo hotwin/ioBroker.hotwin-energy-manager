@@ -22,6 +22,16 @@
                     "sm": 12,
                     "lg": 8,
                     "xl": 8
+                },
+                "compactDashboardUpdates": {
+                    "type": "checkbox",
+                    "label": "compactDashboardUpdates",
+                    "help": "compactDashboardUpdatesHelp",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 8,
+                    "lg": 8,
+                    "xl": 8
                 }
             }
         },
@@ -176,6 +186,12 @@
                                     "value": "kWh"
                                 }
                             ]
+                        },
+                        {
+                            "type": "number",
+                            "attr": "maxPowerW",
+                            "title": "source_maxPowerW",
+                            "min": 0
                         },
                         {
                             "type": "checkbox",

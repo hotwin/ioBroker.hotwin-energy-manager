@@ -38,3 +38,33 @@ test('measured zero remains distinct from absent data and negative prices are re
     assert.equal(result.month.variableEUR, -1);
     assert.equal(result.monthForecast, null);
 });
+
+test('contract start during the year prorates fixed charges and advances by days', () => {
+    const result = costManager(ledger, { ...contract, start: '2026-07-01' }, now);
+    assert.equal(result.yearActiveDays, 184);
+    assert.ok(Math.abs(result.yearForecast - (184 * 3 + 144 * 184 / 365)) < 1e-9);
+    assert.ok(Math.abs(result.annualBalance - (1200 * 184 / 365 - result.yearForecast)) < 1e-9);
+    assert.equal(costManager(ledger, contract, now).yearActiveDays, 365);
+});
+
+test('days without a price do not lower the cost run rate', () => {
+    const days = { ...ledger.days, '2026-11-17': { kWh: 0.4, pricedKWh: 0, costEUR: null } };
+    const result = costManager({ days }, contract, now);
+    assert.ok(Math.abs(result.monthForecast - (0.3 * (70.4 / 8) * 30 + 12)) < 1e-9);
+});
+
+test('missing forecast or advance yields no balance', () => {
+    assert.equal(costManager({ days: {} }, contract, now).monthBalance, null);
+    const none = costManager(ledger, { ...contract, advanceMonthly: null }, now);
+    assert.equal(none.monthBalance, null);
+    assert.equal(none.annualBalance, null);
+    assert.equal(none.monthForecast, 102);
+});
+
+test('month length follows the calendar month', () => {
+    const feb = costManager({ days: Object.fromEntries(Array.from({ length: 7 }, (_, i) =>
+        ['2027-02-' + String(10 + i).padStart(2, '0'), { kWh: 10, pricedKWh: 10, costEUR: 3 }])) },
+    contract, Date.parse('2027-02-20T12:00:00Z'));
+    assert.equal(feb.monthDays, 28);
+    assert.equal(feb.monthForecast, 3 * 28 + 12);
+});

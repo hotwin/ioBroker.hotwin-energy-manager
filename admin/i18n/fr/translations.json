@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Mises à jour compactes du tableau de bord",
+  "compactDashboardUpdatesHelp": "Réduit le trafic de la base de données. Le tableau de bord intégré reste en direct ; les scripts utilisant snapshot ne reçoivent les données complètes que toutes les cinq minutes environ.",
   "settings_storage": "Stockage des données",
   "storageInstance": "Instance de stockage",
   "storageInstanceHelp": "Pour MySQL, configurez une instance SQL ioBroker avec MySQL et sélectionnez-la ici.",
@@ -22,6 +24,7 @@
   "source_room": "Pièce",
   "source_powerId": "État de puissance (W ou kW)",
   "source_energyId": "État du compteur d’énergie",
+  "source_maxPowerW": "Puissance maximale du compteur (W, facultatif)",
   "source_unit": "Unité du compteur d’énergie",
   "source_exclude": "Exclure des totaux",
   "settings_measurement": "Mesures et compteur principal",

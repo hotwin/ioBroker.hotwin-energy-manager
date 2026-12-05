@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Compacte dashboardupdates",
+  "compactDashboardUpdatesHelp": "Vermindert databaseverkeer. Het meegeleverde dashboard blijft live; scripts die snapshot gebruiken krijgen ongeveer elke vijf minuten de volledige gegevens.",
   "settings_storage": "Gegevensopslag",
   "storageInstance": "Opslaginstantie",
   "storageInstanceHelp": "Configureer voor MySQL een ioBroker-SQL-instantie met MySQL en selecteer deze hier.",
@@ -22,6 +24,7 @@
   "source_room": "Ruimte",
   "source_powerId": "Vermogensstatus (W of kW)",
   "source_energyId": "Status van de energiemeter",
+  "source_maxPowerW": "Maximaal meetvermogen (W, optioneel)",
   "source_unit": "Eenheid van de energiemeter",
   "source_exclude": "Uitsluiten van totalen",
   "settings_measurement": "Meting en hoofdmeter",

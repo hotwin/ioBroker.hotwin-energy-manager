@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Compact dashboard updates",
+  "compactDashboardUpdatesHelp": "Reduces database traffic. The bundled dashboard stays live; custom scripts using the snapshot state receive the complete data only about every five minutes.",
   "settings_storage": "Data storage",
   "storageInstance": "Storage instance",
   "storageInstanceHelp": "For MySQL, configure an ioBroker SQL instance to use MySQL and select it here.",
@@ -22,6 +24,7 @@
   "source_room": "Room",
   "source_powerId": "Power state (W or kW)",
   "source_energyId": "Energy counter state",
+  "source_maxPowerW": "Maximum meter load (W, optional)",
   "source_unit": "Energy counter unit",
   "source_exclude": "Exclude from totals",
   "settings_measurement": "Metering & main meter",

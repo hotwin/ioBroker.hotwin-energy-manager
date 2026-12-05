@@ -26,8 +26,8 @@ const translations = {
         costAdvance: "Current monthly advance",
         monthForecast: "Estimated full month",
         yearForecast: "Estimated full year at current rate",
-        monthBalance: "Estimated monthly advance surplus (+) / shortfall (−)",
-        yearBalance: "Estimated annual advance surplus (+) / shortfall (−)",
+        monthBalance: "Estimated monthly balance (+/−)",
+        yearBalance: "Estimated contract-year balance (+/−)",
         monthEnergyForecast: "Estimated monthly energy",
         yearEnergyForecast: "Estimated annual energy",
         forecastHint: "Estimates use recorded days in the last 30 days, excluding today. At least seven recorded days and 95% price coverage are required for cost estimates; recorded days may be incomplete. Assumes current fixed charges and similar usage/prices, not a bill or guarantee.",
@@ -45,6 +45,10 @@ const translations = {
         meterMissing: 'The configured meter state was not found.',
         meterUnit: 'The configured meter state needs a Wh or kWh unit.',
         meterUnavailable: 'The configured meter has no valid reading.',
+        deviceMeterStatus: {
+            missing: 'No valid meter reading', resetPending: 'Possible reset: awaiting confirmation',
+            spikePending: 'Meter jump: awaiting confirmation', notAccepted: 'Reading not used',
+        },
         currentMarket: 'Current market price', currentTariff: 'Current gross contract rate',
         priceValidity: (start, end) => `Valid from ${start} until ${end}`,
         priceAwaiting: 'Waiting for prices for the current interval.',
@@ -68,6 +72,7 @@ const translations = {
         flowDetail: 'Rooms and devices', chartsNoData: 'No measurements for this period.',
         flowCoverage: 'Device history is available from the start of recording in this version.',
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
+        estimatedDistribution: '* Daily allocation estimated after a measurement gap',
         editName: 'Edit device name', saveName: 'Save', resetName: 'Restore original name', cancelName: 'Cancel',
         aliasError: 'Could not save the device name. Check your instance configuration permissions.',
         overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics',
@@ -139,8 +144,8 @@ const translations = {
         costAdvance: "Aktueller monatlicher Abschlag",
         monthForecast: "Prognose für vollen Monat",
         yearForecast: "Jahreshochrechnung zum aktuellen Niveau",
-        monthBalance: "Voraussichtliches Monatsguthaben (+) / Fehlbetrag (−)",
-        yearBalance: "Voraussichtliches Jahresguthaben (+) / Fehlbetrag (−)",
+        monthBalance: "Prognose Monatssaldo (+/−)",
+        yearBalance: "Prognose Jahressaldo (+/−)",
         monthEnergyForecast: "Prognose Monatsverbrauch",
         yearEnergyForecast: "Prognose Jahresverbrauch",
         forecastHint: "Hochrechnung aus erfassten Tagen der letzten 30 Tage, ohne den heutigen Tag. Kostenprognosen benötigen mindestens sieben erfasste Tage und 95 % Preisabdeckung. Auch erfasste Tage können unvollständig sein. Annahme: heutige Fixkosten und ähnlicher Verbrauch/Preis. Keine Abrechnung oder Garantie.",
@@ -158,6 +163,10 @@ const translations = {
         meterMissing: 'Der eingestellte Zählerdatenpunkt wurde nicht gefunden.',
         meterUnit: 'Der eingestellte Zählerdatenpunkt benötigt die Einheit Wh oder kWh.',
         meterUnavailable: 'Für den eingestellten Zähler liegt kein gültiger Messwert vor.',
+        deviceMeterStatus: {
+            missing: 'Kein gültiger Zählerwert', resetPending: 'Möglicher Reset: Bestätigung steht aus',
+            spikePending: 'Zählersprung: Bestätigung steht aus', notAccepted: 'Zählerwert nicht übernommen',
+        },
         currentMarket: 'Aktueller Börsenpreis', currentTariff: 'Aktueller Brutto-Arbeitspreis',
         priceValidity: (start, end) => `Gültig von ${start} bis ${end}`,
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
@@ -181,6 +190,7 @@ const translations = {
         flowDetail: 'Räume und Geräte', chartsNoData: 'Für diesen Zeitraum liegen keine Messwerte vor.',
         flowCoverage: 'Die Gerätehistorie beginnt mit der Aufzeichnung in dieser Version.',
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
+        estimatedDistribution: '* Tagesverteilung nach Messlücke geschätzt',
         editName: 'Gerätenamen bearbeiten', saveName: 'Speichern', resetName: 'Originalnamen wiederherstellen', cancelName: 'Abbrechen',
         aliasError: 'Der Gerätename konnte nicht gespeichert werden. Prüfe deine Berechtigung für die Instanzkonfiguration.',
         overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik',
@@ -584,6 +594,13 @@ function renderOverviewCharts() {
     renderPriceHistory(now);
 }
 
+function deviceEnergyReading(device) {
+    const status = device.energyReadingStatus;
+    return Object.hasOwn(words.deviceMeterStatus, status)
+        ? words.deviceMeterStatus[status]
+        : format(device.energyKWh, 'kWh', 3);
+}
+
 function renderDevices(devices, roomTotals) {
     const powerByRoom = new Map(roomTotals.map(room => [room.name, room.powerW]));
     const target = el('deviceGroups');
@@ -612,7 +629,7 @@ function renderDevices(devices, roomTotals) {
             header.textContent = words[header.dataset.text];
         }
         rows(group.querySelector('tbody'), members.map(device => [
-            deviceLabel(device), format(device.powerW, 'W'), format(device.energyKWh, 'kWh', 3),
+            deviceLabel(device), format(device.powerW, 'W'), deviceEnergyReading(device),
             [words[device.source], device.exclude && words.excluded].filter(Boolean).join(' · '),
         ]), words.noDevices, 4);
         return group;
@@ -873,10 +890,13 @@ function renderCosts() {
         [words.costFixed, format(costs?.fixedMonthly, '€')],
         [words.costAdvance, format(costs?.advanceMonthly, '€')],
     ]);
+    const seven = costs?.seven || [];
+    const estimated = day => snapshot?.daily?.[day]?.estimatedKWh > 0;
     el('costCoverage').textContent = [
         words.coverageLabel + ': ' + format(Number.isFinite(month?.coverage) ? month.coverage * 100 : null, '%', 1),
         words.sampleLabel + ': ' + (sample?.days ?? '–'),
         words.sampleCoverage + ': ' + format(Number.isFinite(sample?.coverage) ? sample.coverage * 100 : null, '%', 1),
+        ...(seven.some(item => estimated(item.day)) ? [words.estimatedDistribution] : []),
     ].join(' · ');
     cards('costForecastCards', [
         [words.monthForecast, format(costs?.monthForecast, '€')],
@@ -886,8 +906,8 @@ function renderCosts() {
         [words.monthEnergyForecast, format(costs?.monthEnergyForecast, 'kWh', 1)],
         [words.yearEnergyForecast, format(costs?.annualEnergyForecast, 'kWh', 1)],
     ]);
-    renderHistoryBars('costSevenBars', (costs?.seven || []).map(item => [item.day, item.costEUR]), '€', words.missingPrice);
-    renderHistoryBars('energySevenBars', (costs?.seven || []).map(item => [item.day, item.kWh]), 'kWh', words.missingMeasurement);
+    renderHistoryBars('costSevenBars', seven.map(item => [item.day, item.costEUR]), '€', words.missingPrice);
+    renderHistoryBars('energySevenBars', seven.map(item => [item.day + (estimated(item.day) ? ' *' : ''), item.kWh]), 'kWh', words.missingMeasurement);
     renderCostBudget(costs);
     renderCostDevices();
     el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;
@@ -1146,17 +1166,69 @@ contractForm.addEventListener('submit', async event => {
     }
 });
 
+let lastSnapshotReceivedAt = 0;
+let snapshotBase;
+let queuedDelta;
+
+function materializeSnapshot(base, frame) {
+    if (!base || base.ts !== frame?.baseTs || !(frame.live?.ts > base.ts)) return null;
+    const merged = { ...frame.live };
+    const isRecord = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+    for (const key of ['daily', 'deviceDays', 'hourly']) {
+        const part = frame.delta?.[key];
+        if (!isRecord(base[key]) || !isRecord(part?.replace) || !Array.isArray(part.remove) ||
+            part.remove.some(item => typeof item !== 'string')) return null;
+        merged[key] = { ...base[key], ...part.replace };
+        for (const item of part.remove) delete merged[key][item];
+    }
+    return merged;
+}
+
+function readSnapshotValue(state) {
+    return typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
+}
+
+function showSnapshot(data) {
+    if (snapshot && data.ts < snapshot.ts) return;
+    lastSnapshotReceivedAt = Date.now();
+    if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
+    snapshot = data;
+    displayStatus = 'ready';
+    render();
+}
+
 function accept(state) {
     try {
-        const data = typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
+        const data = readSnapshotValue(state);
         if (!Number.isFinite(data?.ts)) throw Error('Missing snapshot');
-        if (snapshot && data.ts < snapshot.ts) return;
-        snapshot = data;
-        displayStatus = 'ready';
+        if (snapshotBase && data.ts < snapshotBase.ts) return;
+        snapshotBase = data;
+        const merged = materializeSnapshot(data, queuedDelta);
+        if (queuedDelta && queuedDelta.baseTs <= data.ts) queuedDelta = null;
+        showSnapshot(merged ?? data);
     } catch {
-        displayStatus = 'waiting';
+        if (!snapshot) {
+            displayStatus = 'waiting';
+            render();
+        }
     }
-    render();
+}
+
+function acceptLive(state) {
+    try {
+        const frame = readSnapshotValue(state);
+        if (!Number.isFinite(frame?.baseTs) || !Number.isFinite(frame.live?.ts) || frame.live.ts <= frame.baseTs ||
+            snapshot && frame.live.ts < snapshot.ts || snapshotBase && frame.baseTs < snapshotBase.ts) return;
+        const merged = materializeSnapshot(snapshotBase, frame);
+        if (merged) {
+            showSnapshot(merged);
+        } else if ((!snapshotBase || frame.baseTs > snapshotBase.ts) &&
+            (!queuedDelta || frame.live.ts > queuedDelta.live.ts)) {
+            queuedDelta = frame;
+        }
+    } catch {
+        // A missing or malformed optional update cannot replace the last valid full snapshot.
+    }
 }
 
 function read() {
@@ -1168,16 +1240,25 @@ function read() {
             updateStatus();
         } else accept(state);
     });
+    socket.emit('getState', requested + 'Live', (error, state) => {
+        if (!error && connected && stateId === requested) acceptLive(state);
+    });
 }
 
 function selectInstance() {
     restoreCostInputs();
     el('roomCards').replaceChildren();
     if (aliasDialog.open) aliasDialog.close();
-    if (subscribed) socket.emit('unsubscribe', stateId);
+    if (subscribed) {
+        socket.emit('unsubscribe', stateId);
+        socket.emit('unsubscribe', stateId + 'Live');
+    }
     stateId = 'hotwin-energy-manager.' + selectedInstance + '.snapshot';
     subscribed = false;
     snapshot = null;
+    snapshotBase = null;
+    queuedDelta = null;
+    lastSnapshotReceivedAt = 0;
     displayStatus = 'waiting';
     render();
     savedContract = null;
@@ -1193,6 +1274,7 @@ function selectInstance() {
 
 function subscribe() {
     socket.emit('subscribe', stateId);
+    socket.emit('subscribe', stateId + 'Live');
     subscribed = true;
     read();
 }
@@ -1254,7 +1336,11 @@ async function connect() {
         if (!adminTab) options.transports = ['websocket'];
         const client = window.io || window.iob;
         socket = client.connect ? client.connect(base.origin + (window.socketPath || ''), options) : client(base.origin, options);
-        socket.on('stateChange', (id, state) => { if (id === stateId && connected) accept(state); });
+        socket.on('stateChange', (id, state) => {
+            if (!connected) return;
+            if (id === stateId) accept(state);
+            else if (id === stateId + 'Live') acceptLive(state);
+        });
         socket.on('disconnect', () => {
             connected = false;
             contractFields.disabled = true;
@@ -1284,7 +1370,8 @@ async function connect() {
         window.setInterval(() => {
             if (!connected) return;
             if (adminTab) syncAdminSession();
-            read();
+            // The subscription supplies live snapshots. Poll only to recover missing events.
+            if (!subscribed || !snapshot || Date.now() - lastSnapshotReceivedAt > 65000) read();
         }, 30000);
         window.setInterval(updateStatus, 10000);
     } catch {

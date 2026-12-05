@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Компактні оновлення панелі",
+  "compactDashboardUpdatesHelp": "Зменшує навантаження на базу даних. Вбудована панель оновлюється наживо; скрипти, які використовують snapshot, отримують повні дані приблизно кожні п’ять хвилин.",
   "settings_storage": "Зберігання даних",
   "storageInstance": "Екземпляр сховища",
   "storageInstanceHelp": "Для MySQL налаштуйте екземпляр SQL ioBroker на MySQL і виберіть його тут.",
@@ -22,6 +24,7 @@
   "source_room": "Кімната",
   "source_powerId": "Стан потужності (Вт або кВт)",
   "source_energyId": "Стан лічильника енергії",
+  "source_maxPowerW": "Максимальна потужність лічильника (Вт, необов’язково)",
   "source_unit": "Одиниця лічильника енергії",
   "source_exclude": "Виключити з підсумків",
   "settings_measurement": "Вимірювання та головний лічильник",

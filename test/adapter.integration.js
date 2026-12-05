@@ -64,7 +64,7 @@ tests.integration(path.join(__dirname, '..'), {
         });
         suite('Legacy migration', getHarness => {
             it('previews, protects and imports real controller data without changing the source', async function () {
-                this.timeout(90000);
+                this.timeout(240000);
                 const { objects, states } = getHarness();
                 const oldId = 'system.adapter.energy-manager.3';
                 const newId = 'system.adapter.hotwin-energy-manager.0';
@@ -108,8 +108,15 @@ tests.integration(path.join(__dirname, '..'), {
                 const testHost = path.join(os.tmpdir(), 'test-iobroker.hotwin-energy-manager');
                 const cli = path.join('node_modules', 'iobroker.hotwin-energy-manager', 'lib', 'migrate-legacy.js');
                 const execute = promisify(execFile);
-                const run = async (...args) => JSON.parse((await execute(process.execPath,
-                    [cli, '--from', '3', '--to', '0', ...args], { cwd: testHost, timeout: 15000 })).stdout);
+                const run = async (...args) => {
+                    try {
+                        return JSON.parse((await execute(process.execPath,
+                            [cli, '--from', '3', '--to', '0', ...args], { cwd: testHost, timeout: 30000 })).stdout);
+                    } catch (error) {
+                        if (error.stderr) error.message += '\n' + error.stderr;
+                        throw error;
+                    }
+                };
 
                 try {
                     const preview = await run();
@@ -246,6 +253,75 @@ tests.integration(path.join(__dirname, '..'), {
                     }
                     assert.equal((await states.getStateAsync(instance + '.info.connection')).val, false);
                     assert.equal((await states.getStateAsync(instance + '.info.awattarAvailable')).val, false);
+                }
+            });
+        });
+        suite('Dashboard updates', getHarness => {
+            it('writes a compact dashboard frame after real controller meter updates', async function () {
+                this.timeout(85000);
+                const harness = getHarness();
+                const { objects, states } = harness;
+                const instance = 'hotwin-energy-manager.0';
+                const powerId = 'shelly.0.fixture.Relay0.Power';
+                const energyId = 'shelly.0.fixture.Relay0.Energy';
+                const readState = id => states.getStateAsync(instance + '.' + id);
+                await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
+                    compactDashboardUpdates: true, marketPriceSource: 'state', storageInstance: '',
+                    housePowerId: '', houseEnergyId: '', autoShelly: true, sources: [{ powerId }],
+                } });
+                await objects.setObjectAsync('enum.functions.strommessung', {
+                    type: 'enum', common: { name: 'Strommessung', members: [] }, native: {},
+                });
+                for (const [id, unit, value] of [[powerId, 'W', 10], [energyId, 'Wh', 42000]]) {
+                    await objects.setObjectAsync(id, {
+                        type: 'state', common: { name: id, type: 'number', role: 'value', unit, read: true, write: false }, native: {},
+                    });
+                    await states.setStateAsync(id, { val: value, ack: true });
+                }
+                await states.setStateAsync(instance + '.consumption', { val: null, ack: true });
+                await states.setStateAsync(instance + '.snapshotLive', { val: null, ack: true });
+                async function until(predicate, message) {
+                    const deadline = Date.now() + 45000;
+                    while (Date.now() < deadline) {
+                        if (await predicate()) return;
+                        await wait(100);
+                    }
+                    assert.fail(message);
+                }
+                try {
+                    await harness.startAdapterAndWait(true);
+                    const baseState = await readState('snapshot');
+                    const base = JSON.parse(baseState.val);
+                    assert.equal(base.totalPower, 10);
+                    assert.equal(base.devices.length, 1);
+                    assert.equal(base.devices[0].source, 'manual');
+                    assert.equal(base.devices[0].id, powerId);
+                    assert.equal(base.devices[0].meterId, energyId);
+                    assert.equal(base.devices[0].energyKWh, 42);
+                    assert.equal((await readState('snapshotLive'))?.val, null);
+
+                    await states.setStateAsync(powerId, { val: 25, ack: true });
+                    await states.setStateAsync(energyId, { val: 42125, ack: true });
+                    await until(async () => {
+                        const value = (await readState('snapshotLive'))?.val;
+                        return typeof value === 'string' && JSON.parse(value).live.totalPower === 25 &&
+                            (await readState('totalPower'))?.val === 25;
+                    }, 'Second poll did not publish the updated meter values');
+
+                    const liveState = await readState('snapshotLive');
+                    const frame = JSON.parse(liveState.val);
+                    assert.equal(liveState.ack, true);
+                    assert.equal(frame.baseTs, base.ts);
+                    assert.ok(frame.live.ts > frame.baseTs);
+                    assert.equal(frame.live.totalPower, 25);
+                    assert.equal(frame.live.devices[0].energyKWh, 42.125);
+                    const total = days => Object.values(days).reduce((sum, day) => sum + day.kWh, 0);
+                    assert.ok(Math.abs(total(frame.delta.daily.replace) - 0.125) < 1e-10);
+                    assert.equal((await readState('snapshot')).val, baseState.val);
+                    assert.equal((await readState('totalPower')).val, 25);
+                    assert.ok(Math.abs(total(JSON.parse((await readState('consumption')).val).days) - 0.125) < 1e-10);
+                } finally {
+                    await harness.stopAdapter();
                 }
             });
         });

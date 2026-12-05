@@ -117,6 +117,7 @@
     },
     "native": {
         "storageInstance": "history.0",
+        "compactDashboardUpdates": false,
         "markupCt": null,
         "vatPercent": null,
         "tariffConfigured": false,

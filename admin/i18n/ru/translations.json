@@ -1,4 +1,6 @@
 {
+  "compactDashboardUpdates": "Компактные обновления панели",
+  "compactDashboardUpdatesHelp": "Снижает нагрузку на базу данных. Встроенная панель обновляется в реальном времени; скрипты, использующие snapshot, получают полные данные примерно раз в пять минут.",
   "settings_storage": "Хранение данных",
   "storageInstance": "Экземпляр хранилища",
   "storageInstanceHelp": "Для MySQL настройте экземпляр SQL ioBroker на MySQL и выберите его здесь.",
@@ -22,6 +24,7 @@
   "source_room": "Комната",
   "source_powerId": "Состояние мощности (Вт или кВт)",
   "source_energyId": "Состояние счётчика энергии",
+  "source_maxPowerW": "Максимальная мощность счётчика (Вт, необязательно)",
   "source_unit": "Единица счётчика энергии",
   "source_exclude": "Исключить из итогов",
   "settings_measurement": "Измерение и основной счётчик",

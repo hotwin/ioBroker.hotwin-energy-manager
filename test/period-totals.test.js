@@ -40,7 +40,10 @@ test('monthly archive survives restart and loss of older daily records', async (
     function adapter() {
         return {
             periodObjectNames: new Map(),
-            async getStatesAsync() { return values; },
+            async getStatesAsync(pattern) {
+                assert.equal(pattern, 'archive.*');
+                return values;
+            },
             async setObjectNotExistsAsync() {},
             async extendObjectAsync() {},
             async setStateChangedAsync(id, val) { values['hotwin-energy-manager.0.' + id] = { val }; },
