@@ -401,3 +401,21 @@ test('Tuya and Zigbee switches independently hide assigned devices of those bran
     adapter.config.autoZigbee = true;
     assert.deepEqual(powerIds(await readDevices(adapter)), [alias, manual]);
 });
+
+test('a configured Energy Manager room overrides automatic room without changing enum metadata', async () => {
+    const powerId = 'testmeter.0.plug.power';
+    const objects = {
+        [powerId]: { type: 'state', common: { name: 'Meter', unit: 'W', type: 'number' } },
+        'enum.rooms.living': { type: 'enum', common: { name: 'Wohnzimmer', members: [powerId] } },
+    };
+    const adapter = {
+        config: { autoShelly: false, sources: [{ powerId }], meterDeviceNames: [{ meterId: powerId, room: 'Büro' }] },
+        getForeignObjectAsync: async id => objects[id],
+        getForeignObjectsAsync: async () => ({ 'enum.rooms.living': objects['enum.rooms.living'] }),
+        getForeignStateAsync: async () => ({ val: 50 }),
+    };
+    assert.equal((await readDevices(adapter))[0].room, 'Büro');
+    adapter.config.meterDeviceNames[0].room = '';
+    assert.equal((await readDevices(adapter))[0].room, 'Wohnzimmer');
+    assert.deepEqual(objects['enum.rooms.living'].common.members, [powerId]);
+});

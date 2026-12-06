@@ -91,3 +91,11 @@ test('automatic Tuya and Zigbee inclusion both start disabled', () => {
   assert.equal(io.native[key], false);
  }
 });
+
+test('the default instance config is the Energy Manager HTML with ioBroker save bridge', () => {
+ assert.equal(io.common.adminUI.config, 'html');
+ const html = fs.readFileSync(path.join(root,'admin','index.html'),'utf8');
+ assert.ok(html.includes('instance-settings.js') && html.includes('adapter-settings.js'));
+ const js = fs.readFileSync(path.join(root,'admin','instance-settings.js'),'utf8');
+ assert.ok(js.includes('window.load =') && js.includes('window.save ='));
+});

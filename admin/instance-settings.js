@@ -1,0 +1,309 @@
+'use strict';
+
+(() => {
+    const host = document.getElementById('energy-config');
+    const shadow = host.attachShadow({ mode:'open' });
+    shadow.append(document.getElementById('energy-shell').content.cloneNode(true));
+    const query = new URLSearchParams(location.search);
+    const isDark = () => query.get('react') === 'dark' || !query.has('react') && matchMedia('(prefers-color-scheme: dark)').matches;
+    const setTheme = () => host.dataset.theme = isDark() ? 'dark' : 'light';
+    setTheme();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTheme);
+    const $ = id => shadow.getElementById(id);
+    const pane = $('page');
+    let de = true, dict = {}, schema = {}, initial = {}, config, notify, choices = [], roomChoices = [], page = 'devices', search = '';
+    let revision = 0, edits = 0, picker;
+    const tr = (german, english) => de ? german : english;
+    const t = key => typeof key === 'string' ? dict[key] || key : key?.[de ? 'de' : 'en'] || key?.en || '';
+    const n = (tag,text,style) => {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (style) node.className = style;
+        return node;
+    };
+    const btn = (label,run,style = '') => {
+        const b = n('button',label,'button ' + style); b.type = 'button'; b.addEventListener('click',run);return b;
+    };
+    const msg = text => { $('feedback').textContent = text; };
+    const changed = () => {
+        edits++;
+        notify(JSON.stringify(initial) !== JSON.stringify(config));
+        msg(tr('Änderungen erst mit „Speichern“ übernehmen.','Use Save to apply changes.'));
+    };
+    const brands = [['shelly','Shelly'],['tuya','Tuya'],['zigbee','Zigbee / Zigbee2MQTT']];
+    const sections = [
+        ['devices','01','Geräte','Meters','Hersteller auswählen und Messgeräte finden.','Choose brands and find meters.'],
+        ['meterConnections','02','Zuordnung & Namen','Links & names','Steckdosenketten und eigene Namen verwalten.','Organize outlet links and display names.'],
+        ['tariff','03','Tarif & Vertrag','Tariff & contract','Vertrag, Preisquelle und Abschläge.','Contract, price feed and advance payments.'],
+        ['measurement','04','Zähler & Speicher','Meters & history','Hauszähler, Solar und Verlauf.','Main meter, solar and history.'],
+        ['meterTechnical','05','Datenpunkte','Data points','Messpunkte ansehen oder von Hand zuordnen.','Inspect or manually assign data points.'],
+    ];
+    function surface(title) {
+        const card=n('section',null,'surface'); if(title)card.append(n('h2',title));pane.append(card);return card;
+    }
+    function option(select,value,label) {
+        const o=n('option',label);o.value=String(value ?? '');select.append(o);
+    }
+    function rpc(op,...args) {
+        return new Promise((resolve,reject) => {
+            const timer=setTimeout(()=>reject(new Error('timeout')),8000);
+            window.socket.emit(op,...args,(...r)=>{
+                clearTimeout(timer);
+                if (op==='sendTo' && r.length===1 && typeof r[0]!=='string') return resolve(r[0]);
+                if (r[0]) reject(new Error('request failed')); else resolve(r[1]);
+            });
+        });
+    }
+    const send = (command,data) => rpc('sendTo','hotwin-energy-manager.' + window.instance,command,data);
+    async function assets() {
+        const loc=de?'de':'en';
+        const [def,lang]=await Promise.all([fetch('jsonConfig.json'),fetch('i18n/'+loc+'/translations.json')]);
+        if (!def.ok || !lang.ok) throw new Error('schema');
+        schema=(await def.json()).items;dict=await lang.json();
+    }
+    async function pickPoint(value,callback) {
+        if (!picker) {
+            picker=(async()=>{
+                for (const href of ['../../lib/css/themes/jquery-ui/default/jquery-ui.min.css',
+                    '../../lib/css/fancytree/ui.fancytree.min.css','../../lib/css/iob/selectID.css']) {
+                    const link=n('link');link.rel='stylesheet';link.href=href;document.head.append(link);
+                }
+                for (const src of ['../../lib/js/jquery-ui-1.10.3.full.min.js',
+                    '../../lib/js/jquery.fancytree-all.min.js','../../lib/js/selectID.js']) {
+                    await new Promise((resolve,reject)=>{
+                        const script=n('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script);
+                    });
+                }
+            })().catch(error=>{picker=null;throw error;});
+        }
+        try { await picker; window.showSelectIdDialog(value,callback); }
+        catch { msg(tr('Auswahldialog nicht verfügbar. Die Datenpunkt-ID kann von Hand eingegeben werden.',
+            'Picker unavailable. You can enter the state ID manually.')); }
+    }
+    function roomSelect(value, automatic = '') {
+        const input=n('select');
+        option(input,'',automatic ? tr('Automatisch: ','Automatic: ')+automatic : tr('Automatisch','Automatic'));
+        for (const room of roomChoices) option(input,room,room);
+        if (value && !roomChoices.includes(value)) option(input,value,value);
+        input.value=value || '';
+        input.setAttribute('aria-label',t('source_room'));
+        return input;
+    }
+    const roomRows = () => Array.isArray(config.meterDeviceNames) ? config.meterDeviceNames : [];
+    function roomChange(id,value) {
+        const list=roomRows();
+        const match=list.find(row=>row.meterId===id);
+        config.meterDeviceNames=match ? list.map(row=>row===match?{...row,room:value}:row) :
+            [...list,{meterId:id,room:value}];
+        changed();
+    }
+    function field(container,key,def,target,excluded = null) {
+        const label=t(def.label || def.title || key);
+        const box=n('div',null,'editor');
+        container.append(box);
+        let input;
+        const isPicker=def.type==='objectId' || def.type==='autocompleteSendTo';
+        if (key==='room') input=roomSelect(target[key]);
+        else if (def.type==='select' || def.type==='autocompleteSendTo') {
+            input=n('select');
+            option(input,'',tr('Nicht ausgewählt','Not selected'));
+            const opts=def.type==='select' ? def.options || [] : choices.filter(item=>item.value!==excluded);
+            for (const item of opts) option(input,item.value,def.type==='select'?t(item.label):item.label);
+            if (target[key] != null && target[key]!=='' && !Array.from(input.options).some(o=>o.value===String(target[key]))) {
+                option(input,target[key],String(target[key]));
+            }
+            input.value = target[key] ?? '';
+        } else {
+            input=n('input');
+            input.type=def.type==='checkbox'?'checkbox':def.type==='number'?'number':'text';
+            if (input.type==='checkbox') input.checked=key==='autoShelly'?target[key]!==false:target[key]===true;
+            else input.value=target[key] ?? '';
+            if (def.type==='number') {
+                input.step='any';
+                if (def.min!=null) input.min=def.min;
+                if (def.max!=null) input.max=def.max;
+            }
+            if (key==='contractStart') input.placeholder='YYYY-MM-DD';
+            if (def.maxLength) input.maxLength=def.maxLength;
+        }
+        input.setAttribute('aria-label',label);
+        const name=n('label');name.append(n('span',label),input);
+        if (def.type==='checkbox') name.className='setting';
+        else { name.className='editor'; }
+        box.append(name);
+        if (def.type==='objectId') box.append(btn(tr('Auswählen','Choose'),()=>void pickPoint(input.value,id=>{
+            target[key]=id;input.value=id;changed();
+        })));
+        if (def.help && !isPicker) box.append(n('small',t(def.help)));
+        const read = () => {
+            if (input.type==='checkbox') return input.checked;
+            if (input.type==='number') return input.value===''?null:input.valueAsNumber;
+            if (def.type==='select') return (def.options || []).find(o=>String(o.value)===input.value)?.value ?? input.value;
+            return input.value;
+        };
+        input.addEventListener(input.tagName==='SELECT' || input.type==='checkbox'?'change':'input', () => {
+            target[key]=read();changed();
+            if (key==='marketPriceSource' || key==='tariffFormula') render();
+        });
+        return input;
+    }
+
+    function rows(card,key,def) {
+        const list=Array.isArray(config[key])?config[key]:[];
+        const container=n('div',null,'stack');card.append(container);
+        if (!list.length) container.append(n('p',tr('Noch keine Einträge.','No entries yet.'),'muted'));
+        list.forEach((value,i)=>{
+            const row=n('div',null,'surface');const grid=n('div',null,'layout');
+            const attrs=def.items.filter(item=>!item.readOnly);
+            const label=key==='meterOverlaps' ? choices.find(x=>x.value===value.downstreamId)?.label :
+                key==='meterDeviceNames' ? choices.find(x=>x.value===value.meterId)?.label : value.name;
+            row.append(n('strong',label || tr('Eintrag ','Entry ') + (i+1)),grid);
+            for (const item of attrs) field(grid,item.attr,item,value,item.attr==='upstreamId'?value.downstreamId:null);
+            row.append(btn(tr('Eintrag entfernen','Remove entry'),()=>{
+                config[key]=list.filter((_,index)=>index!==i);changed();render();
+            }));
+            container.append(row);
+        });
+        card.append(btn(tr('Eintrag hinzufügen','Add entry'),()=>{
+            config[key]=[...list,Object.fromEntries(def.items.filter(it=>!it.readOnly).map(it=>[it.attr,it.default ?? '']))];
+            changed();render();
+        }));
+    }
+    function configCards(items) {
+        let card,grid;
+        for (const [key,def] of Object.entries(items || {})) {
+            if (def.type==='header') {card=surface(t(def.text));grid=null;continue;}
+            if (key.startsWith('_') || def.type==='instance' && key!=='storageInstance') continue;
+            if (key==='marketPriceStateId' && config.marketPriceSource!=='state') continue;
+            if (['marketMarkupPercent','energyMinGrossCt','energyMaxGrossCt'].includes(key) && config.tariffFormula!=='awattarHourly') continue;
+            if (def.type==='table') { rows(surface(t(def.label)),key,def);card=null;grid=null;continue; }
+            if (!card) card=surface();
+            if (!grid) {grid=n('div',null,'layout');card.append(grid);}
+            field(grid,key,def,config);
+        }
+    }
+
+    function drawCatalog(card,technical = false) {
+        let heading=false;
+        for (const [brand,name] of brands) {
+            const filtered=(config.detectedMeterSelections || []).filter(r=>r?.brand===brand &&
+                [r.name,r.room,name].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+            if (!filtered.length) continue;
+            heading ||= true;
+            const grid=n('div',null,'stack');card.append(n('h2',name),grid);
+            for (const row of filtered) {
+                const tile=n('div',null,'row');const nameBox=n('div',null,'name');
+                nameBox.append(n('strong',row.name || t('meterDeviceChoice')),n('small',row.room || tr('Ohne Raum','No room')));
+                tile.append(nameBox);
+                if(technical) {
+                    for(const key of ['powerId','energyId']) if(row[key])nameBox.append(n('code',row[key]));
+                } else {
+                    const actions=n('div',null,'toolbar');
+                    const assigned=roomRows().find(item=>item.meterId===row.powerId)?.room;
+                    const room=roomSelect(assigned,row.room);
+                    room.setAttribute('aria-label',t('source_room')+': '+row.name);
+                    room.addEventListener('change',()=>roomChange(row.powerId,room.value));
+                    const choose=n('label',null,'setting');const checkbox=n('input');
+                    checkbox.type='checkbox';checkbox.checked=row.enabled===true;
+                    choose.append(checkbox,n('span',t('detectedInclude')));
+                    checkbox.addEventListener('change',()=>{row.enabled=checkbox.checked;changed();});
+                    actions.append(room,choose);tile.append(actions);
+                }
+                grid.append(tile);
+            }
+        }
+        if (!heading) card.append(n('p',tr('Keine passenden Geräte.','No matching meters.'),'muted'));
+    }
+    async function refresh() {
+        const mine=revision, snapshot=edits;
+        msg(tr('Lese Messgeräte …','Reading meters …'));
+        try {
+            const reply=await send('prefillMeterLinks',{
+                rows:config.meterOverlaps || [], selections:config.detectedMeterSelections || [],
+            });
+            if (mine!==revision) return;
+            if (snapshot!==edits) {msg(tr('Während der Suche wurden Einstellungen geändert. Bitte nochmals laden.',
+                'Settings changed during discovery. Reload again if needed.'));return;}
+            if (!Array.isArray(reply?.native?.detectedMeterSelections)) throw new Error('no list');
+            for (const key of ['detectedMeterSelections','meterOverlaps']) if(Array.isArray(reply.native[key]))config[key]=reply.native[key];
+            changed();render();
+        } catch { if(mine===revision)msg(tr('Die Instanz antwortet nicht. Läuft der Adapter?','No response. Is the adapter running?')); }
+    }
+    function render() {
+        if(!config || !Object.keys(schema).length)return;
+        pane.replaceChildren();$('sections').replaceChildren();
+        const current=sections.find(x=>x[0]===page);
+        $('page-title').textContent=tr(current[2],current[3]);
+        $('page-description').textContent=tr(current[4],current[5]);
+        for (const [key,icon,german,english] of sections) {
+            const b=btn('',()=>{page=key;search='';render();});
+            b.append(n('span',icon,'icon'),n('span',tr(german,english)));
+            if(key===page)b.setAttribute('aria-current','page');
+            $('sections').append(b);
+        }
+        if(page==='devices') {
+            const card=surface(tr('Hersteller','Brands')); card.append(n('p',t('autoDetectionNote'),'muted'));
+            const grid=n('div',null,'layout');card.append(grid);
+            for(const key of ['autoShelly','autoTuya','autoZigbee'])field(grid,key,schema.devices.items[key],config);
+            const list=surface(tr('Erkannte Messgeräte','Detected meters'));
+            const tools=n('div',null,'toolbar'), input=n('input');input.type='search';input.value=search;
+            input.placeholder=tr('Gerät, Raum oder Hersteller …','Device, room or brand …'); input.setAttribute('aria-label',input.placeholder);
+            const holder=n('div',null,'stack');
+            input.addEventListener('input',()=>{search=input.value;holder.replaceChildren();drawCatalog(holder);});
+            tools.append(input,btn(t('meterFillAction'),()=>void refresh(),'primary'));list.append(tools,holder);drawCatalog(holder);
+        } else if (page==='meterTechnical') {
+            drawCatalog(surface(tr('Erkannte Datenpunkte','Detected data points')),true);
+            configCards({sources:schema.meterTechnical.items.sources});
+        } else {
+            configCards(schema[page].items);
+            if(page==='measurement')configCards(schema.storage.items);
+        }
+    }
+    window.load = (settings,onChange) => {
+        const mine=++revision;
+        de=(query.get('lang') || window.systemLang || navigator.language).toLowerCase().startsWith('de');
+        $('brand-caption').textContent=tr('Instanzeinstellungen','Instance settings');
+        initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];
+        notify(false);
+        void assets().then(async()=>{
+            if(mine!==revision)return;
+            msg('');render();
+            const [links,rooms]=await Promise.allSettled([
+                send('listLinkableMeters',{}),
+                rpc('getObjectView','system','enum',{startkey:'enum.rooms.',endkey:'enum.rooms.\u9999'}),
+            ]);
+            if(mine!==revision)return;
+            if(links.status==='fulfilled' && Array.isArray(links.value)) choices=links.value;
+            if(rooms.status==='fulfilled') {
+                const rows=rooms.value?.rows || [];
+                const names=rows.map(({value})=>value?.common?.name).map(name=>typeof name==='string'?name:
+                    name?.[de?'de':'en'] || name?.en).filter(Boolean);
+                roomChoices=[...new Set(names)].sort((a,b)=>a.localeCompare(b,de?'de':'en'));
+            }
+            render();
+        }).catch(()=>msg(tr('Die Einstellungsdatei konnte nicht geladen werden.','Unable to load the settings definition.')));
+    };
+    window.save = callback => {
+        if(!config)return;
+        const patch={};
+        for(const [key,value] of Object.entries(config)) {
+            if(JSON.stringify(value) !== JSON.stringify(initial[key]))patch[key]=value;
+        }
+        if(typeof config.contractStart==='string' && config.contractStart &&
+            !/^\d{4}-\d{2}-\d{2}$/.test(config.contractStart) && Object.hasOwn(patch,'contractStart')) {
+            msg(tr('Vertragsbeginn als JJJJ-MM-TT eingeben.','Enter the contract date as YYYY-MM-DD.'));return;
+        }
+        if (config.tariffFormula==='awattarHourly' && config.energyMinGrossCt!=null && config.energyMaxGrossCt!=null &&
+            config.energyMinGrossCt!=='' && config.energyMaxGrossCt!=='' && Number(config.energyMaxGrossCt)<Number(config.energyMinGrossCt) &&
+            ['energyMinGrossCt','energyMaxGrossCt','tariffFormula'].some(k=>Object.hasOwn(patch,k))) {
+            msg(t('contractInvalidLimit'));return;
+        }
+        const invalid=Object.entries(patch).some(([key,value])=>{
+            const def=Object.values(schema).map(section=>section.items?.[key]).find(Boolean);
+            return def?.type==='number' && value!==null && (!Number.isFinite(value) ||
+                def.min!=null && value<def.min || def.max!=null && value>def.max);
+        });
+        if(invalid){msg(tr('Bitte Zahlenwerte prüfen.','Check numeric values.'));return;}
+        callback(patch);
+    };
+})();

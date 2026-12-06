@@ -222,7 +222,7 @@
                             "title": "meterDeviceChoice",
                             "freeSolo": false,
                             "default": "",
-                            "width": "45%"
+                            "width": "33%"
                         },
                         {
                             "type": "text",
@@ -230,7 +230,14 @@
                             "title": "source_name",
                             "maxLength": 120,
                             "default": "",
-                            "width": "45%"
+                            "width": "33%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "room",
+                            "title": "source_room",
+                            "default": "",
+                            "width": "33%"
                         }
                     ],
                     "xs": 12,
