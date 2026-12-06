@@ -45,6 +45,10 @@ const translations = {
         meterMissing: 'The configured meter state was not found.',
         meterUnit: 'The configured meter state needs a Wh or kWh unit.',
         meterUnavailable: 'The configured meter has no valid reading.',
+        deviceMeterStatus: {
+            missing: 'No valid meter reading', resetPending: 'Possible reset: awaiting confirmation',
+            spikePending: 'Meter jump: awaiting confirmation', notAccepted: 'Reading not used',
+        },
         currentMarket: 'Current market price', currentTariff: 'Current gross contract rate',
         priceValidity: (start, end) => `Valid from ${start} until ${end}`,
         priceAwaiting: 'Waiting for prices for the current interval.',
@@ -60,6 +64,11 @@ const translations = {
         roomDevices: count => count === 1 ? '1 device' : count + ' devices',
         roomPower: 'Current draw', roomNoReading: 'No power reading',
         roomExcluded: 'Excluded from total',
+        overlapMeasured: 'Meter reading', overlapContribution: 'Counts towards total',
+        overlapDownstream: parent => 'After ' + parent, overlapUpstream: 'Upstream meter',
+        overlapUnavailable: 'Cannot split these readings yet', overlapInvalid: 'Check the meter links',
+        overlapPartialRoom: 'Partial reading · overlapping meters cannot be split yet',
+        overlapCostHint: 'Individual meters show their own readings, which can overlap. Room and household totals do not add linked meters twice.',
         energyFlow: 'Energy flow', capturedEnergy: 'Recorded energy', yesterday: 'Yesterday',
         hourlyUsage: 'Hourly consumption', weeklyCosts: 'Daily costs · last 7 days',
         priceHistory: 'Electricity price history',
@@ -68,8 +77,7 @@ const translations = {
         flowDetail: 'Rooms and devices', chartsNoData: 'No measurements for this period.',
         flowCoverage: 'Device history is available from the start of recording in this version.',
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
-        editName: 'Edit device name', saveName: 'Save', resetName: 'Restore original name', cancelName: 'Cancel',
-        aliasError: 'Could not save the device name. Check your instance configuration permissions.',
+        estimatedDistribution: '* Daily allocation estimated after a measurement gap',
         overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics',
         prices: 'Electricity prices', contract: 'Electricity contract', updates: 'Updates', device: 'Device',
         room: 'Room', power: 'Current power', meter: 'Meter reading', source: 'Source', market: 'Market price',
@@ -77,15 +85,14 @@ const translations = {
         year: 'This year', period: 'Period', start: 'Start', end: 'End', todayEnergy: 'Consumption today',
         todayCost: 'Variable cost today', unassigned: 'Unassigned', noDevices: 'No meters discovered.',
         noPrices: 'No price data available.', noHistory: 'No consumption recorded for this period.',
-        coverage: 'Totals cover the selected measurement points. Exclude overlapping meters in the instance settings.',
+        coverage: 'Totals cover the selected measurement points. Link nested meters in the instance settings to avoid double counting.',
         deviceHint: 'Add a meter, channel or device to the Strommessung enum, or configure it manually.',
         sourceNames: ['aWATTar DE', 'External ioBroker state'], sourceUntil: 'Prices through', tariffBreakdown: 'Gross rate breakdown',
         sourceStatus: { ready: 'Current interval available', noInterval: 'No current interval', missing: 'State not found', invalid: 'Invalid price JSON or intervals', unavailable: 'State unavailable', notConfigured: 'No state configured' },
         breakdownLabels: { marketCt: 'Spot price', percentageCt: 'Percentage surcharge', markupCt: 'Other surcharges', electricityTaxCt: 'Electricity tax', networkCt: 'Network charge', concessionCt: 'Concession fee', leviesCt: 'Levies', vatCt: 'VAT', limitCt: 'Price limit adjustment' },
         priceHint: 'Day-ahead market prices, before taxes and surcharges. The gross rate uses your configured contract components. Times shown in Europe/Berlin.',
         costHint: 'Variable costs cover consumption with an attributable tariff. Monthly charges are shown under Electricity contract.',
-        contractHint: 'Use the amounts from your contract. Enter 0 for charges that do not apply. Leave optional energy price limits empty if your contract has no limit; 0 is an actual price limit.',
-        contractWebHint: 'Open Energy Manager in ioBroker Admin to edit the contract.',
+        contractWebHint: 'Edit the contract in ioBroker Admin → Instances → Energy Manager → Tariff & contract.',
         provider: 'Provider', tariffName: 'Tariff name', tariffFormula: 'Pricing formula',
         additive: 'German spot price plus fixed surcharges', awattarHourly: 'aWATTar Germany HOURLY',
         unsupported: 'Other formula (calculation unavailable)',
@@ -97,13 +104,6 @@ const translations = {
         energyMinGrossCt: 'Minimum energy price (ct/kWh gross; blank = no limit)',
         energyMaxGrossCt: 'Maximum energy price (ct/kWh gross; blank = no limit)',
         tariffConfigured: 'Enable contract pricing (immediately if no start date is set)',
-        saveContract: 'Save contract', contractLoading: 'Loading contract …',
-        contractLoadError: 'Could not read this instance configuration.',
-        contractSaveError: 'Save could not be confirmed. Check your connection and write permission.',
-        contractSaved: 'Contract saved. The adapter will refresh prices automatically.',
-        invalidNumber: 'Enter a valid amount with a decimal point or comma.',
-        missingAmount: 'Enter the contract amount, or 0 if this charge does not apply.',
-        invalidLimit: 'The maximum must be at least the minimum.',
         inactive: 'Contract pricing is disabled.', incomplete: 'Required contract amounts are missing or invalid.',
         future: 'The contract has not started yet.', noMarket: 'No current market price is available.',
         fixed: 'Monthly fixed charge (gross)', extra: 'Surcharges (net)', advance: 'Monthly advance',
@@ -158,6 +158,10 @@ const translations = {
         meterMissing: 'Der eingestellte Zählerdatenpunkt wurde nicht gefunden.',
         meterUnit: 'Der eingestellte Zählerdatenpunkt benötigt die Einheit Wh oder kWh.',
         meterUnavailable: 'Für den eingestellten Zähler liegt kein gültiger Messwert vor.',
+        deviceMeterStatus: {
+            missing: 'Kein gültiger Zählerwert', resetPending: 'Möglicher Reset: Bestätigung steht aus',
+            spikePending: 'Zählersprung: Bestätigung steht aus', notAccepted: 'Zählerwert nicht übernommen',
+        },
         currentMarket: 'Aktueller Börsenpreis', currentTariff: 'Aktueller Brutto-Arbeitspreis',
         priceValidity: (start, end) => `Gültig von ${start} bis ${end}`,
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
@@ -173,6 +177,11 @@ const translations = {
         roomDevices: count => count === 1 ? '1 Gerät' : count + ' Geräte',
         roomPower: 'Aktuelle Leistung', roomNoReading: 'Kein Leistungswert',
         roomExcluded: 'Nicht in der Summe',
+        overlapMeasured: 'Gemessen', overlapContribution: 'Anteil an der Summe',
+        overlapDownstream: parent => 'Hinter ' + parent, overlapUpstream: 'Vorgeschaltete Messstelle',
+        overlapUnavailable: 'Messwerte noch nicht aufteilbar', overlapInvalid: 'Messstellen-Zuordnung prüfen',
+        overlapPartialRoom: 'Teilwert · überlappende Messwerte noch nicht aufteilbar',
+        overlapCostHint: 'Einzelgeräte zeigen ihre eigenen Messwerte. Diese können sich überlappen; Raum- und Gesamtsummen zählen verknüpfte Messstellen nicht doppelt.',
         energyFlow: 'Energiefluss', capturedEnergy: 'Erfasste Energie', yesterday: 'Gestern',
         hourlyUsage: 'Stundenverbrauch', weeklyCosts: 'Tageskosten · letzte 7 Tage',
         priceHistory: 'Strompreisverlauf',
@@ -181,8 +190,7 @@ const translations = {
         flowDetail: 'Räume und Geräte', chartsNoData: 'Für diesen Zeitraum liegen keine Messwerte vor.',
         flowCoverage: 'Die Gerätehistorie beginnt mit der Aufzeichnung in dieser Version.',
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
-        editName: 'Gerätenamen bearbeiten', saveName: 'Speichern', resetName: 'Originalnamen wiederherstellen', cancelName: 'Abbrechen',
-        aliasError: 'Der Gerätename konnte nicht gespeichert werden. Prüfe deine Berechtigung für die Instanzkonfiguration.',
+        estimatedDistribution: '* Tagesverteilung nach Messlücke geschätzt',
         overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik',
         prices: 'Strompreise', contract: 'Stromvertrag', updates: 'Updates', device: 'Gerät', room: 'Raum',
         power: 'Aktuelle Leistung', meter: 'Zählerstand', source: 'Quelle', market: 'Börsenpreis',
@@ -190,15 +198,14 @@ const translations = {
         year: 'Dieses Jahr', period: 'Zeitraum', start: 'Beginn', end: 'Ende', todayEnergy: 'Verbrauch heute',
         todayCost: 'Variable Kosten heute', unassigned: 'Ohne Raum', noDevices: 'Keine Messgeräte gefunden.',
         noPrices: 'Keine Strompreise verfügbar.', noHistory: 'In diesem Zeitraum wurde kein Verbrauch erfasst.',
-        coverage: 'Die Summe umfasst die ausgewählten Messpunkte. Überlappende Zähler lassen sich in der Instanzkonfiguration ausschließen.',
+        coverage: 'Die Summe umfasst die ausgewählten Messpunkte. Verschachtelte Messstellen lassen sich in der Instanzkonfiguration verknüpfen, damit sie nur einmal zählen.',
         deviceHint: 'Füge einen Zähler, Kanal oder ein Gerät zur Aufzählung Strommessung hinzu oder hinterlege es manuell.',
         sourceNames: ['aWATTar DE', 'Externer ioBroker-Datenpunkt'], sourceUntil: 'Preise bis', tariffBreakdown: 'Brutto-Arbeitspreis im Detail',
         sourceStatus: { ready: 'Aktuelles Intervall verfügbar', noInterval: 'Kein aktuelles Intervall', missing: 'Datenpunkt fehlt', invalid: 'Ungültiges Preis-JSON oder ungültige Intervalle', unavailable: 'Datenpunkt nicht verfügbar', notConfigured: 'Kein Datenpunkt konfiguriert' },
         breakdownLabels: { marketCt: 'Börsenpreis', percentageCt: 'Prozentualer Aufschlag', markupCt: 'Weitere Aufschläge', electricityTaxCt: 'Stromsteuer', networkCt: 'Netzentgelt', concessionCt: 'Konzessionsabgabe', leviesCt: 'Umlagen', vatCt: 'Mehrwertsteuer', limitCt: 'Anpassung durch Preisgrenze' },
         priceHint: 'Day-Ahead-Börsenpreise vor Steuern und Aufschlägen. Der Bruttopreis basiert auf deinen hinterlegten Vertragsbestandteilen. Uhrzeit in Europe/Berlin.',
         costHint: 'Die variablen Kosten umfassen Verbrauch mit zuordenbarem Tarif. Monatliche Fixkosten stehen unter Stromvertrag.',
-        contractHint: 'Übernimm die Beträge aus deinem Vertrag. Gib 0 für entfallende Aufschläge ein. Optionale Energiepreisgrenzen ohne vertragliche Begrenzung leer lassen; 0 ist eine tatsächliche Preisgrenze.',
-        contractWebHint: 'Öffne den Energy Manager im ioBroker Admin, um den Vertrag zu bearbeiten.',
+        contractWebHint: 'Bearbeiten unter ioBroker Admin → Instanzen → Energy Manager → Tarif & Vertrag.',
         provider: 'Anbieter', tariffName: 'Tarifname', tariffFormula: 'Preisformel',
         additive: 'Deutscher Börsenpreis plus feste Aufschläge', awattarHourly: 'aWATTar Deutschland HOURLY',
         unsupported: 'Andere Formel (Berechnung nicht verfügbar)',
@@ -210,13 +217,6 @@ const translations = {
         energyMinGrossCt: 'Mindestpreis Energie (ct/kWh brutto; leer = keine Grenze)',
         energyMaxGrossCt: 'Höchstpreis Energie (ct/kWh brutto; leer = keine Grenze)',
         tariffConfigured: 'Tarifberechnung aktivieren (ohne Startdatum sofort)',
-        saveContract: 'Vertrag speichern', contractLoading: 'Vertrag wird geladen …',
-        contractLoadError: 'Die Konfiguration dieser Instanz konnte nicht gelesen werden.',
-        contractSaveError: 'Speichern konnte nicht bestätigt werden. Prüfe Verbindung und Schreibrechte.',
-        contractSaved: 'Vertrag gespeichert. Der Adapter aktualisiert die Preise automatisch.',
-        invalidNumber: 'Gib einen gültigen Betrag mit Dezimalkomma oder Dezimalpunkt ein.',
-        missingAmount: 'Gib den Vertragsbetrag ein oder 0, falls dieser Posten entfällt.',
-        invalidLimit: 'Der Höchstpreis muss mindestens so hoch wie der Mindestpreis sein.',
         inactive: 'Die Tarifberechnung ist deaktiviert.', incomplete: 'Benötigte Vertragsbeträge fehlen oder sind ungültig.',
         future: 'Der Vertrag hat noch nicht begonnen.', noMarket: 'Es liegt kein aktueller Börsenpreis vor.',
         fixed: 'Monatliche Fixkosten (brutto)', extra: 'Aufschläge (netto)', advance: 'Monatlicher Abschlag',
@@ -345,7 +345,8 @@ function periodBounds(period, now) {
 function recordedDay(key) {
     const day = snapshot?.daily?.[key];
     if (!Number.isFinite(day?.kWh)) return null;
-    return day.kWh > 0 || (day.kWh === 0 && Object.keys(snapshot.deviceDays?.[key] || {}).length) ? day : null;
+    const observed = day.aggregateObserved ?? Object.keys(snapshot.deviceDays?.[key] || {}).length > 0;
+    return day.kWh > 0 || (day.kWh === 0 && observed) ? day : null;
 }
 
 function renderStats() {
@@ -396,10 +397,11 @@ function renderFlow(from, through) {
     for (const [day, records] of Object.entries(snapshot?.deviceDays || {})) {
         if (day < from || day > through) continue;
         for (const [id, record] of Object.entries(records)) {
-            if (!Number.isFinite(record.kWh) || record.kWh <= 0) continue;
+            const part = record.attributed || record;
+            if (part.observed === false || !Number.isFinite(part.kWh) || part.kWh <= 0) continue;
             const devices = rooms.get(record.room) || new Map();
             const device = devices.get(id) || { name: names.get(id) || record.name, kWh: 0 };
-            device.kWh += record.kWh;
+            device.kWh += part.kWh;
             devices.set(id, device);
             rooms.set(record.room, devices);
         }
@@ -584,8 +586,15 @@ function renderOverviewCharts() {
     renderPriceHistory(now);
 }
 
+function deviceEnergyReading(device) {
+    const status = device.energyReadingStatus;
+    return Object.hasOwn(words.deviceMeterStatus, status)
+        ? words.deviceMeterStatus[status]
+        : format(device.energyKWh, 'kWh', 3);
+}
+
 function renderDevices(devices, roomTotals) {
-    const powerByRoom = new Map(roomTotals.map(room => [room.name, room.powerW]));
+    const roomByName = new Map(roomTotals.map(room => [room.name, room]));
     const target = el('deviceGroups');
     const previous = new Map([...target.querySelectorAll('details')].map(group => [group.dataset.room, group]));
     const focusedRoom = document.activeElement?.closest('#deviceGroups details')?.dataset.room;
@@ -603,16 +612,18 @@ function renderDevices(devices, roomTotals) {
         group.open = previous.get(room)?.open ?? names.length === 1;
         const title = node('span', null, 'device-group-title');
         title.append(node('strong', room || words.unassigned), node('small', words.roomDevices(members.length), 'note'));
-        const power = powerByRoom.get(room);
+        const measuredRoom = roomByName.get(room);
+        const power = measuredRoom?.powerW;
         const reading = node('span', null, 'device-group-reading');
         reading.append(node('strong', format(power, 'W')),
-            node('small', Number.isFinite(power) ? words.roomPower : words.roomNoReading, 'note'));
+            node('small', measuredRoom?.overlapIncomplete ? words.overlapPartialRoom :
+                Number.isFinite(power) ? words.roomPower : words.roomNoReading, 'note'));
         group.querySelector('summary').append(title, reading);
         for (const header of group.querySelectorAll('[data-text]')) {
             header.textContent = words[header.dataset.text];
         }
         rows(group.querySelector('tbody'), members.map(device => [
-            deviceLabel(device), format(device.powerW, 'W'), format(device.energyKWh, 'kWh', 3),
+            deviceLabel(device), devicePowerReading(device), deviceEnergyReading(device),
             [words[device.source], device.exclude && words.excluded].filter(Boolean).join(' · '),
         ]), words.noDevices, 4);
         return group;
@@ -647,7 +658,8 @@ function renderRooms(rooms, devices) {
         header.append(icon, node('h3', name));
         const power = node('div', null, 'room-power');
         power.append(node('strong', format(room.powerW, 'W'), 'value'),
-            node('span', Number.isFinite(room.powerW) ? words.roomPower : words.roomNoReading));
+            node('span', room.overlapIncomplete ? words.overlapPartialRoom :
+                Number.isFinite(room.powerW) ? words.roomPower : words.roomNoReading));
         card.append(header, power);
         const localDevices = devicesByRoom.get(key) || [];
         if (!localDevices.length) {
@@ -665,7 +677,9 @@ function renderRooms(rooms, devices) {
             const item = node('li');
             const label = node('span', device.name || device.id);
             if (device.exclude) label.append(node('small', words.roomExcluded));
-            item.append(label, node('span', format(device.powerW, 'W'), 'room-device-power'));
+            if (device.upstreamName) label.append(node('small', words.overlapDownstream(device.upstreamName)));
+            item.append(label, device.overlapStatus ? devicePowerReading(device) :
+                node('span', format(device.powerW, 'W'), 'room-device-power'));
             list.append(item);
         }
         disclosure.append(summary, list);
@@ -873,10 +887,13 @@ function renderCosts() {
         [words.costFixed, format(costs?.fixedMonthly, '€')],
         [words.costAdvance, format(costs?.advanceMonthly, '€')],
     ]);
+    const seven = costs?.seven || [];
+    const estimated = day => snapshot?.daily?.[day]?.estimatedKWh > 0;
     el('costCoverage').textContent = [
         words.coverageLabel + ': ' + format(Number.isFinite(month?.coverage) ? month.coverage * 100 : null, '%', 1),
         words.sampleLabel + ': ' + (sample?.days ?? '–'),
         words.sampleCoverage + ': ' + format(Number.isFinite(sample?.coverage) ? sample.coverage * 100 : null, '%', 1),
+        ...(seven.some(item => estimated(item.day)) ? [words.estimatedDistribution] : []),
     ].join(' · ');
     cards('costForecastCards', [
         [words.monthForecast, format(costs?.monthForecast, '€')],
@@ -886,8 +903,8 @@ function renderCosts() {
         [words.monthEnergyForecast, format(costs?.monthEnergyForecast, 'kWh', 1)],
         [words.yearEnergyForecast, format(costs?.annualEnergyForecast, 'kWh', 1)],
     ]);
-    renderHistoryBars('costSevenBars', (costs?.seven || []).map(item => [item.day, item.costEUR]), '€', words.missingPrice);
-    renderHistoryBars('energySevenBars', (costs?.seven || []).map(item => [item.day, item.kWh]), 'kWh', words.missingMeasurement);
+    renderHistoryBars('costSevenBars', seven.map(item => [item.day, item.costEUR]), '€', words.missingPrice);
+    renderHistoryBars('energySevenBars', seven.map(item => [item.day + (estimated(item.day) ? ' *' : ''), item.kWh]), 'kWh', words.missingMeasurement);
     renderCostBudget(costs);
     renderCostDevices();
     el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;
@@ -971,30 +988,30 @@ let connected = false;
 let subscribed = false;
 let lastAccessToken;
 
-const aliasDialog = el('aliasDialog');
-const aliasForm = el('aliasForm');
-const aliasInput = el('aliasInput');
-const aliasStatus = el('aliasStatus');
-let editingAlias;
+function devicePowerReading(device) {
+    if (!device.overlapStatus) return format(device.powerW, 'W');
+    const card = node('span', null, 'meter-split');
+    const raw = node('span', null, 'meter-split-line');
+    raw.append(node('small', words.overlapMeasured), node('strong', format(device.powerW, 'W')));
+    card.append(raw);
+    if (device.overlapStatus === 'active') {
+        const part = node('span', null, 'meter-split-line meter-split-net');
+        part.append(node('small', words.overlapContribution), node('strong', format(device.contributionW, 'W')));
+        card.append(part);
+    } else {
+        card.append(node('small', device.overlapStatus === 'invalid' ? words.overlapInvalid :
+            words.overlapUnavailable, 'meter-split-warning'));
+    }
+    return card;
+}
 
 function deviceLabel(device) {
     const container = node('div', null, 'device-name');
     const label = node('span', device.name || device.id);
     container.append(label);
-    if (adminTab && connected && device.aliasKey) {
-        const edit = node('button', '✎', 'device-edit');
-        edit.type = 'button';
-        edit.title = words.editName;
-        edit.setAttribute('aria-label', words.editName + ' · ' + label.textContent);
-        edit.addEventListener('click', () => {
-            editingAlias = { device, instance: selectedInstance };
-            aliasInput.value = device.name || '';
-            el('originalDeviceName').textContent = device.technicalName || device.originalName || device.id;
-            aliasStatus.textContent = '';
-            aliasDialog.showModal();
-            aliasInput.select();
-        });
-        container.append(edit);
+    if (device.upstreamName || device.overlapStatus === 'active') {
+        container.append(node('small', device.upstreamName ? words.overlapDownstream(device.upstreamName) :
+            words.overlapUpstream, 'meter-link-badge'));
     }
     const source = [device.technicalName || device.originalName,
         [device.powerId, device.powerUnit].filter(Boolean).join(' · '), device.meterId].filter(Boolean);
@@ -1006,161 +1023,69 @@ function deviceLabel(device) {
     return container;
 }
 
-async function saveAlias(value) {
-    if (!editingAlias || !adminTab || !connected || editingAlias.instance !== selectedInstance) return;
-    const { device, instance } = editingAlias;
-    const buttons = [...aliasForm.querySelectorAll('button')];
-    for (const button of buttons) button.disabled = true;
-    aliasStatus.textContent = '';
-    try {
-        await contractRpc('extendObject', 'system.adapter.hotwin-energy-manager.' + instance, {
-            native: { deviceAliases: { [device.aliasKey]: value } },
-        });
-        aliasDialog.close();
-        read();
-    } catch {
-        aliasStatus.textContent = words.aliasError;
-    } finally {
-        for (const button of buttons) button.disabled = false;
-    }
-}
-
-aliasForm.addEventListener('submit', event => {
-    event.preventDefault();
-    if (aliasInput.value.trim()) void saveAlias(aliasInput.value.trim());
-});
-el('resetAlias').addEventListener('click', () => void saveAlias(''));
-el('cancelAlias').addEventListener('click', () => aliasDialog.close());
-
-const contractForm = el('contractForm');
-const contractFields = contractForm.querySelector('fieldset');
-const contractInputs = [...contractForm.querySelectorAll('[name]')];
-const contractFeedback = el('contractSaveStatus');
-let contractRequest = 0;
-let savedContract;
-
-function applyContractFormula() {
-    const hourly = contractForm.elements.tariffFormula.value === 'awattarHourly';
-    for (const label of contractForm.querySelectorAll('[data-hourly]')) {
-        label.hidden = !hourly;
-        label.querySelector('input').disabled = !hourly;
-    }
-}
-
-function contractRpc(command, ...args) {
-    return new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(Error('Timeout')), 10000);
-        socket.emit(command, ...args, (error, result) => {
-            clearTimeout(timeout);
-            if (error) reject(error);
-            else resolve(result);
-        });
-    });
-}
-
-async function loadContract() {
-    if (!adminTab) return;
-    const request = ++contractRequest;
-    contractFields.disabled = true;
-    contractFeedback.textContent = words.contractLoading;
-    try {
-        const object = await contractRpc('getObject', 'system.adapter.hotwin-energy-manager.' + selectedInstance);
-        if (request !== contractRequest) return;
-        if (object?.type !== 'instance' || !object.native) throw Error('Missing configuration');
-        savedContract = object.native;
-        for (const input of contractInputs) {
-            const value = savedContract[input.name];
-            if (input.type === 'checkbox') input.checked = value === true;
-            else if (input.name === 'tariffFormula') {
-                input.value = value || 'additive';
-                if (!input.value) input.value = 'unsupported';
-            } else input.value = value ?? '';
-        }
-        applyContractFormula();
-        contractFields.disabled = false;
-        contractFeedback.textContent = '';
-    } catch {
-        if (request === contractRequest) contractFeedback.textContent = words.contractLoadError;
-    }
-}
-
-contractForm.addEventListener('input', event => {
-    event.target.setCustomValidity('');
-    contractForm.elements.energyMaxGrossCt.setCustomValidity('');
-});
-contractForm.elements.tariffFormula.addEventListener('change', () => {
-    for (const input of contractInputs) input.setCustomValidity('');
-    applyContractFormula();
-});
-contractForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!adminTab || !connected || !savedContract || contractFields.disabled) return;
-    const form = contractForm.elements;
-    const formula = form.tariffFormula.value;
-    const active = form.tariffConfigured.checked && formula !== 'unsupported';
-    const native = {};
-    for (const input of contractInputs) {
-        if (input.disabled) continue;
-        const raw = input.value.trim();
-        let value = input.type === 'checkbox' ? input.checked : raw;
-        if (input.inputMode === 'decimal') {
-            value = raw ? Number(raw.replace(',', '.')) : null;
-            let message = '';
-            if (value === null && active && input.hasAttribute('data-variable')) message = words.missingAmount;
-            else if (raw && (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw) || !Number.isFinite(value) ||
-                (value < 0 && !input.hasAttribute('data-limit')) ||
-                (value > 100 && input.hasAttribute('data-percent')))) message = words.invalidNumber;
-            if (message) {
-                input.setCustomValidity(message);
-                input.reportValidity();
-                return;
-            }
-        }
-        native[input.name] = value;
-    }
-    if (native.energyMinGrossCt != null && native.energyMaxGrossCt != null &&
-        native.energyMinGrossCt > native.energyMaxGrossCt) {
-        form.energyMaxGrossCt.setCustomValidity(words.invalidLimit);
-        form.energyMaxGrossCt.reportValidity();
-        return;
-    }
-    const changed = Object.fromEntries(Object.entries(native).filter(([key, value]) => savedContract[key] !== value));
-    if (!Object.keys(changed).length) {
-        contractFeedback.textContent = words.contractSaved;
-        return;
-    }
-
-    const request = contractRequest;
-    contractFields.disabled = true;
-    contractFeedback.textContent = '';
-    try {
-        await contractRpc('extendObject', 'system.adapter.hotwin-energy-manager.' + selectedInstance, { native: changed });
-        if (request !== contractRequest) return;
-        savedContract = { ...savedContract, ...changed };
-        contractFeedback.textContent = words.contractSaved;
-        read();
-    } catch {
-        if (request === contractRequest) contractFeedback.textContent = words.contractSaveError;
-    } finally {
-        if (request === contractRequest) contractFields.disabled = !connected;
-    }
-});
-
 let lastSnapshotReceivedAt = 0;
+let snapshotBase;
+let queuedDelta;
+
+function materializeSnapshot(base, frame) {
+    if (!base || base.ts !== frame?.baseTs || !(frame.live?.ts > base.ts)) return null;
+    const merged = { ...frame.live };
+    const isRecord = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+    for (const key of ['daily', 'deviceDays', 'hourly']) {
+        const part = frame.delta?.[key];
+        if (!isRecord(base[key]) || !isRecord(part?.replace) || !Array.isArray(part.remove) ||
+            part.remove.some(item => typeof item !== 'string')) return null;
+        merged[key] = { ...base[key], ...part.replace };
+        for (const item of part.remove) delete merged[key][item];
+    }
+    return merged;
+}
+
+function readSnapshotValue(state) {
+    return typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
+}
+
+function showSnapshot(data) {
+    if (snapshot && data.ts < snapshot.ts) return;
+    lastSnapshotReceivedAt = Date.now();
+    if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
+    snapshot = data;
+    displayStatus = 'ready';
+    render();
+}
 
 function accept(state) {
     try {
-        const data = typeof state?.val === 'string' ? JSON.parse(state.val) : state?.val;
+        const data = readSnapshotValue(state);
         if (!Number.isFinite(data?.ts)) throw Error('Missing snapshot');
-        if (snapshot && data.ts < snapshot.ts) return;
-        lastSnapshotReceivedAt = Date.now();
-        if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
-        snapshot = data;
-        displayStatus = 'ready';
+        if (snapshotBase && data.ts < snapshotBase.ts) return;
+        snapshotBase = data;
+        const merged = materializeSnapshot(data, queuedDelta);
+        if (queuedDelta && queuedDelta.baseTs <= data.ts) queuedDelta = null;
+        showSnapshot(merged ?? data);
     } catch {
-        displayStatus = 'waiting';
+        if (!snapshot) {
+            displayStatus = 'waiting';
+            render();
+        }
     }
-    render();
+}
+
+function acceptLive(state) {
+    try {
+        const frame = readSnapshotValue(state);
+        if (!Number.isFinite(frame?.baseTs) || !Number.isFinite(frame.live?.ts) || frame.live.ts <= frame.baseTs ||
+            snapshot && frame.live.ts < snapshot.ts || snapshotBase && frame.baseTs < snapshotBase.ts) return;
+        const merged = materializeSnapshot(snapshotBase, frame);
+        if (merged) {
+            showSnapshot(merged);
+        } else if ((!snapshotBase || frame.baseTs > snapshotBase.ts) &&
+            (!queuedDelta || frame.live.ts > queuedDelta.live.ts)) {
+            queuedDelta = frame;
+        }
+    } catch {
+        // A missing or malformed optional update cannot replace the last valid full snapshot.
+    }
 }
 
 function read() {
@@ -1172,32 +1097,34 @@ function read() {
             updateStatus();
         } else accept(state);
     });
+    socket.emit('getState', requested + 'Live', (error, state) => {
+        if (!error && connected && stateId === requested) acceptLive(state);
+    });
 }
 
 function selectInstance() {
     restoreCostInputs();
     el('roomCards').replaceChildren();
-    if (aliasDialog.open) aliasDialog.close();
-    if (subscribed) socket.emit('unsubscribe', stateId);
+    if (subscribed) {
+        socket.emit('unsubscribe', stateId);
+        socket.emit('unsubscribe', stateId + 'Live');
+    }
     stateId = 'hotwin-energy-manager.' + selectedInstance + '.snapshot';
     subscribed = false;
     snapshot = null;
+    snapshotBase = null;
+    queuedDelta = null;
     lastSnapshotReceivedAt = 0;
     displayStatus = 'waiting';
     render();
-    savedContract = null;
-    contractRequest++;
-    contractFields.disabled = true;
-    contractForm.reset();
-    applyContractFormula();
     if (connected) {
         subscribe();
-        void loadContract();
     }
 }
 
 function subscribe() {
     socket.emit('subscribe', stateId);
+    socket.emit('subscribe', stateId + 'Live');
     subscribed = true;
     read();
 }
@@ -1207,8 +1134,6 @@ function onConnect() {
     connected = true;
     subscribe();
     if (adminTab) {
-        if (savedContract) contractFields.disabled = false;
-        else void loadContract();
         socket.emit('getObjectView', 'system', 'instance', {
             startkey: 'system.adapter.hotwin-energy-manager.', endkey: 'system.adapter.hotwin-energy-manager.\u9999',
         }, (error, view) => {
@@ -1259,10 +1184,13 @@ async function connect() {
         if (!adminTab) options.transports = ['websocket'];
         const client = window.io || window.iob;
         socket = client.connect ? client.connect(base.origin + (window.socketPath || ''), options) : client(base.origin, options);
-        socket.on('stateChange', (id, state) => { if (id === stateId && connected) accept(state); });
+        socket.on('stateChange', (id, state) => {
+            if (!connected) return;
+            if (id === stateId) accept(state);
+            else if (id === stateId + 'Live') acceptLive(state);
+        });
         socket.on('disconnect', () => {
             connected = false;
-            contractFields.disabled = true;
             subscribed = false;
             lastAccessToken = undefined;
             displayStatus = 'offline';
@@ -1325,8 +1253,6 @@ applyTheme();
 
 window.addEventListener('hashchange', selectPage);
 el('period').addEventListener('change', renderStats);
-contractForm.hidden = !adminTab;
-el('contractWebHint').hidden = adminTab;
 translate();
 selectInstance();
 void connect();

@@ -103,7 +103,13 @@ Once listed, install it from **Adapters** in ioBroker Admin.
 
 ## Setup and data accuracy
 
-Add measurement states, channels or devices to the Strommessung or Energy measurement function enum. Assign rooms, configure manual sources and exclusions as needed, and enter verified contract components. Open Energy Manager in the Admin sidebar. The optional Web dashboard is available at /hotwin-energy-manager/index.html with integrated socket and WebSockets.
+Add measurement states, channels or devices to the Strommessung or Energy measurement function enum. Automatic discovery ignores `ReturnedEnergy` counters and aliases of those counters; they record exported energy, not consumption. Explicit manual energy mappings and exclusions take precedence. With Shelly auto-discovery enabled, a manual power-only selection can retain the native import-energy counter of the same relay, unless that counter is already selected elsewhere or assigned to the house meter. Assign rooms, configure manual sources and exclusions as needed, and enter verified contract components. Open Energy Manager in the Admin sidebar. The optional Web dashboard is available at /hotwin-energy-manager/index.html with integrated socket and WebSockets.
+
+### Nested outlets and submeters
+
+Under **Meters → Linked meters**, select the exact power or energy state displayed for each of the two devices. Enter one row per direct connection: for A → B → C, enter A/B and B/C, **not** A/C. Both meters must remain in Energy Manager. For 300 W at A, 200 W at B, and 100 W at C, the device views keep all three original readings and show 100 W each as their contribution. The overall total is 300 W. Separate, unrelated outlets are still added normally. The configuration is empty by default.
+
+Individual device history and variable cost remain gross readings. Overall kWh and variable cost count the upstream reading once; room history and energy-flow charts use the residual shares where matching intervals and synchronized readings allow. Missing or inconsistent readings do not get replaced by invented values; an unavailable upstream meter is not substituted with a partially known set of children. Circles and multiple upstream assignments invalidate the affected group. New calculations apply to subsequent measurement intervals; previously recorded results are not recalculated, including earlier readings on the day the setting changes.
 
 Consumption is calculated from cumulative meter differences after recording begins. Resets, long gaps and midnight boundaries reset the baseline. Intervals spanning a price or tariff change are recorded without cost valuation. Exclude overlapping meters to avoid double counting. Market prices may differ from your supplier's index.
 

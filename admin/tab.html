@@ -52,8 +52,6 @@
         .contract-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
         .contract-fields label { display: grid; align-content: start; gap: 3px; }
         .contract-fields input, .contract-fields select { width: 100%; min-width: 0; padding: 8px; font: inherit; }
-        #contractForm fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-        #contractForm button { font: inherit; padding: 8px 16px; }
         #statsBars { display: grid; gap: 5px; max-height: 520px; overflow: auto; }
         .stats-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5rem, 1fr); gap: 8px; overflow-x: auto; padding: 4px 0 8px; margin: 0; list-style: none; }
         .stats-column { display: grid; grid-template-rows: auto 8rem auto; gap: 4px; text-align: center; }
@@ -63,18 +61,8 @@
         .note { margin-block: 12px; }
         [hidden] { display: none !important; }
         .device-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-        .device-edit { border: 0; background: transparent; color: var(--teal); cursor: pointer; border-radius: 6px; min-width: 32px; min-height: 32px; font: inherit; font-size: 20px; }
-        .device-edit:hover { background: #e8f5f3; }
         .device-details { flex-basis: 100%; color: var(--muted); font-size: .85em; }
         .device-details summary { cursor: pointer; }
-        #aliasDialog { width: min(calc(100% - 32px), 440px); box-sizing: border-box; padding: 24px; color: var(--ink); }
-        #aliasDialog::backdrop { background: rgb(24 49 53 / 45%); }
-        #aliasForm label { display: grid; gap: 6px; }
-        #aliasInput { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
-        .alias-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-        .alias-actions button { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); cursor: pointer; }
-        .alias-actions button[type="submit"] { background: var(--teal); color: white; }
-        .alias-actions button:disabled { opacity: .55; cursor: wait; }
         #deviceGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 12px; align-items: start; }
         .device-group { min-width: 0; }
         .device-group summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
@@ -140,6 +128,16 @@
         .room-device-list li + li { border-top: 1px solid var(--line); }
         .room-device-list li > span:first-child { overflow-wrap: anywhere; }
         .room-device-list small { display: block; }
+        .meter-split { display: grid; gap: 5px; width: min(100%, 260px); min-width: 135px; padding: 8px 10px;
+            border: 1px solid var(--line); border-inline-start: 3px solid var(--teal); border-radius: 9px;
+            background: color-mix(in srgb, var(--teal) 6%, var(--paper)); font-variant-numeric: tabular-nums; }
+        .meter-split-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .meter-split-line strong { white-space: nowrap; }
+        .meter-split-net { border-top: 1px solid var(--line); padding-top: 4px; }
+        .meter-split-net strong, .meter-link-badge { color: var(--teal); }
+        .meter-link-badge { display: inline-block; max-width: 100%; padding: 2px 7px; border-radius: 999px;
+            border: 1px solid var(--line); font-weight: 650; white-space: normal; }
+        .meter-split-warning { border-top: 1px solid var(--line); padding-top: 4px; }
         .room-device-power { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .header-actions, .project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
         .github-button { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--paper); color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -177,8 +175,6 @@
         .room-card { box-shadow: 0 2px 8px #24324408; }
         th { color: var(--muted); font-size: 12px; background: #f5f7fa; }
         select, .contract-fields input, .contract-fields select { border: 1px solid #a9b8c8; border-radius: 9px; background: var(--paper); color: var(--ink); }
-        #contractForm button[type="submit"] { border: 0; border-radius: 9px; background: var(--teal); color: white; font-weight: 600; cursor: pointer; }
-        #contractForm button:disabled { opacity: .6; cursor: default; }
         .project-footer { margin-top: 24px; }
         @media (max-width: 600px) {
             header { padding: 14px; }
@@ -192,14 +188,11 @@
         :root { --chart-blue: #4169a7; --chart-green: #08796e; --chart-amber: #925e25; --chart-purple: #83538d; }
         :root[data-theme="dark"] { color-scheme: dark; --ink: #edf2f8; --muted: #b5c3d4; --teal: #70d2ed; --line: #405064; --paper: #202b39; --chart-blue: #8ab5ff; --chart-green: #66d7b3; --chart-amber: #f1be78; --chart-purple: #d9a5ed; }
         :root[data-theme="dark"] body { background: #141c27; }
-        :root[data-theme="dark"] nav a:hover, :root[data-theme="dark"] a.summary-metric:hover, :root[data-theme="dark"] .device-edit:hover { background: #35485c; color: var(--ink); }
         :root[data-theme="dark"] nav a[aria-current], :root[data-theme="dark"] .room-icon { background: #24475c; color: #a1e6fa; }
         :root[data-theme="dark"] .room-card summary { color: var(--teal); }
         :root[data-theme="dark"] .summary-metric, :root[data-theme="dark"] th { background: #293748; }
         :root[data-theme="dark"] select, :root[data-theme="dark"] input { border-color: #63768c; }
-        :root[data-theme="dark"] #contractForm button[type="submit"], :root[data-theme="dark"] .alias-actions button[type="submit"] { color: #102331; }
         :root[data-theme="dark"] dialog { background: var(--paper); border-color: var(--line); border-radius: 14px; }
-        :root[data-theme="dark"] #aliasInput { background: #293748; color: var(--ink); }
         :root[data-theme="dark"] .room-card, :root[data-theme="dark"] .surface, :root[data-theme="dark"] header { box-shadow: none; }
         .theme-control { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
         .app-header { min-height: 88px; padding: 18px 22px; gap: 14px; }
@@ -309,19 +302,6 @@
             </details>
         </template>
     </section>
-    <dialog id="aliasDialog" aria-labelledby="aliasTitle" class="surface">
-        <form id="aliasForm">
-            <h2 id="aliasTitle" data-text="editName"></h2>
-            <p class="note" id="originalDeviceName"></p>
-            <label><span data-text="device"></span> <input id="aliasInput" maxlength="120" required></label>
-            <p id="aliasStatus" class="note" role="status"></p>
-            <div class="alias-actions">
-                <button type="submit" data-text="saveName"></button>
-                <button id="cancelAlias" type="button" data-text="cancelName"></button>
-                <button id="resetAlias" type="button" data-text="resetName"></button>
-            </div>
-        </form>
-    </dialog>
     <section id="rooms" data-page hidden>
         <h2 data-text="rooms"></h2><div id="roomCards" class="room-grid"></div>
     </section>
@@ -374,6 +354,7 @@
                 <h2 data-text="deviceComparison"></h2>
                 <label><span data-text="period"></span> <select id="costDevicePeriod"></select></label>
             </div>
+            <p class="note" data-text="overlapCostHint"></p>
             <div class="scroll"><table><thead><tr><th data-text="deviceComparison"></th><th data-text="deviceEnergy"></th><th data-text="deviceCost"></th><th data-text="measuredDays"></th><th data-text="energyPerDay"></th><th data-text="devicePriceCoverage"></th></tr></thead><tbody id="costDeviceRows"></tbody></table></div>
         </div>
         <div class="surface overview-chart">
@@ -392,37 +373,7 @@
     <section id="contract" data-page hidden>
         <h2 data-text="contract"></h2><div id="contractCards" class="grid"></div>
         <p class="note" id="tariffStatus" role="status"></p>
-        <p class="note" id="contractWebHint" data-text="contractWebHint" hidden></p>
-        <form class="surface" id="contractForm" hidden>
-            <fieldset disabled>
-                <legend class="note" data-text="contractHint"></legend>
-                <div class="contract-fields">
-                    <label><span data-text="provider"></span><input name="provider" maxlength="120"></label>
-                    <label><span data-text="tariffName"></span><input name="tariffName" maxlength="120"></label>
-                    <label><span data-text="contractStart"></span><input name="contractStart" type="date" max="9999-12-31"></label>
-                    <label><span data-text="tariffFormula"></span><select name="tariffFormula">
-                        <option value="additive" data-text="additive"></option>
-                        <option value="awattarHourly" data-text="awattarHourly"></option>
-                        <option value="unsupported" data-text="unsupported"></option>
-                    </select></label>
-                    <label><span data-text="baseMonthly"></span><input name="baseMonthly" inputmode="decimal"></label>
-                    <label><span data-text="meterAnnual"></span><input name="meterAnnual" inputmode="decimal"></label>
-                    <label><span data-text="markupCt"></span><input name="markupCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="networkCt"></span><input name="networkCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="electricityTaxCt"></span><input name="electricityTaxCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="concessionCt"></span><input name="concessionCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="leviesCt"></span><input name="leviesCt" inputmode="decimal" data-variable></label>
-                    <label><span data-text="vatPercent"></span><input name="vatPercent" inputmode="decimal" data-variable data-percent></label>
-                    <label><span data-text="advanceMonthly"></span><input name="advanceMonthly" inputmode="decimal"></label>
-                    <label data-hourly><span data-text="marketMarkupPercent"></span><input name="marketMarkupPercent" inputmode="decimal" data-variable data-percent></label>
-                    <label data-hourly><span data-text="energyMinGrossCt"></span><input name="energyMinGrossCt" inputmode="decimal" data-limit></label>
-                    <label data-hourly><span data-text="energyMaxGrossCt"></span><input name="energyMaxGrossCt" inputmode="decimal" data-limit></label>
-                </div>
-                <p class="note"><label><input name="tariffConfigured" type="checkbox"> <span data-text="tariffConfigured"></span></label></p>
-                <button type="submit" data-text="saveContract"></button>
-            </fieldset>
-            <p class="note" id="contractSaveStatus" role="status"></p>
-        </form>
+        <p class="note" id="contractWebHint" data-text="contractWebHint"></p>
     </section>
     <section id="updates" data-page hidden>
         <h2 data-text="updates"></h2>

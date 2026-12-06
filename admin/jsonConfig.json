@@ -22,6 +22,16 @@
                     "sm": 12,
                     "lg": 8,
                     "xl": 8
+                },
+                "compactDashboardUpdates": {
+                    "type": "checkbox",
+                    "label": "compactDashboardUpdates",
+                    "help": "compactDashboardUpdatesHelp",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 8,
+                    "lg": 8,
+                    "xl": 8
                 }
             }
         },
@@ -128,6 +138,278 @@
                     "lg": 6,
                     "xl": 6
                 },
+                "meterCatalogShellyHeading": {
+                    "type": "header",
+                    "text": "meterCatalogShellyHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_meterCatalogShelly": {
+                    "type": "textSendTo",
+                    "container": "div",
+                    "command": "meterCatalog",
+                    "data": {
+                        "brand": "shelly"
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "meterCatalogTuyaHeading": {
+                    "type": "header",
+                    "text": "meterCatalogTuyaHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_meterCatalogTuya": {
+                    "type": "textSendTo",
+                    "container": "div",
+                    "command": "meterCatalog",
+                    "data": {
+                        "brand": "tuya"
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "meterCatalogZigbeeHeading": {
+                    "type": "header",
+                    "text": "meterCatalogZigbeeHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_meterCatalogZigbee": {
+                    "type": "textSendTo",
+                    "container": "div",
+                    "command": "meterCatalog",
+                    "data": {
+                        "brand": "zigbee"
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_meterCatalogLegend": {
+                    "type": "staticText",
+                    "text": "meterCatalogLegend",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_prefillMeterLinks": {
+                    "type": "sendTo",
+                    "label": "meterFillAction",
+                    "command": "prefillMeterLinks",
+                    "icon": "search",
+                    "variant": "contained",
+                    "useNative": true,
+                    "showProcess": true,
+                    "timeout": 5000,
+                    "jsonData": "{\"rows\": ${JSON.stringify(data.meterOverlaps || [])}, \"selections\": ${JSON.stringify(data.detectedMeterSelections || [])}}",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "detectedSelectionHeading": {
+                    "type": "header",
+                    "text": "detectedSelectionHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "detectedMeterSelections": {
+                    "type": "table",
+                    "label": "detectedSelections",
+                    "help": "detectedSelectionsHelp",
+                    "noDelete": true,
+                    "useCardFor": [
+                        "xs",
+                        "sm"
+                    ],
+                    "titleAttribute": "name",
+                    "items": [
+                        {
+                            "type": "checkbox",
+                            "attr": "enabled",
+                            "title": "detectedInclude",
+                            "width": "12%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "brand",
+                            "title": "detectedBrand",
+                            "readOnly": true,
+                            "width": "12%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "name",
+                            "title": "meterDeviceChoice",
+                            "readOnly": true,
+                            "width": "26%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "room",
+                            "title": "source_room",
+                            "readOnly": true,
+                            "width": "16%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "powerId",
+                            "title": "source_powerId",
+                            "readOnly": true,
+                            "width": "17%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "energyId",
+                            "title": "source_energyId",
+                            "readOnly": true,
+                            "width": "17%"
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "meterOverlapsHeading": {
+                    "type": "header",
+                    "text": "meterOverlapsHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "meterOverlaps": {
+                    "type": "table",
+                    "label": "meterOverlaps",
+                    "help": "meterOverlapsHelp",
+                    "items": [
+                        {
+                            "type": "autocompleteSendTo",
+                            "command": "listLinkableMeters",
+                            "attr": "upstreamId",
+                            "freeSolo": false,
+                            "default": "",
+                            "title": "meterDeviceChoice",
+                            "width": "32%",
+                            "filter": false
+                        },
+                        {
+                            "type": "autocompleteSendTo",
+                            "command": "listLinkableMeters",
+                            "attr": "downstreamId",
+                            "freeSolo": false,
+                            "default": "",
+                            "title": "meterDownstream",
+                            "width": "36%"
+                        },
+                        {
+                            "type": "text",
+                            "title": "source_room",
+                            "attr": "room",
+                            "readOnly": true,
+                            "width": "14%"
+                        },
+                        {
+                            "type": "text",
+                            "title": "source_powerId",
+                            "attr": "powerState",
+                            "readOnly": true,
+                            "width": "9%"
+                        },
+                        {
+                            "type": "text",
+                            "title": "source_energyId",
+                            "attr": "energyState",
+                            "readOnly": true,
+                            "width": "9%"
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "useCardFor": [
+                        "xs",
+                        "sm"
+                    ]
+                },
+                "meterDeviceNamesHeading": {
+                    "type": "header",
+                    "text": "meterDeviceNamesHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "meterDeviceNames": {
+                    "type": "table",
+                    "label": "meterDeviceNames",
+                    "help": "meterDeviceNamesHelp",
+                    "useCardFor": [
+                        "xs",
+                        "sm"
+                    ],
+                    "items": [
+                        {
+                            "type": "autocompleteSendTo",
+                            "command": "listLinkableMeters",
+                            "attr": "meterId",
+                            "title": "meterDeviceChoice",
+                            "freeSolo": false,
+                            "default": "",
+                            "width": "45%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "name",
+                            "title": "source_name",
+                            "maxLength": 120,
+                            "default": "",
+                            "width": "45%"
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "manualSourcesHeading": {
                     "type": "header",
                     "text": "manualSourcesHeading",
@@ -176,6 +458,12 @@
                                     "value": "kWh"
                                 }
                             ]
+                        },
+                        {
+                            "type": "number",
+                            "attr": "maxPowerW",
+                            "title": "source_maxPowerW",
+                            "min": 0
                         },
                         {
                             "type": "checkbox",
@@ -288,6 +576,58 @@
                     "lg": 12,
                     "xl": 12
                 },
+                "_contractEntryHint": {
+                    "type": "staticText",
+                    "text": "contractEntryHint",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "provider": {
+                    "type": "text",
+                    "label": "provider",
+                    "maxLength": 120,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "tariffName": {
+                    "type": "text",
+                    "label": "tariffName",
+                    "maxLength": 120,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "tariffFormula": {
+                    "type": "select",
+                    "label": "tariffFormula",
+                    "options": [
+                        {
+                            "value": "additive",
+                            "label": "tariffFormulaAdditive"
+                        },
+                        {
+                            "value": "awattarHourly",
+                            "label": "tariffFormulaHourly"
+                        },
+                        {
+                            "value": "unsupported",
+                            "label": "tariffFormulaUnsupported"
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
                 "contractStart": {
                     "type": "text",
                     "label": "contractStart",
@@ -295,7 +635,9 @@
                     "sm": 6,
                     "md": 6,
                     "lg": 6,
-                    "xl": 6
+                    "xl": 6,
+                    "placeholder": "YYYY-MM-DD",
+                    "validator": "!data.contractStart || /^\\d{4}-\\d{2}-\\d{2}$/.test(data.contractStart)"
                 },
                 "tariffConfigured": {
                     "type": "checkbox",
@@ -305,6 +647,51 @@
                     "md": 6,
                     "lg": 6,
                     "xl": 6
+                },
+                "tariffHourlyHeading": {
+                    "type": "header",
+                    "text": "tariffHourlyHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "hidden": "data.tariffFormula !== 'awattarHourly'"
+                },
+                "marketMarkupPercent": {
+                    "type": "number",
+                    "label": "marketMarkupPercent",
+                    "hidden": "data.tariffFormula !== 'awattarHourly'",
+                    "min": 0,
+                    "max": 100,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "energyMinGrossCt": {
+                    "type": "number",
+                    "label": "energyMinGrossCt",
+                    "hidden": "data.tariffFormula !== 'awattarHourly'",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "energyMaxGrossCt": {
+                    "type": "number",
+                    "label": "energyMaxGrossCt",
+                    "hidden": "data.tariffFormula !== 'awattarHourly'",
+                    "validator": "data.energyMinGrossCt == null || data.energyMinGrossCt === '' || data.energyMaxGrossCt == null || data.energyMaxGrossCt === '' || Number(data.energyMaxGrossCt) >= Number(data.energyMinGrossCt)",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6,
+                    "validatorErrorText": "contractInvalidLimit"
                 },
                 "tariffChargesHeading": {
                     "type": "header",
@@ -385,13 +772,7 @@
                     "md": 6,
                     "lg": 6,
                     "xl": 6
-                }
-            }
-        },
-        "fixedCosts": {
-            "type": "panel",
-            "label": "settings_fixedCosts",
-            "items": {
+                },
                 "fixedChargesHeading": {
                     "type": "header",
                     "text": "fixedChargesHeading",

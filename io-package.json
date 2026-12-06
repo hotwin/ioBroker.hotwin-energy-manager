@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.2-dev.8",
+        "version": "0.6.2-overlap.3",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -83,6 +83,7 @@
         },
         "icon": "energy-manager.png",
         "compact": true,
+        "messagebox": true,
         "extIcon": "https://raw.githubusercontent.com/hotwin/ioBroker.hotwin-energy-manager/main/admin/energy-manager.png",
         "readme": "https://github.com/hotwin/ioBroker.hotwin-energy-manager#readme",
         "globalDependencies": [
@@ -117,10 +118,14 @@
     },
     "native": {
         "storageInstance": "history.0",
+        "compactDashboardUpdates": false,
         "markupCt": null,
         "vatPercent": null,
         "tariffConfigured": false,
         "sources": [],
+    "meterOverlaps": [],
+    "meterDeviceNames": [],
+    "detectedMeterSelections": [],
         "housePowerId": "",
         "houseEnergyId": "",
         "compareHousePower": false,

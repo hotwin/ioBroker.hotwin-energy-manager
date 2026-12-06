@@ -256,5 +256,189 @@ tests.integration(path.join(__dirname, '..'), {
                 }
             });
         });
+        suite('Linked meter outlets', getHarness => {
+            it('lists and enables Tuya and Zigbee without an enum or manual data points', async function () {
+                this.timeout(65000);
+                const harness = getHarness();
+                const instance = 'hotwin-energy-manager.0';
+                const fixture = [
+                    ['tuya.0.fixture.19', 'W', 25, 'cur_power'],
+                    ['zigbee2mqtt.0.fixture.load_power', 'W', 150, 'Load power'],
+                    ['zigbee2mqtt.0.fixture.energy', 'kWh', 32, 'Energy'],
+                    ['tuya.0.other.19', 'W', 220, 'cur_power'],
+                ];
+                const selection = [
+                    { brand: 'tuya', powerId: fixture[0][0], enabled: true },
+                    { brand: 'zigbee', powerId: fixture[1][0], enabled: true },
+                ];
+                await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
+                    marketPriceSource: 'state', storageInstance: '', autoShelly: false, housePowerId: '', houseEnergyId: '',
+                    sources: [], meterOverlaps: [], detectedMeterSelections: selection,
+                } });
+                for (const [id, unit, value, name] of fixture) {
+                    await harness.objects.setObjectAsync(id, { type: 'state',
+                        common: { name, type: 'number', role: 'value', unit, read: true, write: false }, native: {},
+                    });
+                    await harness.states.setStateAsync(id, { val: value, ack: true });
+                }
+                await harness.enableSendTo();
+                const snapshot = async () => JSON.parse((await harness.states.getStateAsync(instance + '.snapshot')).val);
+                try {
+                    await harness.startAdapterAndWait(true);
+                    const draft = await new Promise(resolve => {
+                        harness.sendTo(instance, 'prefillMeterLinks', { rows: [], selections: selection }, resolve);
+                    });
+                    const rows = draft.native.detectedMeterSelections;
+                    assert.equal(rows.length, 3);
+                    assert.equal(rows.find(row => row.powerId === fixture[3][0]).enabled, false);
+                    assert.equal(rows.find(row => row.brand === 'zigbee').energyId, fixture[2][0]);
+                    assert.deepEqual((await harness.getAdapterConfig()).native.detectedMeterSelections, selection);
+                    const measured = await snapshot();
+                    assert.equal(measured.totalPower, 175);
+                    assert.equal(measured.devices.find(device => device.powerId === fixture[1][0]).energyKWh, 32);
+                    assert.equal(measured.devices.some(device => device.powerId === fixture[0][0]), true);
+                } finally {
+                    await harness.stopAdapter();
+                }
+            });
+            it('counts a three-outlet chain once and keeps raw device and allocated room history', async function () {
+                this.timeout(85000);
+                const harness = getHarness();
+                const { objects, states } = harness;
+                const instance = 'hotwin-energy-manager.0';
+                const fixture = Array.from({ length: 3 }, (_, i) => ({
+                    name: 'Outlet ' + (i + 1), room: 'Fixture ' + (i + 1),
+                    powerId: 'fixture.0.outlet' + i + '.Power', energyId: 'fixture.0.outlet' + i + '.Energy',
+                }));
+                const links = fixture.slice(1).map((child, i) => ({
+                    upstreamId: fixture[i].powerId, downstreamId: child.powerId,
+                }));
+                const read = suffix => states.getStateAsync(instance + '.' + suffix);
+                await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
+                    marketPriceSource: 'state', storageInstance: '', compactDashboardUpdates: false,
+                    autoShelly: false, housePowerId: '', houseEnergyId: '', sources: fixture, meterOverlaps: links,
+                } });
+                for (const [i, source] of fixture.entries()) {
+                    for (const [id, unit, value] of [
+                        [source.powerId, 'W', (3 - i) * 100], [source.energyId, 'kWh', 30 - i * 10],
+                    ]) {
+                        await objects.setObjectAsync(id, { type: 'state', common: {
+                            name: id, type: 'number', role: 'value', unit, read: true, write: false,
+                        }, native: {} });
+                        await states.setStateAsync(id, { val: value, ack: true });
+                    }
+                }
+                await states.setStateAsync(instance + '.consumption', { val: null, ack: true });
+                try {
+                    await harness.startAdapterAndWait(true);
+                    assert.deepEqual((await harness.getAdapterConfig()).native.meterOverlaps, links);
+                    await harness.enableSendTo();
+                    const query = (command, payload) => new Promise(resolve => {
+                        harness.sendTo(instance, command, payload, resolve);
+                    });
+                    const choices = await query('listLinkableMeters', {});
+                    assert.deepEqual(choices.map(choice => choice.label),
+                        ['Outlet 1 (Fixture 1)', 'Outlet 2 (Fixture 2)', 'Outlet 3 (Fixture 3)']);
+                    const draft = await query('prefillMeterLinks', { rows: links });
+                    assert.equal(draft.native.meterOverlaps.length, 3);
+                    assert.equal(draft.native.meterOverlaps[0].upstreamId, fixture[0].powerId);
+                    assert.equal(draft.native.meterOverlaps[0].room, 'Fixture 2');
+                    assert.equal(draft.native.meterOverlaps[2].upstreamId, '');
+                    assert.deepEqual((await harness.getAdapterConfig()).native.meterOverlaps, links);
+                    const first = JSON.parse((await read('snapshot')).val);
+                    assert.equal(first.totalPower, 300);
+                    assert.deepEqual(first.devices.map(device => device.powerW), [300, 200, 100]);
+                    assert.deepEqual(first.devices.map(device => device.contributionW), [100, 100, 100]);
+                    assert.deepEqual(first.rooms.map(room => room.powerW), [100, 100, 100]);
+                    for (const [i, source] of fixture.entries()) {
+                        await states.setStateAsync(source.energyId, { val: 30 - i * 10 + (3 - i) / 8, ack: true });
+                        await states.setStateAsync(source.powerId, { val: (3 - i) * 100, ack: true });
+                    }
+                    const deadline = Date.now() + 45000;
+                    let ledger;
+                    while (Date.now() < deadline) {
+                        ledger = JSON.parse((await read('consumption')).val);
+                        if (ledger.days?.[ledger.day]?.kWh > 0) break;
+                        await wait(100);
+                    }
+                    assert.equal(ledger.days[ledger.day].kWh, 0.375);
+                    assert.deepEqual(Object.values(ledger.deviceDays[ledger.day]).map(device => device.kWh),
+                        [0.375, 0.25, 0.125]);
+                    assert.deepEqual(Object.values(ledger.deviceDays[ledger.day]).map(device => device.attributed.kWh),
+                        [0.125, 0.125, 0.125]);
+                } finally {
+                    await harness.stopAdapter();
+                }
+            });
+        });
+        suite('Dashboard updates', getHarness => {
+            it('writes a compact dashboard frame after real controller meter updates', async function () {
+                this.timeout(85000);
+                const harness = getHarness();
+                const { objects, states } = harness;
+                const instance = 'hotwin-energy-manager.0';
+                const powerId = 'shelly.0.fixture.Relay0.Power';
+                const energyId = 'shelly.0.fixture.Relay0.Energy';
+                const readState = id => states.getStateAsync(instance + '.' + id);
+                await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
+                    compactDashboardUpdates: true, marketPriceSource: 'state', storageInstance: '',
+                    housePowerId: '', houseEnergyId: '', autoShelly: true, sources: [{ powerId }],
+                } });
+                await objects.setObjectAsync('enum.functions.strommessung', {
+                    type: 'enum', common: { name: 'Strommessung', members: [] }, native: {},
+                });
+                for (const [id, unit, value] of [[powerId, 'W', 10], [energyId, 'Wh', 42000]]) {
+                    await objects.setObjectAsync(id, {
+                        type: 'state', common: { name: id, type: 'number', role: 'value', unit, read: true, write: false }, native: {},
+                    });
+                    await states.setStateAsync(id, { val: value, ack: true });
+                }
+                await states.setStateAsync(instance + '.consumption', { val: null, ack: true });
+                await states.setStateAsync(instance + '.snapshotLive', { val: null, ack: true });
+                async function until(predicate, message) {
+                    const deadline = Date.now() + 45000;
+                    while (Date.now() < deadline) {
+                        if (await predicate()) return;
+                        await wait(100);
+                    }
+                    assert.fail(message);
+                }
+                try {
+                    await harness.startAdapterAndWait(true);
+                    const baseState = await readState('snapshot');
+                    const base = JSON.parse(baseState.val);
+                    assert.equal(base.totalPower, 10);
+                    assert.equal(base.devices.length, 1);
+                    assert.equal(base.devices[0].source, 'manual');
+                    assert.equal(base.devices[0].id, powerId);
+                    assert.equal(base.devices[0].meterId, energyId);
+                    assert.equal(base.devices[0].energyKWh, 42);
+                    assert.equal((await readState('snapshotLive'))?.val, null);
+
+                    await states.setStateAsync(powerId, { val: 25, ack: true });
+                    await states.setStateAsync(energyId, { val: 42125, ack: true });
+                    await until(async () => {
+                        const value = (await readState('snapshotLive'))?.val;
+                        return typeof value === 'string' && JSON.parse(value).live.totalPower === 25 &&
+                            (await readState('totalPower'))?.val === 25;
+                    }, 'Second poll did not publish the updated meter values');
+
+                    const liveState = await readState('snapshotLive');
+                    const frame = JSON.parse(liveState.val);
+                    assert.equal(liveState.ack, true);
+                    assert.equal(frame.baseTs, base.ts);
+                    assert.ok(frame.live.ts > frame.baseTs);
+                    assert.equal(frame.live.totalPower, 25);
+                    assert.equal(frame.live.devices[0].energyKWh, 42.125);
+                    const total = days => Object.values(days).reduce((sum, day) => sum + day.kWh, 0);
+                    assert.ok(Math.abs(total(frame.delta.daily.replace) - 0.125) < 1e-10);
+                    assert.equal((await readState('snapshot')).val, baseState.val);
+                    assert.equal((await readState('totalPower')).val, 25);
+                    assert.ok(Math.abs(total(JSON.parse((await readState('consumption')).val).days) - 0.125) < 1e-10);
+                } finally {
+                    await harness.stopAdapter();
+                }
+            });
+        });
     },
 });

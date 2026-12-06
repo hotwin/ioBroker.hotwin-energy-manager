@@ -3,9 +3,12 @@
 const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
 const { publishPeriods, publishMonthlyArchive } = require('./lib/period-totals');
 const MeasurementCache = require('./lib/measurement-cache');
+const SnapshotPublisher = require('./lib/snapshot');
 const utils = require('@iobroker/adapter-core');
 const accumulate = require('./lib/consumption');
+const { meterOverlap, measuredPower, roomContribution, meterLinkChoices, prefillMeterLinks } = require('./lib/meter-overlap');
 const readDevices = require('./lib/sources');
+const { detectedMeters, formatMeterCatalog, mergeDetectedMeters } = require('./lib/meter-catalog');
 const energyInsights = require('./lib/energy-insights');
 const costManager = require('./lib/cost-manager');
 const { priceSnapshot, normalizePriceFeed, normalizeEnergyCharts, marketFeed } = require('./lib/prices');
@@ -23,6 +26,7 @@ const historyStates = {
 
 const states = {
     snapshot: ['Energy snapshot', 'string', 'json'],
+    snapshotLive: ['Compact dashboard update', 'string', 'json'],
     todayEnergy: ['Energy today', 'number', 'value', 'kWh'],
     todayCost: ['Recorded variable cost today', 'number', 'value', 'EUR'],
     currentMarketPrice: ['Current market price', 'number', 'value', 'ct/kWh'],
@@ -44,12 +48,50 @@ class EnergyManager extends utils.Adapter {
     constructor(options = {}) {
         super({ ...options, name: 'hotwin-energy-manager' });
         this.measurements = new MeasurementCache(this);
+        this.snapshots = new SnapshotPublisher();
         this.on('objectChange', id => this.measurements.invalidate(id));
         this.on('stateChange', (id, state) => this.measurements.update(id, state));
+        this.catalogCache = new Map();
+        this.on('message', message => void this.onConfigMessage(message));
         this.on('ready', () => {
             this.pending = this.start().catch(error => this.log.error(String(error)));
         });
         this.on('unload', callback => void this.unloadAdapter().finally(callback));
+    }
+
+    getDetectedMeters(brand) {
+        const time = Date.now();
+        let entry = this.catalogCache.get(brand);
+        if (!entry || time >= entry.until) {
+            entry = { until: time + 60_000, result: detectedMeters(this, brand, this.catalogDevices || [])
+                .catch(() => null) };
+            this.catalogCache.set(brand, entry);
+        }
+        return entry.result;
+    }
+
+    async onConfigMessage(message) {
+        if (!message?.callback) return;
+        const reply = result => this.sendTo(message.from, message.command, result, message.callback);
+        if (message.command === 'listLinkableMeters') reply(this.linkableMeters || []);
+        if (message.command === 'prefillMeterLinks') {
+            if (this.catalogDevices && Array.isArray(message.message?.rows)) {
+                const catalog = await Promise.all(['shelly', 'tuya', 'zigbee'].map(brand => this.getDetectedMeters(brand)));
+                const selections = Array.isArray(message.message.selections) ? message.message.selections : [];
+                reply({ native: {
+                    meterOverlaps: prefillMeterLinks(this.catalogDevices, message.message.rows),
+                    detectedMeterSelections: mergeDetectedMeters(catalog.flatMap(rows => rows || []), selections),
+                } });
+            } else {
+                reply({});
+            }
+            return;
+        }
+        if (message.command !== 'meterCatalog') return;
+        const { brand } = message.message ?? {};
+        if (!['shelly', 'tuya', 'zigbee'].includes(brand)) return;
+        const rows = await this.getDetectedMeters(brand);
+        reply(rows ? formatMeterCatalog(rows, this.language) : 'Geräteliste gerade nicht verfügbar.');
     }
 
     async start() {
@@ -75,7 +117,6 @@ class EnergyManager extends utils.Adapter {
             .map(row => row.id.slice(this.namespace.length + 1))
             .filter(id => /^(devices|rooms)\.[a-f0-9]{24}$/.test(id))
             .map(id => [id, null]));
-        await this.subscribeForeignObjectsAsync('*');
         if (!this.stopping) await this.poll();
     }
 
@@ -105,6 +146,8 @@ class EnergyManager extends utils.Adapter {
         await this.pending;
         await this.dailyHistoryTask;
         await this.liveHistoryTask;
+        this.measurements.begin();
+        await this.measurements.finish().catch(() => {});
         await this.clearStatus().catch(() => {});
     }
 
@@ -155,9 +198,11 @@ class EnergyManager extends utils.Adapter {
         const day = ledger.deviceDays[ledger.day] || {};
         const roomTotals = new Map();
         for (const entry of Object.values(day)) {
+            const part = roomContribution(entry);
+            if (!part) continue;
             const totals = roomTotals.get(entry.room) || { energy: 0, cost: null };
-            totals.energy += entry.kWh;
-            if (entry.pricedKWh > 0) totals.cost = (totals.cost ?? 0) + entry.costEUR;
+            totals.energy += part.kWh;
+            if (part.pricedKWh > 0) totals.cost = (totals.cost ?? 0) + part.costEUR;
             roomTotals.set(entry.room, totals);
         }
 
@@ -241,30 +286,30 @@ class EnergyManager extends utils.Adapter {
             this.setStateChangedAsync('info.awattarAvailable', !externalPrices && !provider.zone && Boolean(currentPrice), true),
             this.setStateChangedAsync('info.marketPriceAvailable', Boolean(currentPrice), true),
         ]);
-        this.measurements.requested.clear();
-        const [devices, meter, solar] = await Promise.all([
+        this.measurements.begin();
+        const [rawDevices, meter, solar] = await Promise.all([
             readDevices(this.measurements),
             readDevices.readHouseMeter(this.measurements),
             readDevices.readSolar(this.measurements),
         ]);
         if (this.stopping) return;
-        const difference = meter && this.config.compareHousePower === true
-            ? await readDevices.unassignedPower(this.measurements, meter, devices, Date.now()) : null;
+        this.catalogDevices = rawDevices.map(({ name, room, exclude, powerId, meterId }) => ({ name, room, exclude, powerId, meterId }));
+        this.linkableMeters = meterLinkChoices(rawDevices, [
+            ...(Array.isArray(this.config.meterOverlaps) ? this.config.meterOverlaps : []),
+            ...(Array.isArray(this.config.meterDeviceNames) ? this.config.meterDeviceNames : [])
+                .map(row => ({ upstreamId: row?.meterId })),
+        ]);
+        const overlap = meterOverlap(rawDevices, this.config.meterOverlaps);
+        const overlapReady = !overlap.invalid.size && ![...overlap.parents.values()].includes(null);
+        const difference = meter && this.config.compareHousePower === true && overlapReady
+            ? await readDevices.unassignedPower(this.measurements, meter,
+                rawDevices.filter(device => !overlap.parents.has(device.id)), Date.now()) : null;
         await this.measurements.finish();
         const houseMeter = difference ? { ...meter, ...difference } : meter;
         if (this.stopping) return;
-        const rooms = new Map();
-        let totalPower = null;
-        for (const device of devices) {
-            const room = rooms.get(device.room) || { name: device.room, devices: 0, powerW: null };
-            room.devices++;
-            if (!device.exclude && Number.isFinite(device.powerW)) {
-                totalPower = (totalPower || 0) + device.powerW;
-                room.powerW = (room.powerW || 0) + device.powerW;
-            }
-            rooms.set(device.room, room);
-        }
-        const ledger = accumulate(this.ledger, devices, now, tariffCt, 'Europe/Berlin', currentPrice?.start_timestamp ?? null, currentPrice?.end_timestamp ?? null);
+        const { devices, rooms, totalPower } = measuredPower(rawDevices, overlap, Date.now());
+        const ledger = accumulate(this.ledger, devices, now, tariffCt, 'Europe/Berlin',
+            currentPrice?.start_timestamp ?? null, currentPrice?.end_timestamp ?? null, overlap);
         const priceHistory = new Map(Object.entries(this.ledger?.priceHistory || {}));
         for (const item of prices) {
             const key = String(item.start_timestamp);
@@ -272,7 +317,7 @@ class EnergyManager extends utils.Adapter {
         }
         const cutoff = now - 7 * 86400000;
         ledger.priceHistory = Object.fromEntries([...priceHistory].filter(([, item]) => item.end_timestamp > cutoff));
-        await this.setStateAsync('consumption', JSON.stringify(ledger), true);
+        await accumulate.writeLedger(this, this.ledger, ledger);
         this.ledger = ledger;
         const today = ledger.days[ledger.day];
         const show = (value, unit) => Number.isFinite(value) ? value.toFixed(2) + ' ' + unit : '–';
@@ -294,15 +339,16 @@ class EnergyManager extends utils.Adapter {
             displayTariff: show(tariffCt, 'ct/kWh'),
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
-            snapshot: JSON.stringify({ ts: now, version, devices, houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
-                prices: prices.filter(item => item.end_timestamp > now),
-                insights, costs,
-                monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
-                priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] }),
         };
-        // The snapshot timestamp is a heartbeat; other display states need only change writes.
-        await Promise.all(Object.entries(display).map(([id, value]) => id === 'snapshot'
-            ? this.setStateAsync(id, value, true) : this.setStateChangedAsync(id, value, true)));
+        const snapshot = { ts: now, version, devices: accumulate.withMeterDiagnostics(devices, ledger),
+            houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
+            prices: prices.filter(item => item.end_timestamp > now), insights, costs,
+            monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
+            priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] };
+        await Promise.all([
+            this.snapshots.write(this, snapshot),
+            ...Object.entries(display).map(([id, value]) => this.setStateChangedAsync(id, value, true)),
+        ]);
         const liveValues = await this.publishHistory(devices, rooms, ledger);
         const target = Object.hasOwn(this.config, 'storageInstance') ? this.config.storageInstance : 'history.0';
         if (typeof target !== 'string' || !/^(history|influxdb|sql)\.\d+$/.test(target) || this.stopping) return;

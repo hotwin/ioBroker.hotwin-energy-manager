@@ -25,17 +25,51 @@ test('native settings tabs preserve unique configuration fields and translated l
  assert.equal(config.type, 'tabs');
  const fields = Object.values(config.items).flatMap(panel => {
   assert.equal(panel.type, 'panel');
-  return Object.entries(panel.items).filter(([, item]) => item.type !== 'header').map(([key]) => key);
+  return Object.entries(panel.items).filter(([key, item]) => item.type !== 'header' && !key.startsWith('_')).map(([key]) => key);
  });
  assert.equal(new Set(fields).size, fields.length);
- assert.deepEqual(fields.sort(), ["advanceMonthly","autoShelly","baseMonthly","batterySocId","compareHousePower","concessionCt","contractStart","electricityTaxCt","feedInPowerId","houseEnergyId","housePowerId","leviesCt","marketPriceSource","marketPriceStateId","markupCt","meterAnnual","networkCt","solarPowerId","sources","storageInstance","tariffConfigured","vatPercent"]);
+ const compactUpdates = config.items.storage.items.compactDashboardUpdates;
+ for (const size of ['xs', 'sm', 'md', 'lg', 'xl']) {
+  assert.ok(Number.isInteger(compactUpdates[size]) && compactUpdates[size] >= 1 && compactUpdates[size] <= 12, size);
+ }
+ assert.deepEqual(fields.sort(), ["advanceMonthly","autoShelly","baseMonthly","batterySocId","compactDashboardUpdates","compareHousePower","concessionCt","contractStart","detectedMeterSelections","electricityTaxCt","energyMaxGrossCt","energyMinGrossCt","feedInPowerId","houseEnergyId","housePowerId","leviesCt","marketMarkupPercent","marketPriceSource","marketPriceStateId","markupCt","meterAnnual","meterDeviceNames","meterOverlaps","networkCt","provider","solarPowerId","sources","storageInstance","tariffConfigured","tariffFormula","tariffName","vatPercent"]);
  for (const lang of fs.readdirSync(path.join(root, 'admin', 'i18n'))) {
   const translations = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'i18n', lang, 'translations.json'), 'utf8'));
   for (const panel of Object.values(config.items)) {
    assert.ok(translations[panel.label], lang + ': ' + panel.label);
    for (const item of Object.values(panel.items)) {
     if (item.type === 'header') assert.ok(translations[item.text], lang + ': ' + item.text);
+    if (['compactDashboardUpdates', 'meterOverlaps', 'meterDeviceNames', 'detectedSelections'].includes(item.label)) {
+     assert.ok(translations[item.label], lang + ': ' + item.label);
+     assert.ok(translations[item.help], lang + ': ' + item.help);
+     for (const column of item.items || []) assert.ok(translations[column.title], lang + ': ' + column.title);
+    }
    }
   }
  }
+});
+
+test('device settings use name-based Admin pickers and explicitly load an editable draft', () => {
+ const config = require('../admin/jsonConfig.json').items.devices.items;
+ assert.equal(io.common.messagebox, true);
+ assert.equal(config._prefillMeterLinks.useNative, true);
+ assert.equal(config._prefillMeterLinks.command, 'prefillMeterLinks');
+ assert.deepEqual(config.meterOverlaps.items.slice(0, 2).map(item => [item.type, item.command, item.freeSolo]), [
+  ['autocompleteSendTo', 'listLinkableMeters', false], ['autocompleteSendTo', 'listLinkableMeters', false],
+ ]);
+ assert.equal(config.meterOverlaps.items.slice(2).every(item => item.readOnly), true);
+ for (const brand of ['Shelly', 'Zigbee', 'Tuya']) assert.equal(config['_meterCatalog' + brand].type, 'textSendTo');
+ assert.ok(!fs.readFileSync(path.join(root, 'admin', 'tab.html'), 'utf8').includes('aliasDialog'));
+});
+
+test('all contract edits live in instance settings and use unchanged native keys', () => {
+ const config = require('../admin/jsonConfig.json').items.tariff.items;
+ for (const key of ['provider','tariffName','contractStart','tariffFormula','baseMonthly','meterAnnual','markupCt',
+  'networkCt','electricityTaxCt','concessionCt','leviesCt','vatPercent','advanceMonthly',
+  'marketMarkupPercent','energyMinGrossCt','energyMaxGrossCt','tariffConfigured']) {
+  assert.ok(config[key], key);
+  assert.ok(Object.hasOwn(io.native, key), key);
+ }
+ assert.ok(!fs.readFileSync(path.join(root, 'admin', 'tab.html'), 'utf8').includes('contractForm'));
+ assert.ok(!fs.readFileSync(path.join(root, 'admin', 'dashboard.js'), 'utf8').includes('extendObject'));
 });
