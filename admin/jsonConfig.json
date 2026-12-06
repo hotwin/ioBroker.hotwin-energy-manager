@@ -2,123 +2,24 @@
     "type": "tabs",
     "i18n": true,
     "items": {
-        "storage": {
-            "type": "panel",
-            "label": "settings_storage",
-            "items": {
-                "storageInstance": {
-                    "type": "instance",
-                    "adapter": "",
-                    "adapters": [
-                        "history",
-                        "influxdb",
-                        "sql"
-                    ],
-                    "allowDeactivate": true,
-                    "label": "storageInstance",
-                    "help": "storageInstanceHelp",
-                    "xs": 12,
-                    "md": 8,
-                    "sm": 12,
-                    "lg": 8,
-                    "xl": 8
-                },
-                "compactDashboardUpdates": {
-                    "type": "checkbox",
-                    "label": "compactDashboardUpdates",
-                    "help": "compactDashboardUpdatesHelp",
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 8,
-                    "lg": 8,
-                    "xl": 8
-                }
-            }
-        },
-        "measurement": {
-            "type": "panel",
-            "label": "settings_measurement",
-            "items": {
-                "mainMeterHeading": {
-                    "type": "header",
-                    "text": "mainMeterHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "housePowerId": {
-                    "type": "objectId",
-                    "label": "housePowerId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "houseEnergyId": {
-                    "type": "objectId",
-                    "label": "houseEnergyId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "compareHousePower": {
-                    "type": "checkbox",
-                    "label": "compareHousePower",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "solarSettingsHeading": {
-                    "type": "header",
-                    "text": "solarSettingsHeading",
-                    "size": 4,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "solarPowerId": {
-                    "type": "objectId",
-                    "label": "solarPowerId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "feedInPowerId": {
-                    "type": "objectId",
-                    "label": "feedInPowerId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                },
-                "batterySocId": {
-                    "type": "objectId",
-                    "label": "batterySocId",
-                    "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
-                }
-            }
-        },
         "devices": {
             "type": "panel",
             "label": "settings_devices",
             "items": {
+                "_meterStudio": {
+                    "type": "staticLink",
+                    "label": "meterStudioOpen",
+                    "href": "./adapter/hotwin-energy-manager/meter-settings.html",
+                    "target": "_blank",
+                    "button": true,
+                    "variant": "contained",
+                    "icon": "settings",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "discoveryHeading": {
                     "type": "header",
                     "text": "discoveryHeading",
@@ -170,7 +71,7 @@
                     "label": "meterFillAction",
                     "command": "prefillMeterLinks",
                     "icon": "search",
-                    "variant": "contained",
+                    "variant": "outlined",
                     "useNative": true,
                     "showProcess": true,
                     "timeout": 5000,
@@ -242,7 +143,13 @@
                     "lg": 12,
                     "xl": 12,
                     "compact": true
-                },
+                }
+            }
+        },
+        "meterConnections": {
+            "type": "panel",
+            "label": "meterConnectionsTab",
+            "items": {
                 "meterOverlapsHeading": {
                     "type": "header",
                     "text": "meterOverlapsHeading",
@@ -678,6 +585,119 @@
                     "md": 6,
                     "lg": 6,
                     "xl": 6
+                }
+            }
+        },
+        "measurement": {
+            "type": "panel",
+            "label": "settings_measurement",
+            "items": {
+                "mainMeterHeading": {
+                    "type": "header",
+                    "text": "mainMeterHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "housePowerId": {
+                    "type": "objectId",
+                    "label": "housePowerId",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "houseEnergyId": {
+                    "type": "objectId",
+                    "label": "houseEnergyId",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "compareHousePower": {
+                    "type": "checkbox",
+                    "label": "compareHousePower",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "solarSettingsHeading": {
+                    "type": "header",
+                    "text": "solarSettingsHeading",
+                    "size": 4,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "solarPowerId": {
+                    "type": "objectId",
+                    "label": "solarPowerId",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "feedInPowerId": {
+                    "type": "objectId",
+                    "label": "feedInPowerId",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "batterySocId": {
+                    "type": "objectId",
+                    "label": "batterySocId",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                }
+            }
+        },
+        "storage": {
+            "type": "panel",
+            "label": "settings_storage",
+            "items": {
+                "storageInstance": {
+                    "type": "instance",
+                    "adapter": "",
+                    "adapters": [
+                        "history",
+                        "influxdb",
+                        "sql"
+                    ],
+                    "allowDeactivate": true,
+                    "label": "storageInstance",
+                    "help": "storageInstanceHelp",
+                    "xs": 12,
+                    "md": 8,
+                    "sm": 12,
+                    "lg": 8,
+                    "xl": 8
+                },
+                "compactDashboardUpdates": {
+                    "type": "checkbox",
+                    "label": "compactDashboardUpdates",
+                    "help": "compactDashboardUpdatesHelp",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 8,
+                    "lg": 8,
+                    "xl": 8
                 }
             }
         },

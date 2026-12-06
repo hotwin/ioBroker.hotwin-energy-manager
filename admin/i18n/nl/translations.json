@@ -33,7 +33,7 @@
   "source_unit": "Eenheid van de energiemeter",
   "source_exclude": "Uitsluiten van totalen",
   "settings_measurement": "Meting en hoofdmeter",
-  "settings_devices": "Apparaten en datapunten",
+  "settings_devices": "Meters",
   "settings_tariff": "Tariff & contract",
   "settings_fixedCosts": "Vaste kosten en voorschotten",
   "solarPowerId": "Solar generation power",
@@ -81,5 +81,7 @@
   "meterTechnicalTab": "Meter details",
   "autoTuya": "Include Tuya meters",
   "autoZigbee": "Include Zigbee / Zigbee2MQTT meters",
-  "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed."
+  "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed.",
+  "meterStudioOpen": "Open modern meter settings",
+  "meterConnectionsTab": "Links & names"
 }

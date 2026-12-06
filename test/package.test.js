@@ -54,10 +54,11 @@ test('device settings use name-based Admin pickers and explicitly load an editab
  assert.equal(io.common.messagebox, true);
  assert.equal(config._prefillMeterLinks.useNative, true);
  assert.equal(config._prefillMeterLinks.command, 'prefillMeterLinks');
- assert.deepEqual(config.meterOverlaps.items.slice(0, 2).map(item => [item.type, item.command, item.freeSolo]), [
+ const links = require('../admin/jsonConfig.json').items.meterConnections.items.meterOverlaps;
+ assert.deepEqual(links.items.slice(0, 2).map(item => [item.type, item.command, item.freeSolo]), [
   ['autocompleteSendTo', 'listLinkableMeters', false], ['autocompleteSendTo', 'listLinkableMeters', false],
  ]);
- assert.equal(config.meterOverlaps.items.length, 2);
+ assert.equal(links.items.length, 2);
  const table = config.detectedMeterSelections;
  assert.deepEqual(table.items.map(item => item.attr), ['name', 'room', 'brand', 'enabled']);
  assert.ok(table.items.slice(0, 3).every(item => item.filter && item.readOnly));

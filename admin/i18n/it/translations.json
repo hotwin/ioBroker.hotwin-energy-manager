@@ -33,7 +33,7 @@
   "source_unit": "Unità del contatore di energia",
   "source_exclude": "Escludi dai totali",
   "settings_measurement": "Misurazione e contatore principale",
-  "settings_devices": "Dispositivi e punti dati",
+  "settings_devices": "Meters",
   "settings_tariff": "Tariff & contract",
   "settings_fixedCosts": "Costi fissi e acconti",
   "solarPowerId": "Solar generation power",
@@ -81,5 +81,7 @@
   "meterTechnicalTab": "Meter details",
   "autoTuya": "Include Tuya meters",
   "autoZigbee": "Include Zigbee / Zigbee2MQTT meters",
-  "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed."
+  "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed.",
+  "meterStudioOpen": "Open modern meter settings",
+  "meterConnectionsTab": "Links & names"
 }

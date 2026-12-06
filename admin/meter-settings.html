@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy Manager · Geräte</title>
+  <link rel="stylesheet" href="meter-settings.css">
+  <script src="../../_socket/info.js" defer></script>
+  <script src="../../lib/js/socket.io.js" defer></script>
+  <script src="meter-settings.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="brand"><img src="energy-manager.png" width="48" height="48" alt=""><span>ENERGY MANAGER</span></div>
+      <h1 id="pageTitle">Geräte-Übersicht</h1>
+      <p id="subtitle">Messgeräte finden, ordnen und verbinden.</p>
+      <label id="instanceLabel" hidden><span id="instanceText">Instanz</span> <select id="instance"></select></label>
+    </header>
+    <section class="workspace" aria-labelledby="pageTitle">
+      <nav aria-label="Ansichten" id="tabs">
+        <button type="button" data-tab="devices" aria-pressed="true" id="tabDevices">Geräte</button>
+        <button type="button" data-tab="links" aria-pressed="false" id="tabLinks">Steckdosen zuordnen</button>
+        <button type="button" data-tab="details" aria-pressed="false" id="tabDetails">Datenpunkte</button>
+      </nav>
+      <div class="toolbar">
+        <input id="filter" type="search" aria-label="Geräte suchen" placeholder="Name, Raum oder Hersteller …">
+        <button type="button" class="secondary" id="refresh" disabled>Geräte neu laden</button>
+      </div>
+      <div id="body"></div>
+      <footer>
+        <p id="status" role="status">Verbinde mit ioBroker …</p>
+        <button type="button" id="save" disabled>Änderungen speichern</button>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

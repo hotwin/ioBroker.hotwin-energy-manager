@@ -33,7 +33,7 @@
   "source_unit": "Einheit des Energiezählers",
   "source_exclude": "Von Summen ausschließen",
   "settings_measurement": "Messung & Hauptzähler",
-  "settings_devices": "Geräte & Datenpunkte",
+  "settings_devices": "Geräte",
   "settings_tariff": "Tarif & Vertrag",
   "settings_fixedCosts": "Fixkosten & Abschläge",
   "solarPowerId": "PV-Erzeugungsleistung",
@@ -81,5 +81,7 @@
   "meterTechnicalTab": "Datenpunktdetails",
   "autoTuya": "Tuya anzeigen und mitzählen",
   "autoZigbee": "Zigbee / Zigbee2MQTT anzeigen und mitzählen",
-  "autoDetectionNote": "Ohne Haken werden die Geräte dieses Herstellers ausgeblendet und nicht mehr mitgerechnet, auch bei Einzelauswahl oder „Strommessung“. Andere Hersteller, die ioBroker-Aufzählung und bisherige Verläufe bleiben unverändert."
+  "autoDetectionNote": "Ohne Haken werden die Geräte dieses Herstellers ausgeblendet und nicht mehr mitgerechnet, auch bei Einzelauswahl oder „Strommessung“. Andere Hersteller, die ioBroker-Aufzählung und bisherige Verläufe bleiben unverändert.",
+  "meterStudioOpen": "Moderne Geräteansicht öffnen",
+  "meterConnectionsTab": "Zuordnung & Namen"
 }
