@@ -31,6 +31,7 @@
         msg(tr('Änderungen erst mit „Speichern“ übernehmen.','Use Save to apply changes.'));
     };
     const brands = [['shelly','Shelly'],['tuya','Tuya'],['zigbee','Zigbee / Zigbee2MQTT']];
+    const expandedCatalog = { meters:new Set(), points:new Set() };
     const sections = [
         ['devices','01','Geräte','Meters','Hersteller auswählen und Messgeräte finden.','Choose brands and find meters.'],
         ['meterConnections','02','Zuordnung & Namen','Links & names','Steckdosenketten und eigene Namen verwalten.','Organize outlet links and display names.'],
@@ -190,7 +191,17 @@
                 [r.name,r.room,name].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()));
             if (!filtered.length) continue;
             heading ||= true;
-            const grid=n('div',null,'stack');card.append(n('h2',name),grid);
+            const expanded=expandedCatalog[technical?'points':'meters'];
+            const group=n('details',null,'maker-group');
+            const title=n('summary',null,'maker-summary');
+            title.append(n('strong',name),n('span',String(filtered.length),'maker-count'));
+            const grid=n('div',null,'stack');
+            group.open=Boolean(search.trim()) || expanded.has(brand);
+            group.addEventListener('toggle',()=>{
+                if(search.trim() || !group.isConnected)return;
+                if(group.open)expanded.add(brand);else expanded.delete(brand);
+            });
+            group.append(title,grid);card.append(group);
             for (const row of filtered) {
                 const tile=n('div',null,'row');const nameBox=n('div',null,'name');
                 nameBox.append(n('strong',row.name || t('meterDeviceChoice')),n('small',row.room || tr('Ohne Raum','No room')));
