@@ -78,5 +78,8 @@
   "detectedSelectionsHelp": "Nach Name, Raum oder Hersteller filtern. Zum Aufnehmen „Einbeziehen“ anhaken und speichern. Bereits automatisch oder manuell eingebundene Geräte bleiben aktiv. Für eine neue Steckdosenzuordnung nach dem Speichern die Liste erneut laden.",
   "detectedInclude": "Einbeziehen",
   "detectedBrand": "Hersteller / Funk",
-  "meterTechnicalTab": "Datenpunktdetails"
+  "meterTechnicalTab": "Datenpunktdetails",
+  "autoTuya": "Tuya automatisch erkennen und einbeziehen",
+  "autoZigbee": "Zigbee / Zigbee2MQTT automatisch erkennen und einbeziehen",
+  "autoDetectionNote": "Nach dem Ausschalten und Speichern verschwinden nur die über den Schalter hinzugefügten Geräte. Einzelauswahl, manuelle Quellen und die Gruppe „Strommessung“ bleiben aktiv. Der Verlauf bleibt erhalten."
 }

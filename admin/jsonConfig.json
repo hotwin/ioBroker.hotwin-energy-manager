@@ -133,10 +133,37 @@
                     "type": "checkbox",
                     "label": "autoShelly",
                     "xs": 12,
-                    "sm": 6,
-                    "md": 6,
-                    "lg": 6,
-                    "xl": 6
+                    "sm": 4,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "autoTuya": {
+                    "type": "checkbox",
+                    "label": "autoTuya",
+                    "xs": 12,
+                    "sm": 4,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "autoZigbee": {
+                    "type": "checkbox",
+                    "label": "autoZigbee",
+                    "xs": 12,
+                    "sm": 4,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_autoDetectionNote": {
+                    "type": "staticText",
+                    "text": "autoDetectionNote",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
                 },
                 "_prefillMeterLinks": {
                     "type": "sendTo",

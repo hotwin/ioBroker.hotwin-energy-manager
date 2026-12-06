@@ -78,5 +78,8 @@
   "detectedSelectionsHelp": "Filter by name, room or brand. Check Include and save to add a meter. Existing automatic and manual sources stay active. Reload after saving to link a connected outlet.",
   "detectedInclude": "Include",
   "detectedBrand": "Brand / protocol",
-  "meterTechnicalTab": "Meter details"
+  "meterTechnicalTab": "Meter details",
+  "autoTuya": "Automatically include Tuya",
+  "autoZigbee": "Automatically include Zigbee / Zigbee2MQTT",
+  "autoDetectionNote": "Switching off a brand removes only meters included by that switch after saving. Individually selected, manually configured and enum meters stay active. History is kept."
 }

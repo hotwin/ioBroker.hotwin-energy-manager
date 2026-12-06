@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.2-overlap.4",
+        "version": "0.6.2-overlap.5",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -130,6 +130,8 @@
         "houseEnergyId": "",
         "compareHousePower": false,
         "autoShelly": true,
+    "autoTuya": false,
+    "autoZigbee": false,
         "baseMonthly": null,
         "meterAnnual": null,
         "electricityTaxCt": null,

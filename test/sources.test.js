@@ -352,3 +352,44 @@ test('explicit manual cross-channel and energy-only selections do not receive in
     assert.equal(devices.find(item => item.id === first + '.Power').meterId, second + '.Energy');
     assert.equal(devices.find(item => item.id === third + '.Energy').powerId, undefined);
 });
+
+test('Tuya and Zigbee automatic options are independent and removing them keeps explicit devices', async () => {
+    const state = (name, unit) => ({ type: 'state', common: { name, type: 'number', unit, read: true, write: false } });
+    const tuya = 'tuya.0.switch.19';
+    const zigbee = 'zigbee2mqtt.0.outlet.load_power';
+    const zigbeeEnergy = 'zigbee2mqtt.0.outlet.energy';
+    const manual = 'manual.0.meter.power';
+    const objects = {
+        [tuya]: state('cur_power', 'W'),
+        [zigbee]: state('Load power', 'W'),
+        [zigbeeEnergy]: state('Energy', 'kWh'),
+        [manual]: state('Power', 'W'),
+        'zigbee.0.unwanted.max_power': state('Rated power', 'W'),
+    };
+    const queries = [];
+    const adapter = {
+        config: { autoShelly: false, sources: [{ powerId: manual }] },
+        getForeignObjectAsync: async id => objects[id],
+        getForeignObjectsAsync: async (pattern, type) => {
+            queries.push(pattern);
+            return Object.fromEntries(Object.entries(objects).filter(([id, value]) =>
+                id.startsWith(pattern.slice(0, -1)) && value.type === type));
+        },
+        getForeignStateAsync: async id => ({ val: id === zigbeeEnergy ? 12 : 37 }),
+    };
+    const powerIds = devices => devices.map(d => d.powerId).sort();
+    assert.deepEqual(powerIds(await readDevices(adapter)), [manual]);
+    assert.deepEqual(queries, ['enum.*']);
+    adapter.config.autoTuya = true;
+    assert.deepEqual(powerIds(await readDevices(adapter)), [manual, tuya]);
+    adapter.config.autoZigbee = true;
+    const all = await readDevices(adapter);
+    assert.deepEqual(powerIds(all), [manual, tuya, zigbee]);
+    assert.equal(all.find(d => d.powerId === zigbee).energyKWh, 12);
+    adapter.config.detectedMeterSelections = [{ enabled: true, brand: 'zigbee', powerId: zigbee }];
+    adapter.config.autoTuya = false;
+    adapter.config.autoZigbee = false;
+    assert.deepEqual(powerIds(await readDevices(adapter)), [manual, zigbee]);
+    adapter.config.detectedMeterSelections = [];
+    assert.deepEqual(powerIds(await readDevices(adapter)), [manual]);
+});
