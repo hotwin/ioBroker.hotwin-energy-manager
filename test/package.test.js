@@ -107,5 +107,12 @@ test('settings footer mirrors the dashboard support destinations', () => {
   html.split('<footer class="project-footer">')[1].split('</footer>')[0].matchAll(/href="([^"]+)"/g),
   match => match[1]);
  assert.deepEqual(links(admin), links(dashboard));
- assert.equal(links(admin).length, 4);
+ assert.deepEqual(links(admin), [
+  'https://boettcher-services.duckdns.org/',
+  'https://github.com/hotwin/ioBroker.hotwin-energy-manager',
+  'https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues',
+  'https://github.com/hotwin/ioBroker.hotwin-energy-manager/releases',
+ ]);
+ const web = fs.readFileSync(path.join(root,'www','index.html'),'utf8');
+ assert.deepEqual(links(web), links(dashboard));
 });
