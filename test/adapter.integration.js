@@ -272,7 +272,8 @@ tests.integration(path.join(__dirname, '..'), {
                     { brand: 'zigbee', powerId: fixture[1][0], enabled: true },
                 ];
                 await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
-                    marketPriceSource: 'state', storageInstance: '', autoShelly: false, housePowerId: '', houseEnergyId: '',
+                    marketPriceSource: 'state', storageInstance: '', autoShelly: false, autoTuya: null, autoZigbee: null,
+                    housePowerId: '', houseEnergyId: '',
                     sources: [], meterOverlaps: [], detectedMeterSelections: selection,
                 } });
                 for (const [id, unit, value, name] of fixture) {
@@ -297,6 +298,37 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.equal(measured.totalPower, 175);
                     assert.equal(measured.devices.find(device => device.powerId === fixture[1][0]).energyKWh, 32);
                     assert.equal(measured.devices.some(device => device.powerId === fixture[0][0]), true);
+                } finally {
+                    await harness.stopAdapter();
+                }
+            });
+            it('hides manufacturer meters even if they are in Strommessung', async function () {
+                this.timeout(35000);
+                const harness = getHarness();
+                const ids = ['shelly.0.fixture.Power', 'tuya.0.fixture.19', 'zigbee2mqtt.0.fixture.load_power',
+                    'testmeter.0.fixture.power'];
+                const enumId = 'enum.functions.strommessung';
+                await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
+                    marketPriceSource: 'state', storageInstance: '', autoShelly: false, autoTuya: false, autoZigbee: false,
+                    housePowerId: '', houseEnergyId: '', sources: [], meterOverlaps: [], detectedMeterSelections: [],
+                } });
+                for (const id of ids) {
+                    await harness.objects.setObjectAsync(id, { type: 'state',
+                        common: { name: id, type: 'number', role: 'value.power', unit: 'W', read: true, write: false },
+                        native: {},
+                    });
+                    await harness.states.setStateAsync(id, { val: 50, ack: true });
+                }
+                await harness.objects.setObjectAsync(enumId, {
+                    type: 'enum', common: { name: 'Strommessung', members: ids }, native: {},
+                });
+                try {
+                    await harness.startAdapterAndWait(true);
+                    const stored = await harness.states.getStateAsync('hotwin-energy-manager.0.snapshot');
+                    const snapshot = JSON.parse(stored.val);
+                    assert.deepEqual(snapshot.devices.map(device => device.powerId), [ids[3]]);
+                    assert.equal(snapshot.totalPower, 50);
+                    assert.deepEqual((await harness.objects.getObjectAsync(enumId)).common.members, ids);
                 } finally {
                     await harness.stopAdapter();
                 }

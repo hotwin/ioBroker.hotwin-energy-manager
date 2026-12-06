@@ -65,7 +65,7 @@ test('keeps live power and aliases distinct for identically named channels in on
         [second + '.Power']: measurement('kW'),
     };
     const values = { [first + '.Power']: 247, [second + '.Power']: 1.25 };
-    const config = { autoShelly: false, deviceAliases: { ['meter:' + first + '.Power']: 'Laundry' } };
+    const config = { autoShelly: true, deviceAliases: { ['meter:' + first + '.Power']: 'Laundry' } };
     const discover = () => readDevices({
         config: JSON.parse(JSON.stringify(config)),
         getForeignObjectAsync: async id => objects[id],
@@ -245,7 +245,7 @@ test('missing Shelly import meter does not treat returned energy or an alias of 
     strip.members.length = 0;
     assert.equal((await strip.read()).find(meter => meter.id === relay).meterId, undefined);
     strip.members.push(strip.device, 'alias.0.export.total');
-    strip.adapter.config.autoShelly = false;
+    strip.adapter.config.autoShelly = true;
     const discovered = await strip.read();
     assert.equal(discovered.length, 4);
     assert.equal(discovered.find(meter => meter.id === relay).powerW, 8.7);
@@ -324,7 +324,10 @@ test('inference never uses an excluded, manually claimed, non-native, or main me
     const excluded = await probe('excluded power', ({ strip }) => { strip.adapter.config.sources[0].exclude = true; });
     assert.equal(excluded.find(item => item.exclude).energyKWh, null);
     await probe('house energy alias', ({ strip, manualEnergy }) => { strip.adapter.config.houseEnergyId = manualEnergy; });
-    await probe('explicit auto off, including enum-selected Shelly', ({ strip }) => { strip.adapter.config.autoShelly = false; });
+    const switchedOff = shellyStrip();
+    switchedOff.adapter.config.autoShelly = false;
+    switchedOff.adapter.config.sources = [{ powerId: switchedOff.relays[0] + '.Power' }];
+    assert.deepEqual(await switchedOff.read(), []);
     await probe('missing import counter', ({ strip, energyId }) => { delete strip.objects[energyId]; });
     await probe('unreadable import counter', ({ strip, energyId }) => { strip.objects[energyId].common.read = false; });
     await probe('alias to export counter', ({ strip, energyId }) => {
@@ -353,7 +356,7 @@ test('explicit manual cross-channel and energy-only selections do not receive in
     assert.equal(devices.find(item => item.id === third + '.Energy').powerId, undefined);
 });
 
-test('Tuya and Zigbee automatic options are independent and removing them keeps explicit devices', async () => {
+test('Tuya and Zigbee switches independently hide assigned devices of those brands', async () => {
     const state = (name, unit) => ({ type: 'state', common: { name, type: 'number', unit, read: true, write: false } });
     const tuya = 'tuya.0.switch.19';
     const zigbee = 'zigbee2mqtt.0.outlet.load_power';
@@ -386,10 +389,15 @@ test('Tuya and Zigbee automatic options are independent and removing them keeps 
     const all = await readDevices(adapter);
     assert.deepEqual(powerIds(all), [manual, tuya, zigbee]);
     assert.equal(all.find(d => d.powerId === zigbee).energyKWh, 12);
+    const alias = 'alias.0.room.heater';
+    objects[alias] = { type: 'state', common: { type: 'number', unit: 'W', alias: { id: zigbee } } };
+    objects['enum.functions.strommessung'] = { type: 'enum', common: { name: 'Strommessung', members: [tuya, zigbee, alias] } };
+    adapter.config.sources.push({ powerId: alias });
     adapter.config.detectedMeterSelections = [{ enabled: true, brand: 'zigbee', powerId: zigbee }];
     adapter.config.autoTuya = false;
     adapter.config.autoZigbee = false;
-    assert.deepEqual(powerIds(await readDevices(adapter)), [manual, zigbee]);
-    adapter.config.detectedMeterSelections = [];
     assert.deepEqual(powerIds(await readDevices(adapter)), [manual]);
+    assert.deepEqual(objects['enum.functions.strommessung'].common.members, [tuya, zigbee, alias]);
+    adapter.config.autoZigbee = true;
+    assert.deepEqual(powerIds(await readDevices(adapter)), [alias, manual]);
 });

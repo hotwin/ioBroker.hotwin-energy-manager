@@ -12,7 +12,7 @@
   "tariffConfigured": "Zweryfikowane składniki taryfy",
   "markupCt": "Pozostałe dopłaty netto bez kwot wpisanych osobno (ct/kWh)",
   "vatPercent": "VAT (%)",
-  "autoShelly": "Automatycznie wykrywaj urządzenia Shelly",
+  "autoShelly": "Include Shelly meters",
   "housePowerId": "Licznik główny: bieżąca moc (W lub kW)",
   "houseEnergyId": "Licznik główny: stan licznika (Wh lub kWh)",
   "compareHousePower": "Pokaż nieprzypisaną moc. Uwzględnione liczniki są za licznikiem głównym i nie mierzą tych samych obwodów.",
@@ -75,11 +75,11 @@
   "contractInvalidLimit": "The maximum must be at least the minimum.",
   "detectedSelectionHeading": "Choose detected meters",
   "detectedSelections": "Detected meters",
-  "detectedSelectionsHelp": "Filter by name, room or brand. Check Include and save to add a meter. Existing automatic and manual sources stay active. Reload after saving to link a connected outlet.",
+  "detectedSelectionsHelp": "Filter by name, room or brand. The brand switch overrides selection while it is off. Reload the list after saving to set up a linked outlet.",
   "detectedInclude": "Include",
   "detectedBrand": "Brand / protocol",
   "meterTechnicalTab": "Meter details",
-  "autoTuya": "Automatically include Tuya",
-  "autoZigbee": "Automatically include Zigbee / Zigbee2MQTT",
-  "autoDetectionNote": "Switching off a brand removes only meters included by that switch after saving. Individually selected, manually configured and enum meters stay active. History is kept."
+  "autoTuya": "Include Tuya meters",
+  "autoZigbee": "Include Zigbee / Zigbee2MQTT meters",
+  "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed."
 }

@@ -12,7 +12,7 @@
   "tariffConfigured": "Tarifbestandteile geprüft",
   "markupCt": "Weitere Netto-Aufschläge, ohne separat erfasste Beträge (ct/kWh)",
   "vatPercent": "Mehrwertsteuer (%)",
-  "autoShelly": "Shelly automatisch erkennen",
+  "autoShelly": "Shelly anzeigen und mitzählen",
   "housePowerId": "Hausstromzähler: aktuelle Leistung (W oder kW)",
   "houseEnergyId": "Hausstromzähler: Zählerstand (Wh oder kWh)",
   "compareHousePower": "Nicht zugeordnete Leistung anzeigen. Die einbezogenen Messstellen liegen hinter dem Hauptzähler und überschneiden sich nicht.",
@@ -75,11 +75,11 @@
   "contractInvalidLimit": "Der Höchstpreis muss mindestens so hoch wie der Mindestpreis sein.",
   "detectedSelectionHeading": "Erkannte Messgeräte auswählen",
   "detectedSelections": "Gefundene Messgeräte",
-  "detectedSelectionsHelp": "Nach Name, Raum oder Hersteller filtern. Zum Aufnehmen „Einbeziehen“ anhaken und speichern. Bereits automatisch oder manuell eingebundene Geräte bleiben aktiv. Für eine neue Steckdosenzuordnung nach dem Speichern die Liste erneut laden.",
+  "detectedSelectionsHelp": "Nach Name, Raum oder Hersteller filtern. Ist der Herstellerschalter aus, wird auch eine Einzelauswahl nicht mitgerechnet. Für eine neue Steckdosenzuordnung nach dem Speichern die Liste erneut laden.",
   "detectedInclude": "Einbeziehen",
   "detectedBrand": "Hersteller / Funk",
   "meterTechnicalTab": "Datenpunktdetails",
-  "autoTuya": "Tuya automatisch erkennen und einbeziehen",
-  "autoZigbee": "Zigbee / Zigbee2MQTT automatisch erkennen und einbeziehen",
-  "autoDetectionNote": "Nach dem Ausschalten und Speichern verschwinden nur die über den Schalter hinzugefügten Geräte. Einzelauswahl, manuelle Quellen und die Gruppe „Strommessung“ bleiben aktiv. Der Verlauf bleibt erhalten."
+  "autoTuya": "Tuya anzeigen und mitzählen",
+  "autoZigbee": "Zigbee / Zigbee2MQTT anzeigen und mitzählen",
+  "autoDetectionNote": "Ohne Haken werden die Geräte dieses Herstellers ausgeblendet und nicht mehr mitgerechnet, auch bei Einzelauswahl oder „Strommessung“. Andere Hersteller, die ioBroker-Aufzählung und bisherige Verläufe bleiben unverändert."
 }
