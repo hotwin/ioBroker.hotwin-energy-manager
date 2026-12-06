@@ -1,7 +1,7 @@
 {
   "meterOverlapsHeading": "Compteurs en cascade",
   "meterOverlaps": "Meter connections",
-  "meterOverlapsHelp": "Load the detected devices, then choose a parent only for a meter plugged into another meter. Leave “Plugged into” blank for standalone meters. Start the adapter to load the list.",
+  "meterOverlapsHelp": "Select both meters to open the next row. Incomplete rows are not saved.",
   "meterUpstream": "Plugged into",
   "meterDownstream": "Downstream meter",
   "compactDashboardUpdates": "Mises à jour compactes du tableau de bord",

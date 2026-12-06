@@ -99,3 +99,13 @@ test('the default instance config is the Energy Manager HTML with ioBroker save 
  const js = fs.readFileSync(path.join(root,'admin','instance-settings.js'),'utf8');
  assert.ok(js.includes('window.load =') && js.includes('window.save ='));
 });
+
+test('settings footer mirrors the dashboard support destinations', () => {
+ const admin = fs.readFileSync(path.join(root,'admin','index.html'),'utf8');
+ const dashboard = fs.readFileSync(path.join(root,'admin','tab.html'),'utf8');
+ const links = html => Array.from(
+  html.split('<footer class="project-footer">')[1].split('</footer>')[0].matchAll(/href="([^"]+)"/g),
+  match => match[1]);
+ assert.deepEqual(links(admin), links(dashboard));
+ assert.equal(links(admin).length, 4);
+});

@@ -13,6 +13,7 @@
     const pane = $('page');
     let de = true, dict = {}, schema = {}, initial = {}, config, notify, choices = [], roomChoices = [], page = 'devices', search = '';
     let revision = 0, edits = 0, picker;
+    let nextLink = {};
     const tr = (german, english) => de ? german : english;
     const t = key => typeof key === 'string' ? dict[key] || key : key?.[de ? 'de' : 'en'] || key?.en || '';
     const n = (tag,text,style) => {
@@ -149,7 +150,69 @@
         return input;
     }
 
+    const configuredLinks = () => (Array.isArray(config.meterOverlaps)?config.meterOverlaps:[])
+        .filter(row=>typeof row?.downstreamId==='string' && row.downstreamId &&
+            typeof row.upstreamId==='string' && row.upstreamId);
+    function linkError(rows, row, index) {
+        const others=rows.filter((_,i)=>i!==index);
+        if(others.some(r=>r.downstreamId===row.downstreamId)) {
+            return tr('Diese Steckdose ist schon zugeordnet.','This meter already has a parent.');
+        }
+        const parents=new Map(others.map(r=>[r.downstreamId,r.upstreamId]));
+        const visited=new Set([row.downstreamId]);
+        for(let id=row.upstreamId;id;id=parents.get(id)) {
+            if(visited.has(id))return tr('Die Verbindung würde einen Kreis erzeugen.','This would create a circular link.');
+            visited.add(id);
+        }
+        return '';
+    }
+    function linkRows(card,def) {
+        const saved=configuredLinks();
+        const stack=n('div',null,'stack');card.append(stack);
+        card.append(n('small',t('meterOverlapsHelp')));
+        const draw=(row,index) => {
+            const fresh=index===saved.length;
+            const tile=n('div',null,'surface');
+            tile.dataset.linkRow=fresh?'new':'configured';
+            tile.append(n('strong',fresh?tr('Neue Verbindung','New connection'):tr('Verbindung ','Connection ')+(index+1)));
+            const grid=n('div',null,'layout');tile.append(grid);
+            const fields=Object.create(null);
+            for (const item of def.items.filter(it=>!it.readOnly)) {
+                const editor=n('label',null,'editor');
+                const select=n('select');select.name=item.attr;select.setAttribute('aria-label',t(item.title));
+                option(select,'',tr('Steckdose auswählen','Choose a meter'));
+                for (const choice of choices) option(select,choice.value,choice.label);
+                const value=row[item.attr] || '';
+                if(value && !choices.some(c=>c.value===value))option(select,value,value);
+                select.value=value;
+                fields[item.attr]=select;
+                editor.append(n('span',t(item.title)),select);grid.append(editor);
+                select.addEventListener('change',()=>{
+                    const updated={...row,downstreamId:fields.downstreamId.value,upstreamId:fields.upstreamId.value};
+                    if(!updated.downstreamId || !updated.upstreamId) {
+                        if(fresh){nextLink=updated;return;}
+                        select.value=value;
+                        msg(tr('Zum Aufheben bitte „Verbindung entfernen“ nutzen.','Use Remove connection to clear this row.'));
+                        return;
+                    }
+                    const problem=linkError(saved,updated,index);
+                    if(problem){select.value=value;msg(problem);return;}
+                    config.meterOverlaps=fresh?[...saved,updated]:saved.map((r,i)=>i===index?updated:r);
+                    if(fresh) nextLink={};
+                    changed();render();
+                });
+            }
+            if(!fresh)tile.append(btn(tr('Verbindung entfernen','Remove connection'),()=>{
+                config.meterOverlaps=saved.filter((_,i)=>i!==index);changed();render();
+            }));
+            stack.append(tile);
+        };
+        saved.forEach(draw);
+        draw(nextLink,saved.length);
+    }
+
     function rows(card,key,def) {
+        if(key==='meterOverlaps'){linkRows(card,def);return;}
         const list=Array.isArray(config[key])?config[key]:[];
         const container=n('div',null,'stack');card.append(container);
         if (!list.length) container.append(n('p',tr('Noch keine Einträge.','No entries yet.'),'muted'));
@@ -274,7 +337,9 @@
         const mine=++revision;
         de=(query.get('lang') || window.systemLang || navigator.language).toLowerCase().startsWith('de');
         $('brand-caption').textContent=tr('Instanzeinstellungen','Instance settings');
-        initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];
+        $('project-responsible').textContent=tr('Verantwortlich:','Responsible:');
+        $('project-issues').textContent=tr('Fehler melden','Report a bug');
+        initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];nextLink={};
         notify(false);
         void assets().then(async()=>{
             if(mine!==revision)return;

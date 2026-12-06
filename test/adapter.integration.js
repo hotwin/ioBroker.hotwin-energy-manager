@@ -372,10 +372,9 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.deepEqual(choices.map(choice => choice.label),
                         ['Outlet 1 (Fixture 1)', 'Outlet 2 (Fixture 2)', 'Outlet 3 (Fixture 3)']);
                     const draft = await query('prefillMeterLinks', { rows: links });
-                    assert.equal(draft.native.meterOverlaps.length, 3);
+                    assert.equal(draft.native.meterOverlaps.length, 2);
                     assert.equal(draft.native.meterOverlaps[0].upstreamId, fixture[0].powerId);
                     assert.equal(draft.native.meterOverlaps[0].room, 'Fixture 2');
-                    assert.equal(draft.native.meterOverlaps[2].upstreamId, '');
                     assert.deepEqual((await harness.getAdapterConfig()).native.meterOverlaps, links);
                     const first = JSON.parse((await read('snapshot')).val);
                     assert.equal(first.totalPower, 300);

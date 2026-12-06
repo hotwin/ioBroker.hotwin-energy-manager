@@ -24,7 +24,7 @@ test('discovery recognizes actual Tuya and Zigbee power layouts without guessing
         ['zigbee2mqtt.0.a.load_power', 'zigbee.0.c.power']);
 });
 
-test('device list prefills labels and room and preserves existing links and ID choices', () => {
+test('device discovery refreshes existing connections but never creates placeholder rows', () => {
     const devices = [
         { id: 'shell', name: 'Terrarium', room: 'Wohnzimmer', powerId: 'wattsA', meterId: 'energyA' },
         { id: 'zig', name: 'Heizstab', powerId: 'wattsB', meterId: 'energyB' },
@@ -32,13 +32,11 @@ test('device list prefills labels and room and preserves existing links and ID c
         { id: 'ignored', name: 'Ignored', powerId: 'ignoredW', exclude: true },
     ];
     const saved = [{ downstreamId: 'energyB', upstreamId: 'wattsA' }, { downstreamId: 'gone', upstreamId: 'wattsA' }];
-    const rows = prefillMeterLinks(devices, saved);
+    const rows = prefillMeterLinks(devices, [...saved, { downstreamId: 'wattsA', upstreamId: '' }]);
     assert.deepEqual(rows[0], { ...saved[0], detectedName: 'Heizstab', room: '', powerState: 'wattsB', energyState: 'energyB' });
     assert.deepEqual(rows[1], saved[1]);
-    assert.deepEqual(rows[2], { downstreamId: 'wattsA', upstreamId: '', detectedName: 'Terrarium',
-        room: 'Wohnzimmer', powerState: 'wattsA', energyState: 'energyA' });
-    assert.equal(rows[3].downstreamId, 'wattsC');
-    assert.equal(rows.length, 4);
+    assert.equal(rows.length, 2);
+    assert.deepEqual(prefillMeterLinks(devices, []), []);
     assert.deepEqual(meterOverlap(devices, rows).parents, meterOverlap(devices, saved).parents);
     assert.deepEqual(meterLinkChoices(devices, saved).map(row => row.label),
         ['gone', 'Heizstab', 'Sonstiges', 'Terrarium (Wohnzimmer)']);

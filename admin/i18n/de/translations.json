@@ -1,7 +1,7 @@
 {
   "meterOverlapsHeading": "Verschachtelte Messsteckdosen",
   "meterOverlaps": "Steckdosen zuordnen",
-  "meterOverlapsHelp": "Lade die erkannten Geräte. Wähle bei einer verschachtelten Steckdose unter „Hängt an“ das Gerät direkt davor. Bei einer eigenständigen Steckdose bleibt das Feld leer. Die Instanz muss zum Laden laufen.",
+  "meterOverlapsHelp": "Wähle die beiden Steckdosen. Danach erscheint die nächste freie Zeile. Angefangene Zeilen werden nicht gespeichert.",
   "meterUpstream": "Hängt an",
   "meterDownstream": "Nachgeschaltete Steckdose",
   "compactDashboardUpdates": "Kompakte Dashboard-Updates",
