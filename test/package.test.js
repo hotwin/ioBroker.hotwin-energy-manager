@@ -57,8 +57,17 @@ test('device settings use name-based Admin pickers and explicitly load an editab
  assert.deepEqual(config.meterOverlaps.items.slice(0, 2).map(item => [item.type, item.command, item.freeSolo]), [
   ['autocompleteSendTo', 'listLinkableMeters', false], ['autocompleteSendTo', 'listLinkableMeters', false],
  ]);
- assert.equal(config.meterOverlaps.items.slice(2).every(item => item.readOnly), true);
- for (const brand of ['Shelly', 'Zigbee', 'Tuya']) assert.equal(config['_meterCatalog' + brand].type, 'textSendTo');
+ assert.equal(config.meterOverlaps.items.length, 2);
+ const table = config.detectedMeterSelections;
+ assert.deepEqual(table.items.map(item => item.attr), ['name', 'room', 'brand', 'enabled']);
+ assert.ok(table.items.slice(0, 3).every(item => item.filter && item.readOnly));
+ assert.equal(table.items[3].type, 'checkbox');
+ assert.deepEqual(table.useCardFor, ['xs', 'sm']);
+ const details = require('../admin/jsonConfig.json').items.meterTechnical.items;
+ for (const brand of ['Shelly', 'Zigbee', 'Tuya']) {
+  assert.equal(config['_meterCatalog' + brand], undefined);
+  assert.equal(details['_meterCatalog' + brand].type, 'textSendTo');
+ }
  assert.ok(!fs.readFileSync(path.join(root, 'admin', 'tab.html'), 'utf8').includes('aliasDialog'));
 });
 

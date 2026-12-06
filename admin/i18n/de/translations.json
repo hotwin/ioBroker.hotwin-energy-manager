@@ -75,7 +75,8 @@
   "contractInvalidLimit": "Der Höchstpreis muss mindestens so hoch wie der Mindestpreis sein.",
   "detectedSelectionHeading": "Erkannte Messgeräte auswählen",
   "detectedSelections": "Gefundene Messgeräte",
-  "detectedSelectionsHelp": "Hake ein Gerät unter „Einbeziehen“ an und speichere. Bereits automatisch oder manuell eingebundene Geräte bleiben aktiv, auch wenn sie hier nicht angehakt sind. Für eine Steckdosenzuordnung nach dem Speichern die Liste erneut laden.",
+  "detectedSelectionsHelp": "Nach Name, Raum oder Hersteller filtern. Zum Aufnehmen „Einbeziehen“ anhaken und speichern. Bereits automatisch oder manuell eingebundene Geräte bleiben aktiv. Für eine neue Steckdosenzuordnung nach dem Speichern die Liste erneut laden.",
   "detectedInclude": "Einbeziehen",
-  "detectedBrand": "Hersteller / Funkstandard"
+  "detectedBrand": "Hersteller / Funk",
+  "meterTechnicalTab": "Datenpunktdetails"
 }

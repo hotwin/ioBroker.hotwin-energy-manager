@@ -75,7 +75,8 @@
   "contractInvalidLimit": "The maximum must be at least the minimum.",
   "detectedSelectionHeading": "Choose detected meters",
   "detectedSelections": "Detected meters",
-  "detectedSelectionsHelp": "Check Include and save to add a meter. Existing automatic and manual sources stay active. To set a linked outlet, load the list again after saving.",
+  "detectedSelectionsHelp": "Filter by name, room or brand. Check Include and save to add a meter. Existing automatic and manual sources stay active. Reload after saving to link a connected outlet.",
   "detectedInclude": "Include",
-  "detectedBrand": "Brand / protocol"
+  "detectedBrand": "Brand / protocol",
+  "meterTechnicalTab": "Meter details"
 }
