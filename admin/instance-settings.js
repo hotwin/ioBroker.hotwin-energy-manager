@@ -13,7 +13,7 @@
     const pane = $('page');
     let de = true, dict = {}, schema = {}, initial = {}, config, notify, choices = [], roomChoices = [], page = 'devices', search = '';
     let revision = 0, edits = 0, picker;
-    let nextLink = {};
+    let nextLink = { children:[] };
     const tr = (german, english) => de ? german : english;
     const t = key => typeof key === 'string' ? dict[key] || key : key?.[de ? 'de' : 'en'] || key?.en || '';
     const n = (tag,text,style) => {
@@ -32,13 +32,14 @@
         msg(tr('Änderungen erst mit „Speichern“ übernehmen.','Use Save to apply changes.'));
     };
     const brands = [['shelly','Shelly'],['tuya','Tuya'],['zigbee','Zigbee / Zigbee2MQTT']];
-    const expandedCatalog = { meters:new Set(), points:new Set() };
+    const expandedCatalog = { meters:new Set(), rooms:new Set(), points:new Set() };
     const sections = [
-        ['devices','01','Geräte','Meters','Hersteller auswählen und Messgeräte finden.','Choose brands and find meters.'],
-        ['meterConnections','02','Zuordnung & Namen','Links & names','Steckdosenketten und eigene Namen verwalten.','Organize outlet links and display names.'],
-        ['tariff','03','Tarif & Vertrag','Tariff & contract','Vertrag, Preisquelle und Abschläge.','Contract, price feed and advance payments.'],
-        ['measurement','04','Zähler & Speicher','Meters & history','Hauszähler, Solar und Verlauf.','Main meter, solar and history.'],
-        ['meterTechnical','05','Datenpunkte','Data points','Messpunkte ansehen oder von Hand zuordnen.','Inspect or manually assign data points.'],
+        ['devices','Geräte erkennen','Detect devices','Hersteller auswählen und festlegen, welche Geräte erfasst werden.','Choose brands and which devices to include.'],
+        ['meterConnections','Steckdosen zuordnen','Link outlets','Festlegen, welche Messsteckdose in welcher steckt.','Set which metering outlet is plugged into which.'],
+        ['namesRooms','Namen & Räume','Names & rooms','Anzeigenamen ändern und Messgeräte Räumen zuordnen.','Edit display names and assign meters to rooms.'],
+        ['tariff','Stromtarif','Electricity tariff','Vertrag, Preisquelle und Abschläge.','Contract, price feed and advance payments.'],
+        ['measurement','Zähler & Verlauf','Meters & history','Hausstromzähler, Solar und Messverlauf einrichten.','Set up the main meter, solar and measurement history.'],
+        ['meterTechnical','Erweitert','Advanced','Manuelle Datenpunkte und technische Dashboard-Optionen.','Manual data points and technical dashboard options.'],
     ];
     function surface(title) {
         const card=n('section',null,'surface'); if(title)card.append(n('h2',title));pane.append(card);return card;
@@ -166,61 +167,196 @@
         }
         return '';
     }
-    function linkRows(card,def) {
+    function linkGroup(saved) {
+        const form=n('div',null,'connection-form connection-batch');
+        form.dataset.linkRow='new';
+        form.append(n('h3',tr('Eine oder mehrere Steckdosen zuordnen','Link one or more outlets')));
+        const grid=n('div',null,'layout connection-fields connection-batch-grid');
+        const parentLabel=n('label',null,'editor');
+        const parent=n('select');parent.name='upstreamId';
+        option(parent,'',tr('Steckdose auswählen','Select an outlet'));
+        for(const choice of choices)option(parent,choice.value,choice.label);
+        parent.value=nextLink.upstreamId || '';
+        parentLabel.append(n('span',tr('1. Welche Steckdose sitzt davor?','1. Which outlet sits upstream?')),parent,
+            n('small',tr('Diese Steckdose nur einmal auswählen.','Select this outlet just once.')));
+        const right=n('div',null,'connection-child-group');
+        const child=n('select');child.name='downstreamId';
+        const childLabel=n('label',null,'editor');
+        childLabel.append(n('strong',tr('2. Welche Steckdosen stecken dahinter?','2. Which outlets plug in downstream?')),child);
+        const summary=n('p',null,'connection-selection-title');
+        summary.setAttribute('role','status');
+        const entries=n('ul',null,'connection-child-rows');
+        const apply=btn(tr('Zuordnung übernehmen','Apply links'),()=>{
+            const result=[...saved];
+            for(const downstreamId of nextLink.children.filter(Boolean)) {
+                const row={upstreamId:parent.value,downstreamId};
+                const problem=linkError(result,row,result.length);
+                if(problem){msg(problem);return;}
+                result.push(row);
+            }
+            if(!parent.value||result.length===saved.length)return;
+            config.meterOverlaps=result;
+            nextLink={upstreamId:parent.value,children:[]};
+            changed();render();
+            pane.querySelector('[data-link-row=new] select[name=downstreamId]')?.focus({preventScroll:true});
+        },'primary');
+        const drawChildren=()=>{
+            child.replaceChildren();
+            option(child,'',nextLink.children.length ? tr('Weitere Steckdose auswählen…','Select another outlet…') :
+                tr('Erste Steckdose auswählen…','Select the first outlet…'));
+            for(const choice of choices) {
+                if(choice.value===parent.value || saved.some(row=>row.downstreamId===choice.value) ||
+                    nextLink.children.includes(choice.value))continue;
+                option(child,choice.value,choice.label);
+            }
+            child.disabled=child.options.length<2;
+            entries.replaceChildren();
+            const parentName=choices.find(choice=>choice.value===parent.value)?.label || parent.value;
+            summary.textContent=nextLink.children.length
+                ? (parentName ? tr('Schon in „','Already included in “') + parentName + tr('“ mitgemessen:','”:') :
+                    tr('Ausgewählt, oben die Steckdose davor wählen.','Selected, choose the upstream outlet first.'))
+                : '';
+            summary.hidden=!summary.textContent;
+            entries.hidden=!nextLink.children.length;
+            for(const [index,value] of nextLink.children.entries()) {
+                const name=choices.find(choice=>choice.value===value)?.label || value;
+                const line=n('li',null,'connection-child-line');
+                const remove=btn('×',()=>{
+                    nextLink.children.splice(index,1);drawChildren();
+                    child.focus({preventScroll:true});
+                },'connection-child-remove');
+                remove.setAttribute('aria-label',name+tr(' aus der Auswahl entfernen',' remove from selection'));
+                line.append(n('span',name),remove);entries.append(line);
+            }
+            apply.disabled=!parent.value || !nextLink.children.length;
+        };
+        child.addEventListener('change',()=>{
+            if(!child.value)return;
+            const candidate={upstreamId:parent.value,downstreamId:child.value};
+            const problem=linkError(saved,candidate,saved.length);
+            if(problem){child.value='';msg(problem);return;}
+            nextLink.children.push(child.value);
+            msg('');drawChildren();
+            if(child.disabled)apply.focus({preventScroll:true});
+        });
+        parent.addEventListener('change',()=>{
+            const attempted=parent.value;
+            const issue=nextLink.children.map(downstreamId=>linkError(saved,{upstreamId:attempted,downstreamId},saved.length))
+                .find(Boolean);
+            if(issue && attempted){parent.value=nextLink.upstreamId || '';msg(issue);return;}
+            nextLink.upstreamId=attempted;
+            msg('');drawChildren();
+        });
+        right.append(childLabel,summary,entries);grid.append(parentLabel,right);form.append(grid);
+        const footer=n('div',null,'connection-batch-footer');
+        footer.append(apply,n('small',tr('Die Zuordnungen werden erst mit „Speichern“ aktiv.','The links only take effect when you Save.')));
+        form.append(footer);drawChildren();
+        return form;
+    }
+    function linkRows(card) {
         const saved=configuredLinks();
-        const stack=n('div',null,'stack');card.append(stack);
-        card.append(n('small',t('meterOverlapsHelp')));
+        const label=id=>choices.find(item=>item.value===id)?.label || id;
+        const explanation=n('div',null,'connection-guide');
+        const intro=n('div',null,'connection-copy');
+        intro.append(
+            n('p',tr('Nur eintragen, wenn eine Messsteckdose wirklich in einer anderen steckt.',
+                'Only add a link if one metering outlet is physically plugged into another.')),
+            n('small',tr('Die erste Steckdose misst den Verbrauch dahinter bereits mit. Beide bleiben einzeln sichtbar, aber der Verbrauch wird nicht doppelt gezählt.',
+                'The first meter already includes the power used downstream. Both stay visible, but their usage is not counted twice.'))
+        );
+        const example=n('div',null,'connection-example');
+        example.append(
+            n('small',tr('BEISPIEL · KEINE LIVEWERTE','EXAMPLE · NOT LIVE DATA')),
+            n('div',tr('Hauptsteckdose Aquarium · 210 W','Main aquarium outlet · 210 W')),
+            n('div',tr('Heizstab-Steckdose · 150 W','Heater outlet · 150 W'),'connection-example-child'),
+            n('strong',tr('Zusammen: 210 W, nicht 360 W','Total: 210 W, not 360 W'))
+        );
+        explanation.append(intro,example);card.append(explanation);
+
+        card.append(linkGroup(saved));
         const draw=(row,index) => {
-            const fresh=index===saved.length;
-            const tile=n('div',null,'surface');
-            tile.dataset.linkRow=fresh?'new':'configured';
-            tile.append(n('strong',fresh?tr('Neue Verbindung','New connection'):tr('Verbindung ','Connection ')+(index+1)));
-            const grid=n('div',null,'layout');tile.append(grid);
+            const tile=n('details',null,'connection-form connection-edit');
+            tile.dataset.linkRow='configured';
+            tile.append(n('summary',label(row.downstreamId) + tr(' steckt in ',' is plugged into ') + label(row.upstreamId)));
+            const grid=n('div',null,'layout connection-fields');tile.append(grid);
             const fields=Object.create(null);
-            for (const item of def.items.filter(it=>!it.readOnly)) {
+            for (const [key,caption,placeholder] of [
+                ['downstreamId',tr('1. Welche Steckdose steckt in einer anderen?','1. Which outlet is plugged into another?'),
+                    tr('Diese Steckdose auswählen','Select this outlet')],
+                ['upstreamId',tr('2. Wo steckt diese Steckdose drin?','2. Where is that outlet plugged in?'),
+                    tr('Die Steckdose davor auswählen','Select the outlet it plugs into')],
+            ]) {
                 const editor=n('label',null,'editor');
-                const select=n('select');select.name=item.attr;select.setAttribute('aria-label',t(item.title));
-                option(select,'',tr('Steckdose auswählen','Choose a meter'));
+                const select=n('select');select.name=key;
+                option(select,'',placeholder);
                 for (const choice of choices) option(select,choice.value,choice.label);
-                const value=row[item.attr] || '';
+                const value=row[key] || '';
                 if(value && !choices.some(c=>c.value===value))option(select,value,value);
                 select.value=value;
-                fields[item.attr]=select;
-                editor.append(n('span',t(item.title)),select);grid.append(editor);
+                fields[key]=select;
+                editor.append(n('span',caption),select);grid.append(editor);
                 select.addEventListener('change',()=>{
                     const updated={...row,downstreamId:fields.downstreamId.value,upstreamId:fields.upstreamId.value};
                     if(!updated.downstreamId || !updated.upstreamId) {
-                        if(fresh){nextLink=updated;return;}
                         select.value=value;
                         msg(tr('Zum Aufheben bitte „Verbindung entfernen“ nutzen.','Use Remove connection to clear this row.'));
                         return;
                     }
                     const problem=linkError(saved,updated,index);
                     if(problem){select.value=value;msg(problem);return;}
-                    config.meterOverlaps=fresh?[...saved,updated]:saved.map((r,i)=>i===index?updated:r);
-                    if(fresh) nextLink={};
+                    config.meterOverlaps=saved.map((r,i)=>i===index?updated:r);
                     changed();render();
+                    const target='[data-link-row=configured]:nth-child('+(index+1)+') summary';
+                    pane.querySelector(target)?.focus({preventScroll:true});
                 });
             }
-            if(!fresh)tile.append(btn(tr('Verbindung entfernen','Remove connection'),()=>{
+            tile.append(btn(tr('Verbindung entfernen','Remove connection'),()=>{
                 config.meterOverlaps=saved.filter((_,i)=>i!==index);changed();render();
             }));
-            stack.append(tile);
+            return tile;
         };
-        saved.forEach(draw);
-        draw(nextLink,saved.length);
+        if(!saved.length)return;
+
+        const preview=n('section',null,'connection-preview');
+        preview.append(n('h3',tr('So stecken sie ineinander','How the outlets connect')));
+        const parents=new Map(saved.map(row=>[row.downstreamId,row.upstreamId]));
+        const children=new Map();
+        for(const [child,parent] of parents) {
+            if(!children.has(parent))children.set(parent,[]);
+            children.get(parent).push(child);
+        }
+        const seen=new Set(), network=n('ul',null,'connection-tree');
+        const queue=[...children.keys()].filter(id=>!parents.has(id)).reverse().map(id=>[id,0]);
+        while(queue.length) {
+            const [id,depth]=queue.pop();
+            if(seen.has(id)) continue;
+            seen.add(id);
+            const item=n('li',null,'connection-branch');
+            item.style.setProperty('--depth',String(Math.min(depth,4)));
+            item.append(n('strong',label(id)),
+                n('small',depth?tr('Oben bereits mitgemessen','Already measured upstream'):
+                    tr('Erfasst die ganze Kette','Measures the full chain'),'connection-badge'));
+            network.append(item);
+            for(const child of [...(children.get(id)||[])].reverse())queue.push([child,depth+1]);
+        }
+        if(seen.size<new Set([...parents.keys(),...children.keys()]).size) {
+            preview.append(n('p',tr('Eine gespeicherte Zuordnung bildet einen Kreis und lässt sich hier nicht darstellen. Prüfe sie unten.',
+                'A saved link forms a loop and cannot be shown here. Check the links below.'),'muted'));
+        }
+        preview.append(network);
+        const existing=n('div',null,'stack');
+        existing.append(...saved.map(draw));
+        card.append(preview,existing);
     }
 
     function rows(card,key,def) {
-        if(key==='meterOverlaps'){linkRows(card,def);return;}
         const list=Array.isArray(config[key])?config[key]:[];
         const container=n('div',null,'stack');card.append(container);
         if (!list.length) container.append(n('p',tr('Noch keine Einträge.','No entries yet.'),'muted'));
         list.forEach((value,i)=>{
             const row=n('div',null,'surface');const grid=n('div',null,'layout');
             const attrs=def.items.filter(item=>!item.readOnly);
-            const label=key==='meterOverlaps' ? choices.find(x=>x.value===value.downstreamId)?.label :
-                key==='meterDeviceNames' ? choices.find(x=>x.value===value.meterId)?.label : value.name;
+            const label=key==='meterDeviceNames' ? choices.find(x=>x.value===value.meterId)?.label : value.name;
             row.append(n('strong',label || tr('Eintrag ','Entry ') + (i+1)),grid);
             for (const item of attrs) field(grid,item.attr,item,value,item.attr==='upstreamId'?value.downstreamId:null);
             row.append(btn(tr('Eintrag entfernen','Remove entry'),()=>{
@@ -236,6 +372,8 @@
     function configCards(items) {
         let card,grid;
         for (const [key,def] of Object.entries(items || {})) {
+            if(key==='meterOverlapsHeading'||key==='meterDeviceNamesHeading')continue;
+            if(key==='meterOverlaps') {linkRows(surface(tr('Was steckt wo?','What plugs into what?')));card=null;grid=null;continue;}
             if (def.type==='header') {card=surface(t(def.text));grid=null;continue;}
             if (key.startsWith('_') || def.type==='instance' && key!=='storageInstance') continue;
             if (key==='marketPriceStateId' && config.marketPriceSource!=='state') continue;
@@ -247,14 +385,14 @@
         }
     }
 
-    function drawCatalog(card,technical = false) {
+    function drawCatalog(card,mode = 'meters') {
         let heading=false;
         for (const [brand,name] of brands) {
             const filtered=(config.detectedMeterSelections || []).filter(r=>r?.brand===brand &&
                 [r.name,r.room,name].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()));
             if (!filtered.length) continue;
             heading ||= true;
-            const expanded=expandedCatalog[technical?'points':'meters'];
+            const expanded=expandedCatalog[mode];
             const group=n('details',null,'maker-group');
             const title=n('summary',null,'maker-summary');
             title.append(n('strong',name),n('span',String(filtered.length),'maker-count'));
@@ -267,21 +405,27 @@
             group.append(title,grid);card.append(group);
             for (const row of filtered) {
                 const tile=n('div',null,'row');const nameBox=n('div',null,'name');
-                nameBox.append(n('strong',row.name || t('meterDeviceChoice')),n('small',row.room || tr('Ohne Raum','No room')));
+                const assigned=roomRows().find(item=>item.meterId===row.powerId)?.room;
+                nameBox.append(n('strong',row.name || t('meterDeviceChoice')),n('small',assigned || row.room || tr('Ohne Raum','No room')));
                 tile.append(nameBox);
-                if(technical) {
+                if(mode==='points') {
                     for(const key of ['powerId','energyId']) if(row[key])nameBox.append(n('code',row[key]));
+                } else if(mode==='rooms') {
+                    if(row.powerId) {
+                        const room=roomSelect(assigned,row.room);
+                        room.setAttribute('aria-label',t('source_room')+': '+row.name);
+                        room.addEventListener('change',()=>{
+                            roomChange(row.powerId,room.value);
+                            nameBox.querySelector('small').textContent=room.value || row.room || tr('Ohne Raum','No room');
+                        });
+                        tile.append(room);
+                    }
                 } else {
-                    const actions=n('div',null,'toolbar');
-                    const assigned=roomRows().find(item=>item.meterId===row.powerId)?.room;
-                    const room=roomSelect(assigned,row.room);
-                    room.setAttribute('aria-label',t('source_room')+': '+row.name);
-                    room.addEventListener('change',()=>roomChange(row.powerId,room.value));
                     const choose=n('label',null,'setting');const checkbox=n('input');
                     checkbox.type='checkbox';checkbox.checked=row.enabled===true;
                     choose.append(checkbox,n('span',t('detectedInclude')));
                     checkbox.addEventListener('change',()=>{row.enabled=checkbox.checked;changed();});
-                    actions.append(room,choose);tile.append(actions);
+                    tile.append(choose);
                 }
                 grid.append(tile);
             }
@@ -307,11 +451,15 @@
         if(!config || !Object.keys(schema).length)return;
         pane.replaceChildren();$('sections').replaceChildren();
         const current=sections.find(x=>x[0]===page);
-        $('page-title').textContent=tr(current[2],current[3]);
-        $('page-description').textContent=tr(current[4],current[5]);
-        for (const [key,icon,german,english] of sections) {
-            const b=btn('',()=>{page=key;search='';render();});
-            b.append(n('span',icon,'icon'),n('span',tr(german,english)));
+        $('page-title').textContent=tr(current[1],current[2]);
+        $('page-description').textContent=tr(current[3],current[4]);
+        for (const [key,german,english] of sections) {
+            const b=btn(tr(german,english),()=>{
+                page=key;search='';render();
+                $('sections').querySelector('[aria-current=page]')?.focus({preventScroll:true});
+            });
+            b.dataset.section=key;
+            if(key==='meterTechnical')b.classList.add('advanced-section');
             if(key===page)b.setAttribute('aria-current','page');
             $('sections').append(b);
         }
@@ -325,12 +473,24 @@
             const holder=n('div',null,'stack');
             input.addEventListener('input',()=>{search=input.value;holder.replaceChildren();drawCatalog(holder);});
             tools.append(input,btn(t('meterFillAction'),()=>void refresh(),'primary'));list.append(tools,holder);drawCatalog(holder);
+        } else if (page==='meterConnections') {
+            linkRows(surface(tr('Was steckt wo?','What plugs into what?')));
+        } else if (page==='namesRooms') {
+            const rooms=surface(tr('Geräte einem Raum zuordnen','Assign devices to a room'));
+            rooms.append(n('p',tr('Ohne eigene Auswahl gilt der Raum aus ioBroker.','Without an override, the ioBroker room is used.'),'muted'));
+            drawCatalog(rooms,'rooms');
+            configCards({meterDeviceNames:schema.meterConnections.items.meterDeviceNames});
         } else if (page==='meterTechnical') {
-            drawCatalog(surface(tr('Erkannte Datenpunkte','Detected data points')),true);
+            drawCatalog(surface(tr('Erkannte Datenpunkte','Detected data points')),'points');
             configCards({sources:schema.meterTechnical.items.sources});
+            const advanced=surface(tr('Dashboard-Technik','Dashboard technology'));
+            field(advanced,'compactDashboardUpdates',schema.storage.items.compactDashboardUpdates,config);
         } else {
             configCards(schema[page].items);
-            if(page==='measurement')configCards(schema.storage.items);
+            if(page==='measurement') {
+                const history=surface(tr('Messverlauf speichern','Store measurement history'));
+                field(history,'storageInstance',schema.storage.items.storageInstance,config);
+            }
         }
     }
     window.load = (settings,onChange) => {
@@ -339,7 +499,7 @@
         $('brand-caption').textContent=tr('Instanzeinstellungen','Instance settings');
         $('project-responsible').textContent=tr('Verantwortlich:','Responsible:');
         $('project-issues').textContent=tr('Fehler melden','Report a bug');
-        initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];nextLink={};
+        initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];nextLink={children:[]};
         notify(false);
         void assets().then(async()=>{
             if(mine!==revision)return;

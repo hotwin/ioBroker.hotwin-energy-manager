@@ -81,6 +81,8 @@ const translations = {
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
         estimatedDistribution: '* Daily allocation estimated after a measurement gap',
         overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics',
+        navPrimary: 'Dashboard', navConsumption: 'Consumption', navDevices: 'Devices & rooms',
+        navPrices: 'Prices & costs', navVersion: 'Version & updates',
         prices: 'Electricity prices', contract: 'Electricity contract', updates: 'Updates', device: 'Device',
         room: 'Room', power: 'Current power', meter: 'Meter reading', source: 'Source', market: 'Market price',
         tariff: 'Gross contract rate', today: 'Today', seven: 'Last 7 days', month: 'This month', quarter: 'This quarter',
@@ -196,6 +198,8 @@ const translations = {
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
         estimatedDistribution: '* Tagesverteilung nach Messlücke geschätzt',
         overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik',
+        navPrimary: 'Dashboard', navConsumption: 'Verbrauch', navDevices: 'Geräte & Räume',
+        navPrices: 'Preise & Kosten', navVersion: 'Version & Updates',
         prices: 'Strompreise', contract: 'Stromvertrag', updates: 'Updates', device: 'Gerät', room: 'Raum',
         power: 'Aktuelle Leistung', meter: 'Zählerstand', source: 'Quelle', market: 'Börsenpreis',
         tariff: 'Brutto-Arbeitspreis', today: 'Heute', seven: 'Letzte 7 Tage', month: 'Dieser Monat', quarter: 'Dieses Quartal',
@@ -236,7 +240,13 @@ const translations = {
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const adminTab = location.pathname.endsWith('/tab.html');
-const pages = ['overview', 'devices', 'rooms', 'statistics', 'prices', 'costs', 'contract', 'updates'];
+const dashboardGroups = [
+    { label: 'overview', pages: ['overview'] },
+    { label: 'navConsumption', pages: ['statistics'] },
+    { label: 'navDevices', pages: ['devices', 'rooms'] },
+    { label: 'navPrices', pages: ['prices', 'costs', 'contract'] },
+];
+const pages = [...dashboardGroups.flatMap(group => group.pages), 'updates'];
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
@@ -277,22 +287,41 @@ function updateStatus() {
 function selectPage() {
     const hash = location.hash.slice(1);
     const active = pages.includes(hash) ? hash : 'overview';
+    const group = dashboardGroups.find(item => item.pages.includes(active));
+    const hasSubnav = (group?.pages.length || 0) > 1;
     for (const page of pages) el(page).hidden = page !== active;
     for (const link of el('navigation').children) {
+        if (link.dataset.group === group?.label) link.setAttribute('aria-current', hasSubnav ? 'true' : 'page');
+        else link.removeAttribute('aria-current');
+    }
+    const subnav = el('subnavigation');
+    subnav.hidden = !hasSubnav;
+    subnav.setAttribute('aria-label', hasSubnav ? words[group.label] : '');
+    for (const link of subnav.children) {
+        link.hidden = link.dataset.group !== group?.label;
         if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
+    el('versionLink').hidden = active !== 'updates' && !snapshot?.version;
+    if (active === 'updates') el('versionLink').setAttribute('aria-current', 'page');
+    else el('versionLink').removeAttribute('aria-current');
+}
+
+function dashboardLink(page, label, group) {
+    const link = node('a', words[label]);
+    link.href = '#' + page;
+    link.dataset.group = group;
+    return link;
 }
 
 function translate() {
     document.documentElement.lang = language;
     words = translations[language];
     for (const item of document.querySelectorAll('[data-text]')) item.textContent = words[item.dataset.text];
-    el('navigation').replaceChildren(...pages.map(page => {
-        const link = node('a', words[page]);
-        link.href = '#' + page;
-        return link;
-    }));
+    el('navigation').setAttribute('aria-label', words.navPrimary);
+    el('navigation').replaceChildren(...dashboardGroups.map(({ label, pages }) => dashboardLink(pages[0], label, label)));
+    el('subnavigation').replaceChildren(...dashboardGroups.filter(group => group.pages.length > 1)
+        .flatMap(({ label, pages }) => pages.map(page => dashboardLink(page, page, label))));
     const period = el('period').value || 'today';
     el('period').replaceChildren(...periods.map(key => new Option(words[key], key)));
     el('period').value = period;
@@ -1000,6 +1029,7 @@ function render() {
         [words.contractStart, contract.start || '–'],
     ]);
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
+    el('versionLink').hidden = location.hash !== '#updates' && !data.version;
     renderStats();
     renderCosts();
     renderOverviewCharts();

@@ -13,10 +13,15 @@
         h1, h2, h3, p { margin: 0; }
         h1 { font-size: clamp(25px, 5vw, 38px); letter-spacing: -.045em; }
         h2 { font-size: 22px; margin-bottom: 14px; }
-        nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 16px; }
-        nav a { padding: 8px 11px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .dashboard-menu { padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 16px; }
+        .dashboard-menu nav { display: flex; flex-wrap: wrap; gap: 6px; }
+        .dashboard-menu nav a { display: flex; align-items: center; min-width: 0; min-height: 40px; padding: 7px 12px; border-radius: 8px; text-decoration: none; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+        .dashboard-menu nav a:hover { background: color-mix(in srgb, var(--teal) 9%, var(--paper)); }
+        #subnavigation { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+        #subnavigation a { font-size: 13px; font-weight: 600; }
+        #versionLink { font-size: 13px; color: var(--muted); text-underline-offset: .2em; }
+        #versionLink[aria-current] { color: var(--teal); font-weight: 650; }
         a { color: var(--teal); }
-        nav a[aria-current] { background: #dff1ed; color: #075b52; }
         :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
         article, .surface { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
@@ -160,10 +165,7 @@
         h1 { font-size: clamp(24px, 4vw, 32px); letter-spacing: -.035em; }
         h2 { font-size: 20px; letter-spacing: -.02em; }
         #status { font-size: 13px; margin-top: 4px; }
-        nav { gap: 5px; padding: 6px; overflow-x: auto; flex-wrap: nowrap; }
-        nav a { flex: 0 0 auto; color: var(--muted); white-space: nowrap; padding: 10px 14px; }
-        nav a:hover { background: #f0f5f9; color: var(--ink); }
-        nav a[aria-current] { background: #e2f1f7; color: #005b76; }
+        .dashboard-menu nav a[aria-current] { background: #e2f1f7; color: #005b76; }
         article, .surface { border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px #24324406; }
         .summary-grid { gap: 14px; }
         .summary-panel { padding: 16px; flex-basis: 290px; }
@@ -187,7 +189,8 @@
         @media (max-width: 600px) {
             header { padding: 14px; }
             .header-actions { width: 100%; justify-content: space-between; }
-            nav a { padding: 9px 12px; }
+            #navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-menu nav a { min-height: 44px; padding: 7px 9px; }
             article, .surface { padding: 13px; }
         }
         @media (prefers-reduced-motion: no-preference) {
@@ -196,7 +199,7 @@
         :root { --chart-blue: #4169a7; --chart-green: #08796e; --chart-amber: #925e25; --chart-purple: #83538d; }
         :root[data-theme="dark"] { color-scheme: dark; --ink: #edf2f8; --muted: #b5c3d4; --teal: #70d2ed; --line: #405064; --paper: #202b39; --chart-blue: #8ab5ff; --chart-green: #66d7b3; --chart-amber: #f1be78; --chart-purple: #d9a5ed; }
         :root[data-theme="dark"] body { background: #141c27; }
-        :root[data-theme="dark"] nav a[aria-current], :root[data-theme="dark"] .room-icon { background: #24475c; color: #a1e6fa; }
+        :root[data-theme="dark"] .dashboard-menu nav a[aria-current], :root[data-theme="dark"] .room-icon { background: #24475c; color: #a1e6fa; }
         :root[data-theme="dark"] .room-card summary { color: var(--teal); }
         :root[data-theme="dark"] .summary-metric, :root[data-theme="dark"] th { background: #293748; }
         :root[data-theme="dark"] select, :root[data-theme="dark"] input { border-color: #63768c; }
@@ -222,7 +225,7 @@
         }
         .brand-icon img { width: 92%; height: 92%; object-fit: contain; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-overlap.13"></script>
+    <script defer src="dashboard.js?v=0.6.2-overlap.14"></script>
 </head>
 <body>
 <main>
@@ -236,10 +239,14 @@
         </div>
         <div class="header-actions">
             <p id="status" role="status"></p>
+            <a id="versionLink" href="#updates" data-text="navVersion" hidden></a>
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </div>
     </header>
-    <nav id="navigation" aria-label="Energy Manager"></nav>
+    <div class="dashboard-menu">
+        <nav id="navigation" aria-label="Dashboard"></nav>
+        <nav id="subnavigation" hidden></nav>
+    </div>
     <section id="overview" data-page>
         <h2 data-text="overview"></h2>
         <div class="summary-grid">
