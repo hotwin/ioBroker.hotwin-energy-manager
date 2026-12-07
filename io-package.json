@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.2-overlap.14",
+        "version": "0.6.2-overlap.15",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",

@@ -6,6 +6,7 @@ const tr = (german, english) => de ? german : english;
 const adapter = 'hotwin-energy-manager';
 const scope = ['autoShelly', 'autoTuya', 'autoZigbee', 'detectedMeterSelections', 'meterOverlaps'];
 const brands = [['shelly','Shelly','autoShelly'],['tuya','Tuya','autoTuya'],['zigbee','Zigbee / Zigbee2MQTT','autoZigbee']];
+let includedPowerIds = new Set();
 let socket, instance, original, draft, choices = [], ready = false, busy = false, tab = 'devices', lastToken;
 const dismiss = () => !dirty() || window.confirm(tr('Nicht gespeicherte Änderungen verwerfen?', 'Discard unsaved changes?'));
 const stateId = value => 'system.adapter.' + adapter + '.' + value;
@@ -116,13 +117,28 @@ function render() {
         if (!matchesBrand.length) continue;
         const grid=el('div',null,'cards');box.append(el('h2',name),grid);
         for (const row of matchesBrand) {
-            const tile=el(tab === 'details' ? 'article' : 'label',null,'tile');
+            const tile=el('article',null,'tile');
             const label=rowLabel(row.name || tr('Messgerät','Meter'),row.room || tr('Ohne Raum','No room'));
             tile.append(label);
             if (tab === 'details') {
                 if (row.powerId) label.append(el('code',row.powerId));
                 if (row.energyId) label.append(el('code',row.energyId));
-            } else tile.append(inputToggle(tr('Einbeziehen: ','Include: ') + row.name,row.enabled,value => { row.enabled = value; }));
+            } else {
+                const included = includedPowerIds.has(row.powerId);
+                if (included) label.append(el('span',tr('Wird schon mitgerechnet','Already included'),'meter-included'));
+                if (!included || row.enabled === true) {
+                    const choice=el('label',null,'meter-choice');
+                    const labelText=checked=>included ? tr('Zusätzlich manuell gewählt','Also selected manually') :
+                        checked ? tr('Einbezogen','Included') : tr('Einbeziehen','Include');
+                    const caption=el('span',labelText(row.enabled));
+                    choice.append(inputToggle(tr('Einbeziehen: ','Include: ') + row.name,row.enabled,value => {
+                        row.enabled = value;
+                        if(included) choice.remove();
+                        else caption.textContent=labelText(value);
+                    }),caption);
+                    tile.append(choice);
+                }
+            }
             grid.append(tile);
         }
     }
@@ -140,6 +156,8 @@ async function load(refresh) {
             const l = await rpc('sendTo',adapter+'.'+instance,'listLinkableMeters',{});
             if (Array.isArray(l)) choices = l;
         } catch { choices = []; }
+        const included = await rpc('sendTo',adapter+'.'+instance,'listIncludedPowerIds',{}).catch(()=>null);
+        includedPowerIds=new Set(Array.isArray(included) ? included : []);
         if (refresh) {
             const update=await rpc('sendTo',adapter+'.'+instance,'prefillMeterLinks',{
                 rows:draft.meterOverlaps || [], selections:draft.detectedMeterSelections || [],

@@ -37,6 +37,8 @@ input[type="search"] { flex: 1 1 210px; }
 .switches .tile { background: var(--tint); }
 .tile div { min-width: 0; }
 .tile strong,.tile small { display: block; overflow-wrap: anywhere; }
+.meter-choice { display:flex; gap:6px; align-items:center; }
+.meter-included { display:inline-block; margin-top:4px; padding:3px 8px; border-radius:8px; background:var(--tint); font-size:.8rem; }
 .tile small,#status { color: var(--muted); }
 input[type="checkbox"] { accent-color: var(--accent); width: 1.15rem; height: 1.15rem; }
 footer { justify-content: space-between; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }

@@ -419,3 +419,41 @@ test('a configured Energy Manager room overrides automatic room without changing
     assert.equal((await readDevices(adapter))[0].room, 'Wohnzimmer');
     assert.deepEqual(objects['enum.rooms.living'].common.members, [powerId]);
 });
+
+test('inclusion status uses active measurement identities but leaves explicit catalog picks editable', async () => {
+    const ids = {
+        auto: 'shelly.0.bureau.Power',
+        manual: 'shelly.0.kitchen.Power',
+        excluded: 'shelly.0.excluded.Power',
+        alias: 'alias.0.kitchen.power',
+        picked: 'zigbee2mqtt.0.heater.load_power',
+        namedEnum: 'zigbee.0.cellar.power',
+        unpicked: 'zigbee2mqtt.0.filter.load_power',
+    };
+    const objects = Object.fromEntries(Object.values(ids).map(id => [id, {
+        type: 'state', common: { type: 'number', unit: 'W', write: false },
+    }]));
+    objects[ids.alias].common.alias = { id: ids.manual };
+    objects['enum.functions.strommessung'] = { type: 'enum', common: { members: [ids.namedEnum] } };
+    const adapter = {
+        config: {
+            sources: [{ powerId: ids.alias }, { powerId: ids.excluded, exclude: true }],
+            detectedMeterSelections: [{ powerId: ids.picked, enabled: true, brand: 'zigbee' }],
+        },
+        getForeignObjectAsync: async id => objects[id],
+        getForeignObjectsAsync: async (pattern, type) => Object.fromEntries(Object.entries(objects)
+            .filter(([id, object]) => id.startsWith(pattern.slice(0, -1)) && object.type === type)),
+        getForeignStateAsync: async () => ({ val: 25 }),
+    };
+    const included = new Set();
+    const devices = await readDevices(adapter, included);
+    assert.deepEqual(included, new Set([ids.auto, ids.alias, ids.manual, ids.namedEnum]));
+    assert.equal(devices.filter(device => [ids.alias, ids.manual].includes(device.powerId)).length, 1);
+    assert.ok(devices.some(device => device.powerId === ids.picked && !device.exclude));
+    assert.ok(devices.some(device => device.powerId === ids.excluded && device.exclude));
+    adapter.config.autoZigbee = true;
+    const automatic = new Set();
+    await readDevices(adapter, automatic);
+    assert.ok(automatic.has(ids.picked));
+    assert.ok(automatic.has(ids.unpicked));
+});

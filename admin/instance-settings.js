@@ -12,7 +12,7 @@
     const $ = id => shadow.getElementById(id);
     const pane = $('page');
     let de = true, dict = {}, schema = {}, initial = {}, config, notify, choices = [], roomChoices = [], page = 'devices', search = '';
-    let revision = 0, edits = 0, picker;
+    let revision = 0, edits = 0, picker, includedPowerIds = new Set();
     let nextLink = { children:[] };
     const tr = (german, english) => de ? german : english;
     const t = key => typeof key === 'string' ? dict[key] || key : key?.[de ? 'de' : 'en'] || key?.en || '';
@@ -421,11 +421,23 @@
                         tile.append(room);
                     }
                 } else {
-                    const choose=n('label',null,'setting');const checkbox=n('input');
-                    checkbox.type='checkbox';checkbox.checked=row.enabled===true;
-                    choose.append(checkbox,n('span',t('detectedInclude')));
-                    checkbox.addEventListener('change',()=>{row.enabled=checkbox.checked;changed();});
-                    tile.append(choose);
+                    const included=includedPowerIds.has(row.powerId);
+                    if(included) {
+                        nameBox.append(n('span',tr('Wird schon mitgerechnet','Already included'),'meter-included'));
+                    }
+                    if(!included || row.enabled===true) {
+                        const choose=n('label',null,'setting');const checkbox=n('input');
+                        checkbox.type='checkbox';checkbox.checked=row.enabled===true;
+                        const label=n('span',included ? tr('Zusätzlich manuell gewählt','Also selected manually') :
+                            checkbox.checked ? tr('Einbezogen','Included') : t('detectedInclude'));
+                        choose.append(checkbox,label);
+                        checkbox.addEventListener('change',()=>{
+                            row.enabled=checkbox.checked;changed();
+                            if(included)choose.remove();
+                            else label.textContent=checkbox.checked ? tr('Einbezogen','Included') : t('detectedInclude');
+                        });
+                        tile.append(choose);
+                    }
                 }
                 grid.append(tile);
             }
@@ -436,13 +448,15 @@
         const mine=revision, snapshot=edits;
         msg(tr('Lese Messgeräte …','Reading meters …'));
         try {
-            const reply=await send('prefillMeterLinks',{
-                rows:config.meterOverlaps || [], selections:config.detectedMeterSelections || [],
-            });
+            const [reply, included]=await Promise.all([
+                send('prefillMeterLinks',{rows:config.meterOverlaps || [], selections:config.detectedMeterSelections || []}),
+                send('listIncludedPowerIds',{}).catch(()=>null),
+            ]);
             if (mine!==revision) return;
             if (snapshot!==edits) {msg(tr('Während der Suche wurden Einstellungen geändert. Bitte nochmals laden.',
                 'Settings changed during discovery. Reload again if needed.'));return;}
             if (!Array.isArray(reply?.native?.detectedMeterSelections)) throw new Error('no list');
+            includedPowerIds=new Set(Array.isArray(included) ? included : []);
             for (const key of ['detectedMeterSelections','meterOverlaps']) if(Array.isArray(reply.native[key]))config[key]=reply.native[key];
             changed();render();
         } catch { if(mine===revision)msg(tr('Die Instanz antwortet nicht. Läuft der Adapter?','No response. Is the adapter running?')); }
@@ -500,15 +514,18 @@
         $('project-responsible').textContent=tr('Verantwortlich:','Responsible:');
         $('project-issues').textContent=tr('Fehler melden','Report a bug');
         initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];nextLink={children:[]};
+        includedPowerIds=new Set();
         notify(false);
         void assets().then(async()=>{
             if(mine!==revision)return;
             msg('');render();
-            const [links,rooms]=await Promise.allSettled([
+            const [links,rooms,included]=await Promise.allSettled([
                 send('listLinkableMeters',{}),
                 rpc('getObjectView','system','enum',{startkey:'enum.rooms.',endkey:'enum.rooms.\u9999'}),
+                send('listIncludedPowerIds',{}),
             ]);
             if(mine!==revision)return;
+            if(included.status==='fulfilled' && Array.isArray(included.value)) includedPowerIds=new Set(included.value);
             if(links.status==='fulfilled' && Array.isArray(links.value)) choices=links.value;
             if(rooms.status==='fulfilled') {
                 const rows=rooms.value?.rows || [];

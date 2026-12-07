@@ -74,6 +74,7 @@ class EnergyManager extends utils.Adapter {
         if (!message?.callback) return;
         const reply = result => this.sendTo(message.from, message.command, result, message.callback);
         if (message.command === 'listLinkableMeters') reply(this.linkableMeters || []);
+        if (message.command === 'listIncludedPowerIds') reply(this.includedPowerIds || []);
         if (message.command === 'prefillMeterLinks') {
             if (this.catalogDevices && Array.isArray(message.message?.rows)) {
                 const catalog = await Promise.all(['shelly', 'tuya', 'zigbee'].map(brand => this.getDetectedMeters(brand)));
@@ -287,12 +288,14 @@ class EnergyManager extends utils.Adapter {
             this.setStateChangedAsync('info.marketPriceAvailable', Boolean(currentPrice), true),
         ]);
         this.measurements.begin();
+        const includedPowerIds = new Set();
         const [rawDevices, meter, solar] = await Promise.all([
-            readDevices(this.measurements),
+            readDevices(this.measurements, includedPowerIds),
             readDevices.readHouseMeter(this.measurements),
             readDevices.readSolar(this.measurements),
         ]);
         if (this.stopping) return;
+        this.includedPowerIds = [...includedPowerIds];
         this.catalogDevices = rawDevices.map(({ name, room, exclude, powerId, meterId }) => ({ name, room, exclude, powerId, meterId }));
         this.linkableMeters = meterLinkChoices(rawDevices, [
             ...(Array.isArray(this.config.meterOverlaps) ? this.config.meterOverlaps : []),
