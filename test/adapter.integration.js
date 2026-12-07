@@ -20,8 +20,9 @@ tests.integration(path.join(__dirname, '..'), {
             it('publishes a live snapshot from the Strommessung enum', async function () {
                 this.timeout(20000);
                 const harness = getHarness();
-                const power = 'zigbee2mqtt.0.test.power';
-                const energy = 'zigbee2mqtt.0.test.energy';
+                // Isolate enum discovery from the manufacturer's opt-in defaults.
+                const power = 'testmeter.0.test.power';
+                const energy = 'testmeter.0.test.energy';
                 const mainPower = 'smartmeter.0.main.power';
                 const mainEnergy = 'smartmeter.0.main.energy';
                 await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
@@ -36,7 +37,7 @@ tests.integration(path.join(__dirname, '..'), {
                     await harness.states.setStateAsync(id, { val: value, ack: true });
                 }
                 await harness.objects.setObjectAsync('enum.functions.strommessung', {
-                    type: 'enum', common: { name: 'Strommessung', members: ['zigbee2mqtt.0.test'] }, native: {},
+                    type: 'enum', common: { name: 'Strommessung', members: ['testmeter.0.test'] }, native: {},
                 });
                 const date = new Date(localDay(Date.now()) + 'T12:00:00Z');
                 const days = Object.fromEntries([6, 2, 2, 2].map(kWh => {
@@ -256,7 +257,8 @@ tests.integration(path.join(__dirname, '..'), {
                 }
             });
         });
-        suite('Linked meter outlets', getHarness => {
+        // Each suite owns its adapter process: the testing harness only starts it once.
+        suite('Detected meter selection', getHarness => {
             it('lists and enables Tuya and Zigbee without an enum or manual data points', async function () {
                 this.timeout(65000);
                 const harness = getHarness();
@@ -302,6 +304,8 @@ tests.integration(path.join(__dirname, '..'), {
                     await harness.stopAdapter();
                 }
             });
+        });
+        suite('Manufacturer visibility', getHarness => {
             it('hides manufacturer meters even if they are in Strommessung', async function () {
                 this.timeout(35000);
                 const harness = getHarness();
@@ -333,6 +337,8 @@ tests.integration(path.join(__dirname, '..'), {
                     await harness.stopAdapter();
                 }
             });
+        });
+        suite('Linked meter outlets', getHarness => {
             it('counts a three-outlet chain once and keeps raw device and allocated room history', async function () {
                 this.timeout(85000);
                 const harness = getHarness();
