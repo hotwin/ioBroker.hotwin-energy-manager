@@ -56,18 +56,74 @@ test('validates existing consumption data without treating damaged data as a fre
     }
 });
 
-test('device table substitutes the warning for rejected readings but still shows measured zero', () => {
+function deviceEnergyCell() {
     const { readFileSync } = require('node:fs');
     const { runInNewContext } = require('node:vm');
     const ui = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
     const start = ui.indexOf('function deviceEnergyReading');
     const end = ui.indexOf('function renderDevices', start);
-    const renderReading = runInNewContext(ui.slice(start, end) + '; deviceEnergyReading', {
-        words: { deviceMeterStatus: { spikePending: 'Zählersprung: Bestätigung steht aus' } },
+    return runInNewContext(ui.slice(start, end) + '; deviceEnergyReading', {
+        words: {
+            deviceMeterStatus: { spikePending: 'Zählersprung: Bestätigung steht aus' },
+            cumulativeDeviceMeter: 'Zählerstand gesamt',
+            deviceRoomShare: 'Raumanteil heute',
+            overlapUnavailable: 'Messwerte noch nicht aufteilbar',
+        },
         format: (value, unit) => Number.isFinite(value) ? `${value} ${unit}` : '–',
+        node(tag, value) {
+            return { tag, value, dataset: {}, children: [], append(...children) { this.children.push(...children); } };
+        },
     });
-    assert.equal(renderReading({ energyKWh: 9999, energyReadingStatus: 'spikePending' }), 'Zählersprung: Bestätigung steht aus');
-    assert.equal(renderReading({ energyKWh: 0 }), '0 kWh');
-    assert.equal(renderReading({ energyKWh: null }), '–');
-    assert.equal(renderReading({ energyKWh: 0, energyReadingStatus: '__proto__' }), '0 kWh');
+}
+
+test('device table shows today only and keeps cumulative readings and diagnostics separate', () => {
+    const render = deviceEnergyCell();
+    const aquarium = { id: 'a', aliasKey: 'meter:a', energyKWh: 2986.18 };
+    const [main, details] = render(aquarium, { 'meter:a': { kWh: 0.125 } }).children;
+    assert.equal(main.value, '0.125 kWh');
+    assert.equal(details.tag, 'details');
+    assert.equal(details.open, false);
+    assert.equal(details.children[0].value, 'Zählerstand gesamt');
+    assert.equal(details.children[1].value, '2986.18 kWh');
+    assert.equal(render(aquarium, {}, new Set(['meter:a'])).children[1].open, true);
+    assert.equal(render(aquarium, {}).children[0].value, '–');
+    assert.equal(render(aquarium, { 'meter:a': { kWh: 0 } }).children[0].value, '0 kWh');
+    const oldSnapshot = { id: 'a', energyKWh: 2986.18, energyReadingStatus: '__proto__' };
+    assert.equal(render(oldSnapshot, { a: { kWh: 0.25 } }).children[0].value, '0.25 kWh');
+    const [last, diagnostic] = render({ ...aquarium, energyKWh: 9999, energyReadingStatus: 'spikePending' },
+        { 'meter:a': { kWh: 0.125 } }).children;
+    assert.equal(last.value, '0.125 kWh');
+    assert.equal(diagnostic.value, 'Zählersprung: Bestätigung steht aus');
+    assert.equal(diagnostic.tag, 'div');
+});
+
+test('large lifetime totals do not enter recorded consumption or nested meter costs', () => {
+    const { meterOverlap } = require('../lib/meter-overlap');
+    const { summarizePeriods } = require('../lib/period-totals');
+    const start = Date.parse('2026-12-07T06:00:00Z');
+    const devices = [
+        { id: 'a', aliasKey: 'meter:a', name: 'Hauptsteckdose Aquarium', room: 'Wohnzimmer', meterId: 'a.energy', powerId: 'a.power' },
+        { id: 'b', aliasKey: 'meter:b', name: 'Heizstab', room: 'Wohnzimmer', meterId: 'b.energy', powerId: 'b.power' },
+    ];
+    const links = [{ upstreamId: 'a.energy', downstreamId: 'b.energy' }];
+    const poll = (previous, ts, values) => {
+        const samples = devices.map((device, index) => ({ ...device, energyKWh: values[index], energyTs: ts }));
+        return accumulate(previous, samples, ts, 32, 'Europe/Berlin', null, null, meterOverlap(samples, links));
+    };
+    const baseline = poll(null, start, [2986.055, 2000]);
+    assert.equal(accumulate.recordedKWh(baseline, baseline.day), null);
+    const updated = poll(baseline, start + 30000, [2986.18, 2000.0625]);
+    const day = updated.deviceDays[updated.day];
+    assert.equal(updated.days[updated.day].kWh, 0.125);
+    assert.equal(updated.days[updated.day].costEUR, 0.04);
+    assert.equal(day['meter:a'].kWh, 0.125);
+    assert.equal(day['meter:b'].kWh, 0.0625);
+    assert.equal(day['meter:a'].attributed.kWh, 0.0625);
+    const [total, room] = [...summarizePeriods(updated)].filter(([id]) => id === 'total' || id.startsWith('rooms.'));
+    assert.equal(total[1].periods.currentMonth.energy, 0.125);
+    assert.equal(room[1].periods.currentMonth.energy, 0.125);
+    assert.equal(room[1].periods.currentMonth.cost, 0.04);
+    const cell = deviceEnergyCell()(devices[0], day);
+    assert.equal(cell.children[0].value, '0.125 kWh');
+    assert.equal(cell.children[1].value, 'Raumanteil heute: 0.0625 kWh');
 });

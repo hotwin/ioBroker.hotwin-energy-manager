@@ -49,6 +49,8 @@ const translations = {
             missing: 'No valid meter reading', resetPending: 'Possible reset: awaiting confirmation',
             spikePending: 'Meter jump: awaiting confirmation', notAccepted: 'Reading not used',
         },
+        deviceTodayEnergy: 'Recorded today (kWh)', cumulativeDeviceMeter: 'Cumulative meter reading',
+        deviceRoomShare: 'Share assigned to rooms today',
         currentMarket: 'Current market price', currentTariff: 'Current gross contract rate',
         priceValidity: (start, end) => `Valid from ${start} until ${end}`,
         priceAwaiting: 'Waiting for prices for the current interval.',
@@ -162,6 +164,8 @@ const translations = {
             missing: 'Kein gültiger Zählerwert', resetPending: 'Möglicher Reset: Bestätigung steht aus',
             spikePending: 'Zählersprung: Bestätigung steht aus', notAccepted: 'Zählerwert nicht übernommen',
         },
+        deviceTodayEnergy: 'Heute erfasst (kWh)', cumulativeDeviceMeter: 'Zählerstand gesamt',
+        deviceRoomShare: 'Raumanteil heute',
         currentMarket: 'Aktueller Börsenpreis', currentTariff: 'Aktueller Brutto-Arbeitspreis',
         priceValidity: (start, end) => `Gültig von ${start} bis ${end}`,
         priceAwaiting: 'Warte auf Preise für das laufende Intervall.',
@@ -586,17 +590,37 @@ function renderOverviewCharts() {
     renderPriceHistory(now);
 }
 
-function deviceEnergyReading(device) {
+function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
+    const key = device.aliasKey || device.id;
+    const recorded = Object.hasOwn(todayRecords, key) ? todayRecords[key] : null;
+    const cell = node('div', null, 'device-energy');
+    // Only accepted counter deltas are consumption. The live counter is diagnostic, not history.
+    cell.append(node('strong', format(recorded?.kWh, 'kWh', 3)));
+    const attributed = recorded?.attributed;
+    if (attributed?.observed && Number.isFinite(attributed.kWh)) {
+        const label = words.deviceRoomShare + ': ' + format(attributed.kWh, 'kWh', 3);
+        cell.append(node('div', attributed.incomplete ? label + ' · ' + words.overlapUnavailable : label, 'note'));
+    }
+
     const status = device.energyReadingStatus;
-    return Object.hasOwn(words.deviceMeterStatus, status)
-        ? words.deviceMeterStatus[status]
-        : format(device.energyKWh, 'kWh', 3);
+    if (Object.hasOwn(words.deviceMeterStatus, status)) {
+        cell.append(node('div', words.deviceMeterStatus[status], 'note'));
+    } else if (Number.isFinite(device.energyKWh) && device.energyKWh >= 0) {
+        const counter = node('details', null, 'device-details');
+        counter.dataset.counter = key;
+        counter.open = openCounters.has(key);
+        counter.append(node('summary', words.cumulativeDeviceMeter), node('small', format(device.energyKWh, 'kWh', 3)));
+        cell.append(counter);
+    }
+    return cell;
 }
 
-function renderDevices(devices, roomTotals) {
+function renderDevices(devices, roomTotals, todayRecords = {}) {
     const roomByName = new Map(roomTotals.map(room => [room.name, room]));
     const target = el('deviceGroups');
-    const previous = new Map([...target.querySelectorAll('details')].map(group => [group.dataset.room, group]));
+    const previous = new Map([...target.querySelectorAll('.device-group')].map(group => [group.dataset.room, group]));
+    const openCounters = new Set([...target.querySelectorAll('[data-counter][open]')].map(counter => counter.dataset.counter));
+    const focusedCounter = document.activeElement?.closest('[data-counter]')?.dataset.counter;
     const focusedRoom = document.activeElement?.closest('#deviceGroups details')?.dataset.room;
     const rooms = new Map();
     for (const device of devices) {
@@ -611,25 +635,27 @@ function renderDevices(devices, roomTotals) {
         group.dataset.room = room;
         group.open = previous.get(room)?.open ?? names.length === 1;
         const title = node('span', null, 'device-group-title');
-        title.append(node('strong', room || words.unassigned), node('small', words.roomDevices(members.length), 'note'));
+        title.append(node('strong', room || words.unassigned), node('small', words.roomDevices(members.length)));
         const measuredRoom = roomByName.get(room);
         const power = measuredRoom?.powerW;
-        const reading = node('span', null, 'device-group-reading');
-        reading.append(node('strong', format(power, 'W')),
-            node('small', measuredRoom?.overlapIncomplete ? words.overlapPartialRoom :
-                Number.isFinite(power) ? words.roomPower : words.roomNoReading, 'note'));
-        group.querySelector('summary').append(title, reading);
+        const reading = node('strong', format(power, 'W'), 'device-group-reading');
+        const status = node('small', measuredRoom?.overlapIncomplete ? words.overlapPartialRoom :
+            Number.isFinite(power) ? words.roomPower : words.roomNoReading, 'device-group-status');
+        group.querySelector('summary').append(title, reading, status);
         for (const header of group.querySelectorAll('[data-text]')) {
             header.textContent = words[header.dataset.text];
         }
         rows(group.querySelector('tbody'), members.map(device => [
-            deviceLabel(device), devicePowerReading(device), deviceEnergyReading(device),
+            deviceLabel(device), devicePowerReading(device), deviceEnergyReading(device, todayRecords, openCounters),
             [words[device.source], device.exclude && words.excluded].filter(Boolean).join(' · '),
         ]), words.noDevices, 4);
         return group;
     });
     target.replaceChildren(...(groups.length ? groups : [node('p', words.noDevices, 'surface')]));
-    groups.find(group => group.dataset.room === focusedRoom)?.querySelector('summary').focus({ preventScroll: true });
+    const counter = focusedCounter === undefined ? null : [...target.querySelectorAll('[data-counter]')]
+        .find(item => item.dataset.counter === focusedCounter);
+    if (counter) counter.querySelector('summary').focus({ preventScroll: true });
+    else groups.find(group => group.dataset.room === focusedRoom)?.querySelector('summary').focus({ preventScroll: true });
 }
 
 function renderRooms(rooms, devices) {
@@ -949,7 +975,8 @@ function render() {
         [words.feedInPower, format(data.solar?.feedInW, 'W')],
         [words.batterySoc, format(data.solar?.batterySoc, '%')],
     ]);
-    const today = recordedDay(dayKey(Date.now()));
+    const todayKey = dayKey(Date.now());
+    const today = recordedDay(todayKey);
     updateStatus();
     renderLiveOverview(data);
     renderSummary('deviceMetrics', [
@@ -957,7 +984,7 @@ function render() {
         ['todayEnergy', format(today?.kWh, 'kWh', 3), 'statistics'],
         ['todayCost', format(today?.pricedKWh > 0 ? today.costEUR : null, '€'), 'statistics'],
     ]);
-    renderDevices(data.devices || [], data.rooms || []);
+    renderDevices(data.devices || [], data.rooms || [], data.deviceDays?.[todayKey]);
     renderRooms(data.rooms || [], data.devices || []);
     rows(el('priceRows'), (data.prices || []).filter(price => price.end_timestamp > Date.now()).map(price => [
         dateTime(price.start_timestamp), dateTime(price.end_timestamp), format(price.marketprice / 10, 'ct/kWh'),
