@@ -74,7 +74,7 @@ test('dashboard preserves deep links, highlights their parent, and reveals only 
     assert.equal(version.hidden, false);
     assert.equal(version.attributes['aria-current'], 'page');
     nav.location.hash = '#unknown';
-    nav.version('0.6.2-overlap.15');
+    nav.version('0.6.2-overlap.16');
     nav.selectPage();
     assert.equal(nav.elements.get('overview').hidden, false);
     assert.equal(version.hidden, false);

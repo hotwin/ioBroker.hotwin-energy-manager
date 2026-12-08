@@ -626,7 +626,9 @@ function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
     // Only accepted counter deltas are consumption. The live counter is diagnostic, not history.
     cell.append(node('strong', format(recorded?.kWh, 'kWh', 3)));
     const attributed = recorded?.attributed;
-    if (attributed?.observed && Number.isFinite(attributed.kWh)) {
+    if (attributed?.incomplete && (!attributed.observed || !(attributed.kWh > 0))) {
+        cell.append(node('div', words.deviceRoomShare + ': ' + words.overlapUnavailable, 'note'));
+    } else if (attributed?.observed && Number.isFinite(attributed.kWh)) {
         const label = words.deviceRoomShare + ': ' + format(attributed.kWh, 'kWh', 3);
         cell.append(node('div', attributed.incomplete ? label + ' · ' + words.overlapUnavailable : label, 'note'));
     }

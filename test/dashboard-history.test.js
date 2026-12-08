@@ -127,3 +127,19 @@ test('large lifetime totals do not enter recorded consumption or nested meter co
     assert.equal(cell.children[0].value, '0.125 kWh');
     assert.equal(cell.children[1].value, 'Raumanteil heute: 0.0625 kWh');
 });
+
+test('incomplete room allocation is not presented as zero consumption', () => {
+    const render = deviceEnergyCell();
+    const aquarium = { id: 'a', aliasKey: 'meter:a', energyKWh: 2987.95 };
+    const getShare = (observed, incomplete, kWh) => render(aquarium, {
+        'meter:a': { kWh: 0.665, attributed: { observed, incomplete, kWh } },
+    }).children;
+    for (const observed of [true, false]) {
+        const [raw, share] = getShare(observed, true, 0);
+        assert.equal(raw.value, '0.665 kWh');
+        assert.equal(share.value, 'Raumanteil heute: Messwerte noch nicht aufteilbar');
+    }
+    assert.equal(getShare(true, true, 0.13)[1].value,
+        'Raumanteil heute: 0.13 kWh · Messwerte noch nicht aufteilbar');
+    assert.equal(getShare(true, false, 0)[1].value, 'Raumanteil heute: 0 kWh');
+});
