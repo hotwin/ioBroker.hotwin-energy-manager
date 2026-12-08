@@ -133,6 +133,16 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2-overlap.17
+
+Development test build for 0.6.2; not an npm release.
+
+- Reorganize the Admin and Web dashboards and the instance settings; fix room card layout on narrow screens.
+- Detect Shelly, Tuya and Zigbee2MQTT meters independently and identify meters already included in the calculation.
+- Keep nested meters visible without counting their energy and costs twice in totals.
+- Separate daily energy from lifetime counter readings. Show positive values below 0.01 kWh without rounding the underlying calculation, and do not display unallocated room energy as zero.
+- Preserve measured energy across hour boundaries and repeated polls, and correct cost forecasts and advance balances.
+
 ### 0.6.1
 
 - Consolidate the energy monitoring, cost, tariff, solar and battery dashboard features developed for 0.6.0.
