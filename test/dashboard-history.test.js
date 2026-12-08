@@ -56,13 +56,14 @@ test('validates existing consumption data without treating damaged data as a fre
     }
 });
 
-function deviceEnergyCell() {
+function deviceEnergyCell(language = 'de') {
     const { readFileSync } = require('node:fs');
     const { runInNewContext } = require('node:vm');
     const ui = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
-    const start = ui.indexOf('function deviceEnergyReading');
+    const start = ui.indexOf('function formatMeterConsumption');
     const end = ui.indexOf('function renderDevices', start);
     return runInNewContext(ui.slice(start, end) + '; deviceEnergyReading', {
+        language,
         words: {
             deviceMeterStatus: { spikePending: 'Zählersprung: Bestätigung steht aus' },
             cumulativeDeviceMeter: 'Zählerstand gesamt',
@@ -80,19 +81,19 @@ test('device table shows today only and keeps cumulative readings and diagnostic
     const render = deviceEnergyCell();
     const aquarium = { id: 'a', aliasKey: 'meter:a', energyKWh: 2986.18 };
     const [main, details] = render(aquarium, { 'meter:a': { kWh: 0.125 } }).children;
-    assert.equal(main.value, '0.125 kWh');
+    assert.equal(main.value, '0,13 kWh');
     assert.equal(details.tag, 'details');
     assert.equal(details.open, false);
     assert.equal(details.children[0].value, 'Zählerstand gesamt');
     assert.equal(details.children[1].value, '2986.18 kWh');
     assert.equal(render(aquarium, {}, new Set(['meter:a'])).children[1].open, true);
     assert.equal(render(aquarium, {}).children[0].value, '–');
-    assert.equal(render(aquarium, { 'meter:a': { kWh: 0 } }).children[0].value, '0 kWh');
+    assert.equal(render(aquarium, { 'meter:a': { kWh: 0 } }).children[0].value, '0,00 kWh');
     const oldSnapshot = { id: 'a', energyKWh: 2986.18, energyReadingStatus: '__proto__' };
-    assert.equal(render(oldSnapshot, { a: { kWh: 0.25 } }).children[0].value, '0.25 kWh');
+    assert.equal(render(oldSnapshot, { a: { kWh: 0.25 } }).children[0].value, '0,25 kWh');
     const [last, diagnostic] = render({ ...aquarium, energyKWh: 9999, energyReadingStatus: 'spikePending' },
         { 'meter:a': { kWh: 0.125 } }).children;
-    assert.equal(last.value, '0.125 kWh');
+    assert.equal(last.value, '0,13 kWh');
     assert.equal(diagnostic.value, 'Zählersprung: Bestätigung steht aus');
     assert.equal(diagnostic.tag, 'div');
 });
@@ -124,8 +125,8 @@ test('large lifetime totals do not enter recorded consumption or nested meter co
     assert.equal(room[1].periods.currentMonth.energy, 0.125);
     assert.equal(room[1].periods.currentMonth.cost, 0.04);
     const cell = deviceEnergyCell()(devices[0], day);
-    assert.equal(cell.children[0].value, '0.125 kWh');
-    assert.equal(cell.children[1].value, 'Raumanteil heute: 0.0625 kWh');
+    assert.equal(cell.children[0].value, '0,13 kWh');
+    assert.equal(cell.children[1].value, 'Raumanteil heute: 0,06 kWh');
 });
 
 test('incomplete room allocation is not presented as zero consumption', () => {
@@ -136,10 +137,28 @@ test('incomplete room allocation is not presented as zero consumption', () => {
     }).children;
     for (const observed of [true, false]) {
         const [raw, share] = getShare(observed, true, 0);
-        assert.equal(raw.value, '0.665 kWh');
+        assert.equal(raw.value, '0,67 kWh');
         assert.equal(share.value, 'Raumanteil heute: Messwerte noch nicht aufteilbar');
     }
     assert.equal(getShare(true, true, 0.13)[1].value,
-        'Raumanteil heute: 0.13 kWh · Messwerte noch nicht aufteilbar');
-    assert.equal(getShare(true, false, 0)[1].value, 'Raumanteil heute: 0 kWh');
+        'Raumanteil heute: 0,13 kWh · Messwerte noch nicht aufteilbar');
+    assert.equal(getShare(true, false, 0)[1].value, 'Raumanteil heute: 0,00 kWh');
+});
+
+test('meter display uses two decimals without hiding positive sub-centi-kWh consumption', () => {
+    const device = { id: 'a', energyKWh: 2986.18 };
+    for (const [language, small, rounded, zero] of [
+        ['de', '< 0,01 kWh', '0,67 kWh', '0,00 kWh'],
+        ['en', '< 0.01 kWh', '0.67 kWh', '0.00 kWh'],
+    ]) {
+        const render = deviceEnergyCell(language);
+        const record = Object.freeze({ kWh: 0.008, attributed: Object.freeze({ observed: true, kWh: 0.001 }) });
+        const [raw, share, counter] = render(device, { a: record }).children;
+        assert.equal(raw.value, small);
+        assert.equal(share.value, 'Raumanteil heute: ' + small);
+        assert.equal(counter.children[1].value, '2986.18 kWh');
+        assert.equal(render(device, { a: { kWh: 0.665 } }).children[0].value, rounded);
+        assert.equal(render(device, { a: { kWh: 0 } }).children[0].value, zero);
+        assert.equal(render(device, {}).children[0].value, '–');
+    }
 });

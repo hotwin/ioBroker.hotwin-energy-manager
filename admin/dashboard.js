@@ -619,17 +619,23 @@ function renderOverviewCharts() {
     renderPriceHistory(now);
 }
 
+function formatMeterConsumption(value) {
+    if (!Number.isFinite(value)) return '–';
+    const display = measured => measured.toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return value > 0 && value < 0.01 ? '< ' + display(0.01) + ' kWh' : display(value) + ' kWh';
+}
+
 function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
     const key = device.aliasKey || device.id;
     const recorded = Object.hasOwn(todayRecords, key) ? todayRecords[key] : null;
     const cell = node('div', null, 'device-energy');
     // Only accepted counter deltas are consumption. The live counter is diagnostic, not history.
-    cell.append(node('strong', format(recorded?.kWh, 'kWh', 3)));
+    cell.append(node('strong', formatMeterConsumption(recorded?.kWh)));
     const attributed = recorded?.attributed;
     if (attributed?.incomplete && (!attributed.observed || !(attributed.kWh > 0))) {
         cell.append(node('div', words.deviceRoomShare + ': ' + words.overlapUnavailable, 'note'));
     } else if (attributed?.observed && Number.isFinite(attributed.kWh)) {
-        const label = words.deviceRoomShare + ': ' + format(attributed.kWh, 'kWh', 3);
+        const label = words.deviceRoomShare + ': ' + formatMeterConsumption(attributed.kWh);
         cell.append(node('div', attributed.incomplete ? label + ' · ' + words.overlapUnavailable : label, 'note'));
     }
 
