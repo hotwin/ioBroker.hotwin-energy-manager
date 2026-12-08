@@ -83,5 +83,6 @@
   "autoZigbee": "Include Zigbee / Zigbee2MQTT meters",
   "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed.",
   "meterStudioOpen": "Open modern meter settings",
-  "meterConnectionsTab": "Links & names"
+  "meterConnectionsTab": "Links & names",
+  "YYYY-MM-DD": "YYYY-MM-DD"
 }

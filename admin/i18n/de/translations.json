@@ -83,5 +83,6 @@
   "autoZigbee": "Zigbee / Zigbee2MQTT anzeigen und mitzählen",
   "autoDetectionNote": "Ohne Haken werden die Geräte dieses Herstellers ausgeblendet und nicht mehr mitgerechnet, auch bei Einzelauswahl oder „Strommessung“. Andere Hersteller, die ioBroker-Aufzählung und bisherige Verläufe bleiben unverändert.",
   "meterStudioOpen": "Moderne Geräteansicht öffnen",
-  "meterConnectionsTab": "Zuordnung & Namen"
+  "meterConnectionsTab": "Zuordnung & Namen",
+  "YYYY-MM-DD": "YYYY-MM-DD"
 }
