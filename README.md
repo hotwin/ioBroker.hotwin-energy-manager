@@ -133,9 +133,9 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
-### 0.6.2-overlap.17
+### 0.6.2-beta.1
 
-Development test build for 0.6.2; not an npm release.
+Beta candidate for 0.6.2. This test branch is not an npm release.
 
 - Reorganize the Admin and Web dashboards and the instance settings; fix room card layout on narrow screens.
 - Detect Shelly, Tuya and Zigbee2MQTT meters independently and identify meters already included in the calculation.
