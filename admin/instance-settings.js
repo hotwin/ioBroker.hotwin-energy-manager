@@ -509,7 +509,11 @@
     }
     window.load = (settings,onChange) => {
         const mine=++revision;
-        de=(query.get('lang') || window.systemLang || navigator.language).toLowerCase().startsWith('de');
+        de=(query.get('lang') || window.systemLang || window.sysLang || navigator.language || 'en').toLowerCase().startsWith('de');
+        document.documentElement.lang=de?'de':'en';
+        document.title=tr('Energy Manager · Instanzeinstellungen','Energy Manager · Instance settings');
+        $('sections').setAttribute('aria-label',tr('Einstellungsbereiche','Settings sections'));
+        msg(tr('Lade Instanzeinstellungen …','Loading instance settings …'));
         $('brand-caption').textContent=tr('Instanzeinstellungen','Instance settings');
         $('project-responsible').textContent=tr('Verantwortlich:','Responsible:');
         $('project-issues').textContent=tr('Fehler melden','Report a bug');

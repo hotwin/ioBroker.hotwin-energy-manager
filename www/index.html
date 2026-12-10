@@ -155,6 +155,10 @@
         .header-actions, .project-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
         .github-button { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--paper); color: var(--ink); font-weight: 600; text-decoration: none; }
         .github-button:hover { border-color: var(--teal); color: var(--teal); }
+        .language-choice { display: inline-flex; gap: 4px; }
+        .language-choice button { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); padding: 5px 8px; cursor: pointer; }
+        .language-choice button[aria-pressed="true"] { color: var(--teal); border-color: var(--teal); font-weight: 700; }
+        .language-choice button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
         .project-footer { border-top: 1px solid var(--line); margin-top: 24px; padding: 16px 0; color: var(--muted); font-size: 13px; text-align: center; }
         .project-footer .project-links { justify-content: center; margin-top: 8px; }
         /* Light, compact application layout. The same stylesheet serves Admin and Web. */
@@ -225,7 +229,7 @@
         }
         .brand-icon img { width: 92%; height: 92%; object-fit: contain; }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-overlap.17"></script>
+    <script defer src="dashboard.js?v=0.6.2-beta.1-language"></script>
 </head>
 <body>
 <main>
@@ -238,6 +242,10 @@
             </div>
         </div>
         <div class="header-actions">
+            <div class="language-choice" id="dashboardLanguage" role="group" aria-label="Display language">
+                <button type="button" id="languageDe" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+                <button type="button" id="languageEn" lang="en" aria-label="English" aria-pressed="true">EN</button>
+            </div>
             <p id="status" role="status"></p>
             <a id="versionLink" href="#updates" data-text="navVersion" hidden></a>
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>

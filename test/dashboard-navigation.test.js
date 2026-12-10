@@ -11,7 +11,7 @@ function dashboardNav() {
     const groups = source.slice(source.indexOf('const dashboardGroups'), source.indexOf('const hourMs'));
     const functions = source.slice(source.indexOf('function selectPage'), source.indexOf('function cards'));
     const ids = ['overview', 'devices', 'rooms', 'statistics', 'prices', 'costs', 'contract', 'updates',
-        'navigation', 'subnavigation', 'versionLink', 'period', 'flowPeriod'];
+        'navigation', 'subnavigation', 'versionLink', 'period', 'flowPeriod', 'dashboardLanguage', 'languageDe', 'languageEn'];
     const node = (tag, textContent) => ({
         tag, textContent, dataset: {}, attributes: {}, children: [], hidden: false, value: '',
         get hash() { return this.href; },
@@ -38,6 +38,9 @@ test('dashboard groups existing pages into four primary destinations in both lan
         ['en', ['Overview', 'Consumption', 'Devices & rooms', 'Prices & costs']]]) {
         nav.language(locale);
         nav.translate();
+        assert.equal(nav.elements.get('languageDe').attributes['aria-pressed'], String(locale === 'de'));
+        assert.equal(nav.elements.get('languageEn').attributes['aria-pressed'], String(locale === 'en'));
+        assert.equal(nav.elements.get('dashboardLanguage').attributes['aria-label'], locale === 'de' ? 'Anzeigesprache' : 'Display language');
         const tabs = nav.elements.get('navigation').children;
         assert.deepEqual(tabs.map(link => link.href), ['#overview', '#statistics', '#devices', '#prices']);
         assert.deepEqual(tabs.map(link => link.textContent), expected);
@@ -79,4 +82,14 @@ test('dashboard preserves deep links, highlights their parent, and reveals only 
     assert.equal(nav.elements.get('overview').hidden, false);
     assert.equal(version.hidden, false);
     assert.equal(version.attributes['aria-current'], undefined);
+});
+
+test('dashboard prefers an explicit language and defaults safely', () => {
+    const source = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
+    const resolve = runInNewContext(source.slice(source.indexOf('function resolveDashboardLanguage'), source.indexOf('let language =')) +
+        '; resolveDashboardLanguage');
+    assert.equal(resolve('en', 'de-DE', 'de-DE'), 'en');
+    assert.equal(resolve('', 'de-AT', 'en-US'), 'de');
+    assert.equal(resolve(null, undefined, 'de-CH'), 'de');
+    assert.equal(resolve(null, undefined, undefined), 'en');
 });

@@ -1,7 +1,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const de = (new URLSearchParams(location.search).get('lang') || navigator.language).toLowerCase().startsWith('de');
+const de = (new URLSearchParams(location.search).get('lang') || window.systemLang || window.sysLang || navigator.language || 'en').toLowerCase().startsWith('de');
 const tr = (german, english) => de ? german : english;
 const adapter = 'hotwin-energy-manager';
 const scope = ['autoShelly', 'autoTuya', 'autoZigbee', 'detectedMeterSelections', 'meterOverlaps'];
@@ -230,6 +230,8 @@ $('save').addEventListener('click',() => void save());
 window.addEventListener('beforeunload',event => { if (dirty()) {event.preventDefault();event.returnValue='';} });
 if (!de) {
     document.documentElement.lang='en';
+    document.title='Energy Manager · Meter settings';
+    $('tabs').setAttribute('aria-label','Views');
     for (const [id,label] of Object.entries({pageTitle:'Meter settings',subtitle:'Find, organize and link your meters.',
         instanceText:'Instance',tabDevices:'Meters',tabLinks:'Outlet links',tabDetails:'Data points',refresh:'Reload meters',
         save:'Save changes'})) $(id).textContent=label;

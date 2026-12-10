@@ -81,6 +81,7 @@ const translations = {
         missingMeasurement: 'No measurement', missingPrice: 'No cost recorded',
         estimatedDistribution: '* Daily allocation estimated after a measurement gap',
         overview: 'Overview', devices: 'Devices', rooms: 'Rooms', statistics: 'Consumption statistics',
+        languageLabel: 'Display language',
         navPrimary: 'Dashboard', navConsumption: 'Consumption', navDevices: 'Devices & rooms',
         navPrices: 'Prices & costs', navVersion: 'Version & updates',
         prices: 'Electricity prices', contract: 'Electricity contract', updates: 'Updates', device: 'Device',
@@ -198,6 +199,7 @@ const translations = {
         missingMeasurement: 'Kein Messwert', missingPrice: 'Keine Kosten erfasst',
         estimatedDistribution: '* Tagesverteilung nach Messlücke geschätzt',
         overview: 'Übersicht', devices: 'Geräte', rooms: 'Räume', statistics: 'Verbrauchsstatistik',
+        languageLabel: 'Anzeigesprache',
         navPrimary: 'Dashboard', navConsumption: 'Verbrauch', navDevices: 'Geräte & Räume',
         navPrices: 'Preise & Kosten', navVersion: 'Version & Updates',
         prices: 'Strompreise', contract: 'Stromvertrag', updates: 'Updates', device: 'Gerät', room: 'Raum',
@@ -250,8 +252,12 @@ const pages = [...dashboardGroups.flatMap(group => group.pages), 'updates'];
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
-let language = 'en';
-let words = translations.en;
+function resolveDashboardLanguage(requested, adminLanguage, browserLanguage) {
+    return [requested, adminLanguage, browserLanguage].find(value => typeof value === 'string' && value.trim())
+        ?.trim().toLowerCase().startsWith('de') ? 'de' : 'en';
+}
+let language = resolveDashboardLanguage(params.get('lang'), window.sysLang || window.systemLang, navigator.language);
+let words = translations[language];
 let snapshot;
 let displayStatus = 'waiting';
 let overviewDeadline;
@@ -318,6 +324,9 @@ function translate() {
     document.documentElement.lang = language;
     words = translations[language];
     for (const item of document.querySelectorAll('[data-text]')) item.textContent = words[item.dataset.text];
+    el('dashboardLanguage').setAttribute('aria-label', words.languageLabel);
+    el('languageDe').setAttribute('aria-pressed', String(language === 'de'));
+    el('languageEn').setAttribute('aria-pressed', String(language === 'en'));
     el('navigation').setAttribute('aria-label', words.navPrimary);
     el('navigation').replaceChildren(...dashboardGroups.map(({ label, pages }) => dashboardLink(pages[0], label, label)));
     el('subnavigation').replaceChildren(...dashboardGroups.filter(group => group.pages.length > 1)
@@ -1240,8 +1249,7 @@ function script(url) {
 async function connect() {
     try {
         if (adminTab) await script('../../_socket/info.js').catch(() => {});
-        const locale = params.get('lang') || window.sysLang || navigator.language;
-        language = locale.toLowerCase().startsWith('de') ? 'de' : 'en';
+        language = resolveDashboardLanguage(params.get('lang'), window.sysLang || window.systemLang, navigator.language);
         translate();
         await script(adminTab ? '../../lib/js/socket.io.js' : '../socket.io/socket.io.js');
         const base = new URL(adminTab ? '../../' : '../', location.href);
@@ -1316,6 +1324,17 @@ window.addEventListener('message', event => {
 });
 applyTheme();
 
+function setDashboardLanguage(next) {
+    language = next;
+    params.set('lang', next);
+    const url = new URL(location.href);
+    url.searchParams.set('lang', next);
+    // Keep the selected page and ioBroker instance; do not reconnect or write any settings.
+    window.history.replaceState(window.history.state, '', url.href);
+    translate();
+}
+el('languageDe').addEventListener('click', () => setDashboardLanguage('de'));
+el('languageEn').addEventListener('click', () => setDashboardLanguage('en'));
 window.addEventListener('hashchange', selectPage);
 el('period').addEventListener('change', renderStats);
 translate();
