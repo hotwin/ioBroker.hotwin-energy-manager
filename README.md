@@ -141,6 +141,7 @@ Beta candidate for 0.6.2. This test branch is not an npm release.
 - Switch the dashboard between German and English without leaving the selected page.
 - Prefer specific ioBroker room assignments and show where custom names or rooms differ, with a reset to the default.
 - Refresh promptly after room changes and keep recorded room energy and costs in their original rooms.
+- Use Discovergy import totals for automatic consumption, even when export or tariff counters are listed under electricity metering.
 - Detect Shelly, Tuya and Zigbee2MQTT meters independently and identify meters already included in the calculation.
 - Keep nested meters visible without counting their energy and costs twice in totals.
 - Separate daily energy from lifetime counter readings. Show positive values below 0.01 kWh without rounding the underlying calculation, and do not display unallocated room energy as zero.

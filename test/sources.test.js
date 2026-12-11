@@ -494,3 +494,51 @@ test('room and name changes are visible alongside overrides without changing met
     const [changed] = await readDevices(adapter);
     assert.deepEqual(changed, { ...after, name: 'Neue Lampe', originalName: 'Neue Lampe', technicalName: 'Neue Lampe', room: 'Esszimmer' });
 });
+
+test('Discovergy discovery uses only total import and pairs an import alias without double counting', async () => {
+    const base = 'discovergy.0.demo';
+    const powerId = base + '.Power_Consumption';
+    const energyId = base + '.energy';
+    const aliasedEnergy = 'alias.0.room.meter.CONSUMPTION';
+    const disguisedExport = 'alias.0.room.meter.POWER';
+    const state = (unit, role = 'value.power.consumption') => ({ type: 'state', common: { type: 'number', unit, role } });
+    const objects = {
+        'enum.functions.strommessung': { type: 'enum', common: { members: [base, aliasedEnergy, disguisedExport] } },
+        'enum.rooms.hall': { type: 'enum', common: { name: 'Flur', members: ['alias.0.room.meter'] } },
+        [base]: { type: 'device', common: { name: 'Discovergy' } },
+        'alias.0.room.meter': { type: 'channel', common: { name: 'Stromzähler' } },
+        [base + '.Power_Delivery']: state('W'),
+        [base + '.Power_T1_Consumption']: state('W'),
+        [base + '.Power_T1_Delivery']: state('W'),
+        [powerId]: state('W'),
+        [base + '.energyOut']: state('kWh', 'value.power.delivery'),
+        [energyId]: state('kWh'),
+        [aliasedEnergy]: { type: 'state', common: { ...state('kWh').common, alias: { id: energyId } } },
+        [disguisedExport]: { type: 'state', common: { ...state('W').common, alias: { id: base + '.Power_Delivery' } } },
+    };
+    const values = { [powerId]: 350, [aliasedEnergy]: 50, [energyId]: 50 };
+    const adapter = {
+        config: { autoShelly: false },
+        getForeignObjectAsync: async id => objects[id],
+        getForeignObjectsAsync: async (pattern, type) => Object.fromEntries(Object.entries(objects)
+            .filter(([id, object]) => id.startsWith(pattern.slice(0, -1)) && object.type === type).reverse()),
+        getForeignStateAsync: async id => {
+            assert.ok(Object.hasOwn(values, id), 'Unexpected state read: ' + id);
+            return { val: values[id], ts: 10 };
+        },
+    };
+    const meters = await readDevices(adapter);
+    assert.equal(meters.length, 1);
+    assert.deepEqual([meters[0].powerId, meters[0].powerW, meters[0].meterId, meters[0].energyKWh, meters[0].room],
+        [powerId, 350, aliasedEnergy, 50, 'Flur']);
+
+    adapter.config.houseEnergyId = energyId;
+    assert.deepEqual(await readDevices(adapter), []);
+    objects['enum.functions.strommessung'].common.members = [base];
+    adapter.config.houseEnergyId = aliasedEnergy;
+    assert.deepEqual(await readDevices(adapter), []);
+
+    adapter.config.houseEnergyId = '';
+    objects['enum.functions.strommessung'].common.members = [base + '.Power_Delivery', base + '.energyOut'];
+    assert.deepEqual(await readDevices(adapter), []);
+});
