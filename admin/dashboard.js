@@ -65,6 +65,7 @@ const translations = {
         insightsRate: (from, to, rate) => `Lowest available gross rate in the next 24 hours: ${rate} (${from} to ${to}).`,
         roomDevices: count => count === 1 ? '1 device' : count + ' devices',
         roomPower: 'Current draw', roomNoReading: 'No power reading',
+        roomToday: 'Room total today', roomEarlier: 'Previously recorded use',
         roomExcluded: 'Excluded from total',
         overlapMeasured: 'Meter reading', overlapContribution: 'Counts towards total',
         overlapDownstream: parent => 'After ' + parent, overlapUpstream: 'Upstream meter',
@@ -183,6 +184,7 @@ const translations = {
         insightsRate: (from, to, rate) => `Günstigster verfügbarer Brutto-Arbeitspreis der nächsten 24 Stunden: ${rate} (${from} bis ${to}).`,
         roomDevices: count => count === 1 ? '1 Gerät' : count + ' Geräte',
         roomPower: 'Aktuelle Leistung', roomNoReading: 'Kein Leistungswert',
+        roomToday: 'Raumverbrauch heute', roomEarlier: 'Früher erfasster Verbrauch',
         roomExcluded: 'Nicht in der Summe',
         overlapMeasured: 'Gemessen', overlapContribution: 'Anteil an der Summe',
         overlapDownstream: parent => 'Hinter ' + parent, overlapUpstream: 'Vorgeschaltete Messstelle',
@@ -434,18 +436,24 @@ function renderStats() {
 
 function renderFlow(from, through) {
     const target = el('flowChart');
-    const names = new Map((snapshot?.devices || []).map(device => [device.aliasKey || device.id, device.name]));
+    const liveDevices = new Map((snapshot?.devices || []).map(device => [device.aliasKey || device.id, device]));
     const rooms = new Map();
     for (const [day, records] of Object.entries(snapshot?.deviceDays || {})) {
         if (day < from || day > through) continue;
         for (const [id, record] of Object.entries(records)) {
-            const part = record.attributed || record;
-            if (part.observed === false || !Number.isFinite(part.kWh) || part.kWh <= 0) continue;
-            const devices = rooms.get(record.room) || new Map();
-            const device = devices.get(id) || { name: names.get(id) || record.name, kWh: 0 };
-            device.kWh += part.kWh;
-            devices.set(id, device);
-            rooms.set(record.room, devices);
+            const contributions = Array.isArray(record.roomParts)
+                ? record.roomParts : [[record.room, record.attributed || record]];
+            for (const [room, part] of contributions) {
+                if (part.observed === false || !Number.isFinite(part.kWh) || part.kWh <= 0) continue;
+                const devices = rooms.get(room) || new Map();
+                const current = liveDevices.get(id);
+                const stillHere = current && (current.room || '') === room;
+                const key = stillHere ? id : null;
+                const device = devices.get(key) || { name: stillHere ? current.name : words.roomEarlier, kWh: 0 };
+                device.kWh += part.kWh;
+                devices.set(key, device);
+                rooms.set(room, devices);
+            }
         }
     }
     const groups = [...rooms].map(([name, devices]) => {
@@ -639,8 +647,14 @@ function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
     const recorded = Object.hasOwn(todayRecords, key) ? todayRecords[key] : null;
     const cell = node('div', null, 'device-energy');
     // Only accepted counter deltas are consumption. The live counter is diagnostic, not history.
-    cell.append(node('strong', formatMeterConsumption(recorded?.kWh)));
-    const attributed = recorded?.attributed;
+    const room = device.room || '';
+    const moved = Boolean(recorded && typeof recorded.room === 'string' &&
+        (recorded.room !== room || recorded.roomRawParts?.some(([name]) => name !== room)));
+    const localKWh = moved ? recorded.roomRawParts?.find(([name]) => name === room)?.[1] ?? 0 : recorded?.kWh;
+    cell.append(node('strong', formatMeterConsumption(localKWh)));
+    const localPart = moved ? recorded.roomParts?.find(([name]) => name === room)?.[1] : null;
+    const attributed = moved ? (recorded?.attributed && localPart ? { ...localPart, observed: true } : null)
+        : recorded?.attributed;
     if (attributed?.incomplete && (!attributed.observed || !(attributed.kWh > 0))) {
         cell.append(node('div', words.deviceRoomShare + ': ' + words.overlapUnavailable, 'note'));
     } else if (attributed?.observed && Number.isFinite(attributed.kWh)) {
@@ -651,7 +665,7 @@ function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
     const status = device.energyReadingStatus;
     if (Object.hasOwn(words.deviceMeterStatus, status)) {
         cell.append(node('div', words.deviceMeterStatus[status], 'note'));
-    } else if (Number.isFinite(device.energyKWh) && device.energyKWh >= 0) {
+    } else if (!moved && Number.isFinite(device.energyKWh) && device.energyKWh >= 0) {
         const counter = node('details', null, 'device-details');
         counter.dataset.counter = key;
         counter.open = openCounters.has(key);
@@ -674,10 +688,10 @@ function renderDevices(devices, roomTotals, todayRecords = {}) {
         if (!rooms.has(room)) rooms.set(room, []);
         rooms.get(room).push(device);
     }
-    const names = [...rooms.keys()].sort((a, b) => Number(!a) - Number(!b) || a.localeCompare(b, language));
+    const names = [...new Set([...rooms.keys(), ...roomByName.keys()])].sort((a, b) => Number(!a) - Number(!b) || a.localeCompare(b, language));
     const groups = names.map(room => {
         const group = el('deviceGroupTemplate').content.firstElementChild.cloneNode(true);
-        const members = rooms.get(room);
+        const members = rooms.get(room) || [];
         group.dataset.room = room;
         group.open = previous.get(room)?.open ?? names.length === 1;
         const title = node('span', null, 'device-group-title');
@@ -687,7 +701,10 @@ function renderDevices(devices, roomTotals, todayRecords = {}) {
         const reading = node('strong', format(power, 'W'), 'device-group-reading');
         const status = node('small', measuredRoom?.overlapIncomplete ? words.overlapPartialRoom :
             Number.isFinite(power) ? words.roomPower : words.roomNoReading, 'device-group-status');
-        group.querySelector('summary').append(title, reading, status);
+        const summary = group.querySelector('summary');
+        summary.append(title, reading, status);
+        if (Number.isFinite(measuredRoom?.todayEnergy)) title.append(node('small',
+            words.roomToday + ': ' + formatMeterConsumption(measuredRoom.todayEnergy)));
         for (const header of group.querySelectorAll('[data-text]')) {
             header.textContent = words[header.dataset.text];
         }
@@ -733,6 +750,8 @@ function renderRooms(rooms, devices) {
             node('span', room.overlapIncomplete ? words.overlapPartialRoom :
                 Number.isFinite(room.powerW) ? words.roomPower : words.roomNoReading));
         card.append(header, power);
+        if (Number.isFinite(room.todayEnergy)) card.append(node('p',
+            words.roomToday + ': ' + formatMeterConsumption(room.todayEnergy), 'room-device-count'));
         const localDevices = devicesByRoom.get(key) || [];
         if (!localDevices.length) {
             card.append(node('p', words.roomDevices(room.devices || 0), 'room-device-count'));

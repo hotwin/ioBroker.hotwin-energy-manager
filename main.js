@@ -4,9 +4,10 @@ const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-
 const { publishPeriods, publishMonthlyArchive } = require('./lib/period-totals');
 const MeasurementCache = require('./lib/measurement-cache');
 const SnapshotPublisher = require('./lib/snapshot');
+const PollSchedule = require('./lib/poll-schedule');
 const utils = require('@iobroker/adapter-core');
 const accumulate = require('./lib/consumption');
-const { meterOverlap, measuredPower, roomContribution, meterLinkChoices, prefillMeterLinks } = require('./lib/meter-overlap');
+const { meterOverlap, measuredPower, roomContributions, meterLinkChoices, prefillMeterLinks } = require('./lib/meter-overlap');
 const readDevices = require('./lib/sources');
 const { detectedMeters, formatMeterCatalog, mergeDetectedMeters } = require('./lib/meter-catalog');
 const energyInsights = require('./lib/energy-insights');
@@ -49,7 +50,11 @@ class EnergyManager extends utils.Adapter {
         super({ ...options, name: 'hotwin-energy-manager' });
         this.measurements = new MeasurementCache(this);
         this.snapshots = new SnapshotPublisher();
-        this.on('objectChange', id => this.measurements.invalidate(id));
+        this.pollSchedule = new PollSchedule(this, () => { this.pending = this.poll(); });
+        this.on('objectChange', id => {
+            this.measurements.invalidate(id);
+            this.pollSchedule.objectChanged(id);
+        });
         this.on('stateChange', (id, state) => this.measurements.update(id, state));
         this.catalogCache = new Map();
         this.on('message', message => void this.onConfigMessage(message));
@@ -132,18 +137,13 @@ class EnergyManager extends utils.Adapter {
                 await this.setStateChangedAsync('info.connection', false, true).catch(() => {});
             }
         } finally {
-            if (!this.stopping) {
-                this.timer = this.setTimeout(() => {
-                    this.timer = null;
-                    this.pending = this.poll();
-                }, 30000);
-            }
+            this.pollSchedule.finished();
         }
     }
 
     async unloadAdapter() {
         this.stopping = true;
-        if (this.timer) this.clearTimeout(this.timer);
+        this.pollSchedule.stop();
         this.priceRequest?.abort();
         await this.pending;
         await this.dailyHistoryTask;
@@ -196,18 +196,22 @@ class EnergyManager extends utils.Adapter {
         }
     }
 
-    async publishHistory(devices, rooms, ledger) {
-        const day = ledger.deviceDays[ledger.day] || {};
+    roomEnergyTotals(day) {
         const roomTotals = new Map();
         for (const entry of Object.values(day)) {
-            const part = roomContribution(entry);
-            if (!part) continue;
-            const totals = roomTotals.get(entry.room) || { energy: 0, cost: null };
-            totals.energy += part.kWh;
-            if (part.pricedKWh > 0) totals.cost = (totals.cost ?? 0) + part.costEUR;
-            roomTotals.set(entry.room, totals);
+            for (const [room, part] of roomContributions(entry)) {
+                const totals = roomTotals.get(room) || { energy: 0, cost: null };
+                totals.energy += part.kWh;
+                if (part.pricedKWh > 0) totals.cost = (totals.cost ?? 0) + part.costEUR;
+                roomTotals.set(room, totals);
+            }
         }
 
+        return roomTotals;
+    }
+
+    async publishHistory(devices, rooms, ledger, roomTotals) {
+        const day = ledger.deviceDays[ledger.day] || {};
         const entries = new Map();
         for (const device of devices) {
             const key = device.aliasKey || device.id;
@@ -217,11 +221,12 @@ class EnergyManager extends utils.Adapter {
                 values: [device.powerW, entry?.kWh, entry?.pricedKWh > 0 ? entry.costEUR : null],
             });
         }
-        for (const [key, room] of rooms) {
+        for (const key of new Set([...rooms.keys(), ...roomTotals.keys()])) {
+            const room = rooms.get(key);
             const totals = roomTotals.get(key);
             entries.set('rooms.' + historyKey(key), {
-                name: room.name || 'Unassigned',
-                values: [room.powerW, totals?.energy, totals?.cost],
+                name: key || 'Unassigned',
+                values: [room?.powerW ?? (room ? null : 0), totals?.energy, totals?.cost],
             });
         }
 
@@ -346,16 +351,21 @@ class EnergyManager extends utils.Adapter {
             displayCost: today.pricedKWh > 0 ? show(today.costEUR, 'EUR') : '–',
             totalPower,
         };
+        const roomTotals = this.roomEnergyTotals(ledger.deviceDays[ledger.day] || {});
+        const dashboardRooms = [...new Set([...rooms.keys(), ...roomTotals.keys()])].map(name => ({
+            ...(rooms.get(name) || { name, devices: 0, powerW: 0 }),
+            todayEnergy: roomTotals.get(name)?.energy ?? null,
+        }));
         const snapshot = { ts: now, version, devices: accumulate.withMeterDiagnostics(devices, ledger),
             houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
             prices: prices.filter(item => item.end_timestamp > now), insights, costs,
             monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
-            priceHistory: Object.values(ledger.priceHistory), contract, rooms: [...rooms.values()] };
+            priceHistory: Object.values(ledger.priceHistory), contract, rooms: dashboardRooms };
         await Promise.all([
             this.snapshots.write(this, snapshot),
             ...Object.entries(display).map(([id, value]) => this.setStateChangedAsync(id, value, true)),
         ]);
-        const liveValues = await this.publishHistory(devices, rooms, ledger);
+        const liveValues = await this.publishHistory(devices, rooms, ledger, roomTotals);
         const target = Object.hasOwn(this.config, 'storageInstance') ? this.config.storageInstance : 'history.0';
         if (typeof target !== 'string' || !/^(history|influxdb|sql)\.\d+$/.test(target) || this.stopping) return;
         this.scheduleDailyHistory(ledger, target);

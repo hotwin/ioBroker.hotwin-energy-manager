@@ -374,3 +374,47 @@ test('dashboard diagnostics distinguish missing, stale, reset and spike readings
     verify(base, reading(null, t + 30000, { exclude: true }), t + 30000, undefined, 0);
     verify(base, reading(null, t + 30000, { meterId: undefined }), t + 30000, undefined, 0);
 });
+
+test('room moves preserve already booked energy and costs, including nested meters', () => {
+    const { meterOverlap, roomContributions } = require('../lib/meter-overlap');
+    const t = Date.parse('2026-12-11T08:00:00Z');
+    const tariff = 50;
+    const devices = [
+        { id: 'parent', aliasKey: 'parent', powerId: 'p', meterId: 'pe', room: 'Büro', energyKWh: 10 },
+        { id: 'child', aliasKey: 'child', powerId: 'c', meterId: 'ce', room: 'Büro', energyKWh: 2 },
+    ];
+    const links = [{ upstreamId: 'p', downstreamId: 'c' }];
+    function read(previous, offset, parent, child, room = 'Büro') {
+        const sample = devices.map((device, i) => ({ ...device, room: i === 1 ? room : device.room,
+            energyKWh: i === 1 ? child : parent, energyTs: t + offset }));
+        return accumulate(previous, sample, t + offset, tariff, 'Europe/Berlin', null, null, meterOverlap(sample, links));
+    }
+    let ledger = read(null, 0, 10, 2);
+    ledger = read(ledger, 30_000, 11, 2.5);
+    // Verify older ledgers (no previous-room field) still keep the recorded room.
+    delete ledger.meters.child.room;
+    const before = ledger.deviceDays[ledger.day].child;
+    ledger = read(ledger, 60_000, 12, 3, 'Wohnzimmer');
+    assert.equal(before.room, 'Büro');
+    assert.equal(before.kWh, .5);
+    ledger = read(ledger, 90_000, 13, 3.5, 'Wohnzimmer');
+    const day = ledger.deviceDays[ledger.day];
+    assert.deepEqual(roomContributions(day.child), [
+        ['Büro', { kWh: 1, pricedKWh: 1, costEUR: .5 }],
+        ['Wohnzimmer', { kWh: .5, pricedKWh: .5, costEUR: .25 }],
+    ]);
+    assert.equal(day.child.kWh, 1.5);
+    assert.deepEqual(day.child.roomRawParts, [['Büro', 1], ['Wohnzimmer', .5]]);
+    assert.equal(roomContributions(day.parent)[0][1].kWh, 1.5);
+    assert.equal(ledger.days[ledger.day].kWh, 3);
+    assert.equal(ledger.days[ledger.day].costEUR, 1.5);
+    const { summarizePeriods } = require('../lib/period-totals');
+    const { historyKey } = require('../lib/daily-history');
+    const byPeriod = summarizePeriods(ledger, { day: [ledger.day, '2026-12-12'] });
+    assert.equal(byPeriod.get('rooms.' + historyKey('Büro')).periods.day.energy, 2.5);
+    assert.equal(byPeriod.get('rooms.' + historyKey('Büro')).periods.day.cost, 1.25);
+    assert.equal(byPeriod.get('rooms.' + historyKey('Wohnzimmer')).periods.day.energy, .5);
+    assert.equal(byPeriod.get('rooms.' + historyKey('Wohnzimmer')).periods.day.cost, .25);
+
+    assert.deepEqual(accumulate.parseLedger(JSON.stringify(ledger)).deviceDays[ledger.day].child.roomParts, day.child.roomParts);
+});

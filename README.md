@@ -140,6 +140,7 @@ Beta candidate for 0.6.2. This test branch is not an npm release.
 - Reorganize the Admin and Web dashboards and the instance settings; fix room card layout on narrow screens.
 - Switch the dashboard between German and English without leaving the selected page.
 - Prefer specific ioBroker room assignments and show where custom names or rooms differ, with a reset to the default.
+- Refresh promptly after room changes and keep recorded room energy and costs in their original rooms.
 - Detect Shelly, Tuya and Zigbee2MQTT meters independently and identify meters already included in the calculation.
 - Keep nested meters visible without counting their energy and costs twice in totals.
 - Separate daily energy from lifetime counter readings. Show positive values below 0.01 kWh without rounding the underlying calculation, and do not display unallocated room energy as zero.
