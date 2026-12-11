@@ -457,3 +457,40 @@ test('inclusion status uses active measurement identities but leaves explicit ca
     assert.ok(automatic.has(ids.picked));
     assert.ok(automatic.has(ids.unpicked));
 });
+
+test('room and name changes are visible alongside overrides without changing meter identity', async () => {
+    const device = 'zigbee2mqtt.0.lamp';
+    const powerId = device + '.load_power';
+    const energyId = device + '.energy';
+    const aliasKey = 'meter:' + powerId;
+    const objects = {
+        'enum.functions.energymeasurement': { type: 'enum', common: { members: [device] } },
+        'enum.rooms.child': { type: 'enum', common: { name: 'Kinderzimmer', members: [device] } },
+        'enum.rooms.living': { type: 'enum', common: { name: 'Wohnzimmer', members: [powerId] } },
+        [device]: { type: 'device', common: { name: 'Deckenlampe' } },
+        [powerId]: { type: 'state', common: { type: 'number', unit: 'W' } },
+        [energyId]: { type: 'state', common: { type: 'number', unit: 'kWh' } },
+    };
+    const adapter = {
+        config: { autoShelly: false, meterDeviceNames: [{ meterId: energyId, room: 'Kinderzimmer' }],
+            deviceAliases: { [aliasKey]: 'Büro Licht' } },
+        getForeignObjectAsync: async id => objects[id],
+        getForeignObjectsAsync: async (pattern, type) => Object.fromEntries(Object.entries(objects)
+            .filter(([id, object]) => id.startsWith(pattern.slice(0, -1)) && object.type === type)),
+        getForeignStateAsync: async id => ({ val: id === powerId ? 13 : 11, ts: 10 }),
+    };
+    const identities = [];
+    const [before] = await readDevices(adapter, undefined, identities);
+    assert.deepEqual(identities, [{ name: 'Büro Licht', room: 'Kinderzimmer',
+        defaultName: 'Deckenlampe', defaultRoom: 'Wohnzimmer', aliasKey, powerId, energyId }]);
+
+    adapter.config.meterDeviceNames = [];
+    adapter.config.deviceAliases = {};
+    const [after] = await readDevices(adapter);
+    assert.deepEqual(after, { ...before, name: 'Deckenlampe', room: 'Wohnzimmer' });
+
+    objects[device].common.name = 'Neue Lampe';
+    objects['enum.rooms.living'].common.name = 'Esszimmer';
+    const [changed] = await readDevices(adapter);
+    assert.deepEqual(changed, { ...after, name: 'Neue Lampe', originalName: 'Neue Lampe', technicalName: 'Neue Lampe', room: 'Esszimmer' });
+});

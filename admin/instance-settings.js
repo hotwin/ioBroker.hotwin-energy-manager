@@ -13,7 +13,7 @@
     const pane = $('page');
     let de = true, dict = {}, schema = {}, initial = {}, config, notify, choices = [], roomChoices = [], page = 'devices', search = '';
     let revision = 0, edits = 0, picker, includedPowerIds = new Set();
-    let nextLink = { children:[] };
+    let nextLink = { children:[] }, identities = [];
     const tr = (german, english) => de ? german : english;
     const t = key => typeof key === 'string' ? dict[key] || key : key?.[de ? 'de' : 'en'] || key?.en || '';
     const n = (tag,text,style) => {
@@ -95,10 +95,60 @@
     const roomRows = () => Array.isArray(config.meterDeviceNames) ? config.meterDeviceNames : [];
     function roomChange(id,value) {
         const list=roomRows();
+        const meter=identityFor(id);
         const match=list.find(row=>row.meterId===id);
-        config.meterDeviceNames=match ? list.map(row=>row===match?{...row,room:value}:row) :
-            [...list,{meterId:id,room:value}];
+        if (!value && meter) {
+            const rows=overridesFor(meter);
+            config.meterDeviceNames=list.map(row=>rows.includes(row)?{...row,room:''}:row);
+        } else {
+            config.meterDeviceNames=match ? list.map(row=>row===match?{...row,room:value}:row) :
+                [...list,{meterId:id,room:value}];
+        }
         changed();
+    }
+    function identityFor(id) {
+        return identities.find(meter=>id && (meter.powerId===id || meter.energyId===id));
+    }
+    function overridesFor(meter) {
+        return roomRows().filter(row=>row.meterId && (row.meterId===meter.powerId || row.meterId===meter.energyId));
+    }
+    function resetIdentity(meter,key) {
+        const rows=overridesFor(meter);
+        if (rows.some(row=>row[key])) {
+            config.meterDeviceNames=roomRows().map(row=>rows.includes(row)?{...row,[key]:''}:row);
+        }
+        if(key==='name' && meter.aliasKey && Object.hasOwn(config.deviceAliases || {},meter.aliasKey)) {
+            const aliases={...config.deviceAliases};delete aliases[meter.aliasKey];config.deviceAliases=aliases;
+        }
+        changed();render();
+        $('sections').querySelector('[aria-current=page]')?.focus({preventScroll:true});
+    }
+    function identityDifferences(card) {
+        const differences=n('div',null,'stack');
+        for(const meter of identities) {
+            const rows=overridesFor(meter);
+            const currentName=rows.findLast(row=>row.meterId===meter.powerId && typeof row.name==='string')?.name ??
+                rows.findLast(row=>row.meterId===meter.energyId && typeof row.name==='string')?.name ??
+                config.deviceAliases?.[meter.aliasKey];
+            const currentRoom=rows.findLast(row=>row.meterId===meter.powerId && row.room?.trim())?.room ||
+                rows.findLast(row=>row.meterId===meter.energyId && row.room?.trim())?.room;
+            for(const [key,current,original,reset] of [
+                ['name',currentName,meter.defaultName,tr('Standardnamen verwenden','Use default name')],
+                ['room',currentRoom,meter.defaultRoom,tr('Raum automatisch übernehmen','Use automatic room')],
+            ]) {
+                if(typeof current!=='string' || !current.trim() || current.trim()===original)continue;
+                const line=n('div',null,'row');
+                const description=n('div',null,'name');
+                const subject=key==='name'?original:meter.defaultName;
+                description.append(n('strong',subject),
+                    n('small',tr('Eigene Einstellung: ','Custom setting: ')+current.trim()),
+                    n('small',tr('Standard: ','Default: ')+(original||tr('Ohne Raum','No room'))));
+                const action=btn(reset,()=>resetIdentity(meter,key));
+                action.setAttribute('aria-label',reset+': '+subject);
+                line.append(description,action);differences.append(line);
+            }
+        }
+        if(differences.childElementCount)card.append(n('h3',tr('Abweichende Einstellungen','Overrides that differ')),differences);
     }
     function field(container,key,def,target,excluded = null) {
         const label=t(def.label || def.title || key);
@@ -405,18 +455,21 @@
             group.append(title,grid);card.append(group);
             for (const row of filtered) {
                 const tile=n('div',null,'row');const nameBox=n('div',null,'name');
-                const assigned=roomRows().find(item=>item.meterId===row.powerId)?.room;
-                nameBox.append(n('strong',row.name || t('meterDeviceChoice')),n('small',assigned || row.room || tr('Ohne Raum','No room')));
+                const metadata=identityFor(row.powerId);
+                const assigned=roomRows().find(item=>item.meterId===row.powerId)?.room ||
+                    (metadata?.energyId && roomRows().find(item=>item.meterId===metadata.energyId)?.room);
+                const automatic=metadata ? metadata.defaultRoom : row.room;
+                nameBox.append(n('strong',metadata?.name || row.name || t('meterDeviceChoice')),n('small',assigned || automatic || tr('Ohne Raum','No room')));
                 tile.append(nameBox);
                 if(mode==='points') {
                     for(const key of ['powerId','energyId']) if(row[key])nameBox.append(n('code',row[key]));
                 } else if(mode==='rooms') {
                     if(row.powerId) {
-                        const room=roomSelect(assigned,row.room);
+                        const room=roomSelect(assigned,automatic);
                         room.setAttribute('aria-label',t('source_room')+': '+row.name);
                         room.addEventListener('change',()=>{
                             roomChange(row.powerId,room.value);
-                            nameBox.querySelector('small').textContent=room.value || row.room || tr('Ohne Raum','No room');
+                            nameBox.querySelector('small').textContent=room.value || automatic || tr('Ohne Raum','No room');
                         });
                         tile.append(room);
                     }
@@ -492,6 +545,7 @@
         } else if (page==='namesRooms') {
             const rooms=surface(tr('Geräte einem Raum zuordnen','Assign devices to a room'));
             rooms.append(n('p',tr('Ohne eigene Auswahl gilt der Raum aus ioBroker.','Without an override, the ioBroker room is used.'),'muted'));
+            identityDifferences(rooms);
             drawCatalog(rooms,'rooms');
             configCards({meterDeviceNames:schema.meterConnections.items.meterDeviceNames});
         } else if (page==='meterTechnical') {
@@ -518,18 +572,22 @@
         $('project-responsible').textContent=tr('Verantwortlich:','Responsible:');
         $('project-issues').textContent=tr('Fehler melden','Report a bug');
         initial=structuredClone(settings || {});config=structuredClone(initial);notify=onChange;choices=[];roomChoices=[];nextLink={children:[]};
-        includedPowerIds=new Set();
+        includedPowerIds=new Set();identities=[];
         notify(false);
         void assets().then(async()=>{
             if(mine!==revision)return;
             msg('');render();
-            const [links,rooms,included]=await Promise.allSettled([
+            const [links,rooms,included,meterIdentity]=await Promise.allSettled([
                 send('listLinkableMeters',{}),
                 rpc('getObjectView','system','enum',{startkey:'enum.rooms.',endkey:'enum.rooms.\u9999'}),
                 send('listIncludedPowerIds',{}),
+                send('listMeterIdentity',{}),
             ]);
             if(mine!==revision)return;
             if(included.status==='fulfilled' && Array.isArray(included.value)) includedPowerIds=new Set(included.value);
+            if(meterIdentity.status==='fulfilled' && Array.isArray(meterIdentity.value)) {
+                identities=meterIdentity.value.filter(meter=>typeof meter?.defaultName==='string');
+            }
             if(links.status==='fulfilled' && Array.isArray(links.value)) choices=links.value;
             if(rooms.status==='fulfilled') {
                 const rows=rooms.value?.rows || [];
