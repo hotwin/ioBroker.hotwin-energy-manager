@@ -33,6 +33,9 @@ const pendingReview = [
     `[W8004] Please process issue [[#39] "IMPORTANT: use standard test-and-release workflow"](https://github.com/${repository}/issues/39)`,
 ];
 
+const stableVersion = version => typeof version === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version);
+const isPrerelease = version => version.split('+', 1)[0].includes('-');
+
 async function registryState(name, version) {
     const response = await fetch('https://registry.npmjs.org/' + encodeURIComponent(name), {
         signal: AbortSignal.timeout(15000), headers: { accept: 'application/json' },
@@ -42,11 +45,12 @@ async function registryState(name, version) {
     if (data.name !== name || !data.versions || !data['dist-tags']) throw Error('Invalid npm registry metadata');
     return {
         latest: data['dist-tags'].latest,
+        next: data['dist-tags'].next,
         candidateMissing: !Object.hasOwn(data.versions, version),
     };
 }
 
-function reviewReport(report, { sha, packageName, adapterName, version, phase, registry, tagVerified }) {
+function reviewReport(report, { sha, packageName, adapterName, version, phase, registry, tagVerified, expectedStableLatest }) {
     const verified = report.result === 'OK' && report.lastCommitSha === sha && packageName === 'iobroker.' + adapterName &&
         report.checks.includes(`Name of adapter in package.json must be lowercase and be equal to "${packageName}".`) &&
         report.checks.includes('"common.name" is valid in io-package.json');
@@ -71,8 +75,20 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     if (phase === 'prepublish' && (!tagVerified || registry?.candidateMissing !== true)) {
         unresolved.push('Release tag must match the candidate and the npm version must be unpublished.');
     }
-    if (phase === 'postpublish' && (registry?.candidateMissing !== false || registry.latest !== version)) {
-        unresolved.push('npm latest must equal the published regular candidate.');
+    if (phase === 'prepublish' && isPrerelease(version) && !stableVersion(registry?.latest)) {
+        unresolved.push('npm latest must point to a stable version before publishing a prerelease.');
+    }
+    if (phase === 'postpublish') {
+        if (isPrerelease(version)) {
+            if (registry?.candidateMissing !== false || registry.next !== version) {
+                unresolved.push('npm next must equal the published prerelease candidate.');
+            }
+            if (!stableVersion(expectedStableLatest) || registry?.latest !== expectedStableLatest) {
+                unresolved.push('npm latest must stay on the stable version recorded before publication.');
+            }
+        } else if (registry?.candidateMissing !== false || registry.latest !== version) {
+            unresolved.push('npm latest must equal the published regular candidate.');
+        }
     }
     return { verified, deferred, unresolved };
 }
@@ -110,7 +126,7 @@ async function main() {
     const registry = await registryState(pkg.name, pkg.version);
     const tagVerified = process.env.GITHUB_REF === 'refs/tags/v' + pkg.version;
     const { verified, deferred, unresolved } = reviewReport(report, {
-        sha, packageName: pkg.name, adapterName, version: pkg.version, phase, registry, tagVerified,
+        sha, packageName: pkg.name, adapterName, version: pkg.version, phase, registry, tagVerified, expectedStableLatest: process.env.EXPECTED_STABLE_LATEST,
     });
     const passed = verified && unresolved.length === 0;
     const message = `Repository Checker ${report.version} phase ${phase} at SHA ${report.lastCommitSha || 'unavailable'}. ` +
@@ -119,12 +135,15 @@ async function main() {
     console.log(message);
     for (const finding of [...report.errors, ...report.warnings]) console.log(JSON.stringify(finding));
     const details = '\n\nPolicy: https://github.com/' + repo + '/issues/24\n' +
-        'npm latest: ' + registry.latest + '; candidate missing: ' + registry.candidateMissing + '\n\n' +
+        'npm latest: ' + registry.latest + '; npm next: ' + registry.next + '; candidate missing: ' + registry.candidateMissing + '\n\n' +
         'Deferred/advisory:\n' + deferred.map(finding => '- ' + finding).join('\n') +
         '\n\nUnresolved:\n' + unresolved.map(finding => '- ' + finding).join('\n');
     console.log(details);
     if (process.env.GITHUB_STEP_SUMMARY) {
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## ioBroker Repository Checker\n\n' + identity + '\n\n' + message + details + '\n');
+    }
+    if (passed && phase === 'prepublish' && isPrerelease(pkg.version) && process.env.GITHUB_OUTPUT) {
+        appendFileSync(process.env.GITHUB_OUTPUT, 'stable_latest=' + registry.latest + '\n');
     }
     if (!passed) process.exitCode = 1;
 }
