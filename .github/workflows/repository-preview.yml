@@ -1,0 +1,43 @@
+name: Repository Checker (preview)
+
+on:
+  push:
+    branches:
+      - release/0.6.2
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: repository-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-preview:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install official Repository Checker 5.24.3
+        run: |
+          checker="$RUNNER_TEMP/repochecker"
+          git init "$checker"
+          git -C "$checker" remote add origin https://github.com/ioBroker/ioBroker.repochecker.git
+          git -C "$checker" fetch --depth=1 origin 755ec6ddde9fd3c9914cd818986ee134a32c4874
+          git -C "$checker" checkout --detach FETCH_HEAD
+          npm --prefix "$checker" ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Check the development commit without releasing it
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOSITORY_CHECK_PHASE: preview
+        run: node scripts/check-repository.js "$RUNNER_TEMP/repochecker"
