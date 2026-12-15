@@ -60,7 +60,7 @@
     const send = (command,data) => rpc('sendTo','hotwin-energy-manager.' + window.instance,command,data);
     async function assets() {
         const loc=de?'de':'en';
-        const [def,lang]=await Promise.all([fetch('jsonConfig.json'),fetch('i18n/'+loc+'/translations.json')]);
+        const [def,lang]=await Promise.all([fetch('settings-schema.json'),fetch('i18n/'+loc+'/translations.json')]);
         if (!def.ok || !lang.ok) throw new Error('schema');
         schema=(await def.json()).items;dict=await lang.json();
     }

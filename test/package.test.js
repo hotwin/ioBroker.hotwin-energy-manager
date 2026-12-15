@@ -17,11 +17,11 @@ test('required adapter metadata exists', () => {
  assert.ok(fs.existsSync(path.join(root, 'LICENSE')));
 });
 test('admin config is parseable JSON', () => {
- for (const file of ['jsonConfig.json']) assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.join(root,'admin',file),'utf8')));
+ for (const file of ['settings-schema.json']) assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.join(root,'admin',file),'utf8')));
 });
 
 test('native settings tabs preserve unique configuration fields and translated labels', () => {
- const config = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'jsonConfig.json'), 'utf8'));
+ const config = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'settings-schema.json'), 'utf8'));
  assert.equal(config.type, 'tabs');
  const fields = Object.values(config.items).flatMap(panel => {
   assert.equal(panel.type, 'panel');
@@ -50,11 +50,11 @@ test('native settings tabs preserve unique configuration fields and translated l
 });
 
 test('device settings use name-based Admin pickers and explicitly load an editable draft', () => {
- const config = require('../admin/jsonConfig.json').items.devices.items;
+ const config = require('../admin/settings-schema.json').items.devices.items;
  assert.equal(io.common.messagebox, true);
  assert.equal(config._prefillMeterLinks.useNative, true);
  assert.equal(config._prefillMeterLinks.command, 'prefillMeterLinks');
- const links = require('../admin/jsonConfig.json').items.meterConnections.items.meterOverlaps;
+ const links = require('../admin/settings-schema.json').items.meterConnections.items.meterOverlaps;
  assert.deepEqual(links.items.slice(0, 2).map(item => [item.type, item.command, item.freeSolo]), [
   ['autocompleteSendTo', 'listLinkableMeters', false], ['autocompleteSendTo', 'listLinkableMeters', false],
  ]);
@@ -64,7 +64,7 @@ test('device settings use name-based Admin pickers and explicitly load an editab
  assert.ok(table.items.slice(0, 3).every(item => item.filter && item.readOnly));
  assert.equal(table.items[3].type, 'checkbox');
  assert.deepEqual(table.useCardFor, ['xs', 'sm']);
- const details = require('../admin/jsonConfig.json').items.meterTechnical.items;
+ const details = require('../admin/settings-schema.json').items.meterTechnical.items;
  for (const brand of ['Shelly', 'Zigbee', 'Tuya']) {
   assert.equal(config['_meterCatalog' + brand], undefined);
   assert.equal(details['_meterCatalog' + brand].type, 'textSendTo');
@@ -73,7 +73,7 @@ test('device settings use name-based Admin pickers and explicitly load an editab
 });
 
 test('all contract edits live in instance settings and use unchanged native keys', () => {
- const config = require('../admin/jsonConfig.json').items.tariff.items;
+ const config = require('../admin/settings-schema.json').items.tariff.items;
  for (const key of ['provider','tariffName','contractStart','tariffFormula','baseMonthly','meterAnnual','markupCt',
   'networkCt','electricityTaxCt','concessionCt','leviesCt','vatPercent','advanceMonthly',
   'marketMarkupPercent','energyMinGrossCt','energyMaxGrossCt','tariffConfigured']) {
@@ -85,7 +85,7 @@ test('all contract edits live in instance settings and use unchanged native keys
 });
 
 test('automatic Tuya and Zigbee inclusion both start disabled', () => {
- const config = require('../admin/jsonConfig.json').items.devices.items;
+ const config = require('../admin/settings-schema.json').items.devices.items;
  for (const key of ['autoTuya', 'autoZigbee']) {
   assert.equal(config[key].type, 'checkbox');
   assert.equal(io.native[key], false);
