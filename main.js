@@ -1,6 +1,6 @@
 'use strict';
 
-const { historyKey, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
+const { historyKey, changedClosedDays, syncDailyHistory, storeLiveHistory } = require('./lib/daily-history');
 const { publishPeriods, publishMonthlyArchive } = require('./lib/period-totals');
 const MeasurementCache = require('./lib/measurement-cache');
 const SnapshotPublisher = require('./lib/snapshot');
@@ -262,12 +262,14 @@ class EnergyManager extends utils.Adapter {
     }
 
     scheduleDailyHistory(ledger, target) {
-        if (this.stopping || this.dailyHistoryTask || this.archivedDay === ledger.day ||
-            Date.now() < (this.nextHistoryAttempt || 0)) return;
+        if (this.stopping || this.dailyHistoryTask || Date.now() < (this.nextHistoryAttempt || 0)) return;
+        const previous = this.archivedHistory?.target === target ? this.archivedHistory : null;
+        const dates = changedClosedDays(previous, ledger);
+        if (!dates.length) return;
         this.nextHistoryAttempt = Date.now() + 300000;
-        this.dailyHistoryTask = syncDailyHistory(this, ledger, target)
+        this.dailyHistoryTask = syncDailyHistory(this, ledger, target, dates)
             .then(synced => {
-                if (synced) this.archivedDay = ledger.day;
+                if (synced) this.archivedHistory = { target, day: ledger.day, days: ledger.days, deviceDays: ledger.deviceDays };
             })
             .catch(error => this.log.warn('Daily storage: ' + error.message))
             .finally(() => { this.dailyHistoryTask = null; });
