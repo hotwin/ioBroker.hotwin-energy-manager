@@ -1,0 +1,15 @@
+# Energy Manager 0.6.2 – Fortschrittsliste
+
+Verbindlicher Arbeitsbranch: `release/0.6.2`. Ausgangspunkt: [0bf9db1](https://github.com/hotwin/ioBroker.hotwin-energy-manager/commit/0bf9db15f9fb91a78b5d9a9055b63fdefd86d423) (`test-0.6.2-beta.1`, 12. Dezember). Dieser Stand enthält die jüngeren Dev-8-Änderungen und nachfolgende Korrekturen. Keine Freigabe über npm, keine Änderung an `main`.
+
+| Bereich | Ergebnis bzw. nächster prüfbarer Schritt |
+| --- | --- |
+| Frühere Änderungen | `develop/0.6.2` ist älter. Die 13 nur auf `fix/0.6.2-cost-balance` sichtbaren Commit-IDs nicht pauschal übernehmen: Der Beta-Zweig enthält bereits die entsprechenden Funktionen für Abtastlücken, Rücksetzungen, optionale Sprunggrenzen, Shelly-Import, begrenzte Abonnements, schlanke Dashboard-Aktualisierung und den manuellen Shelly-Zähler. Noch offene Randfälle getrennt korrigieren. |
+| Standardtests | Im [letzten betroffenen Prüflauf](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/48102016926) waren Codeprüfung und alle neun ioBroker-Adapterjobs grün; rot war der Repository Checker. Lokal am Ausgangsstand: 117 Unit- und 59 Paketprüfungen, Lint und Dashboard-Abgleich bestanden (Linux, Node 24.24). |
+| [Issue #39](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/39) | Offizielle ioBroker-Check-, Adapter-Test- und Deploy-Actions sind bereits eingebunden. Offene Maintainer-Rückmeldung zur Platzierung der zusätzlichen Release-Checker; keine offizielle Zulassung behaupten. |
+| Repository Checker | [Letzter bekannter Fehler](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/48102016926/job/147631237575): historischer v0.6.1-Taglauf, fehlender Test-Tag, fehlende Repository-Aufnahme, widersprüchliche HTML/JSON-Admin-Erkennung und offenes Issue #39. Beim [historischen Lauf](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/46135756604/job/141135072481) war Deploy erfolgreich; die Nachprüfung scheiterte an offenen Review-Hinweisen #39 und #43, nicht an Adaptertests. Keinen vorhandenen Tag verändern und keine Findings unterdrücken. |
+| Verbrauch / doppelte Zählung | Regression für einen read-only Shelly-Leistungsalias ohne eigenen Energie-Datenpunkt: genau ein Gerät inkl. nativem Energiezähler; explizite Zuordnungen gehen vor. |
+| Kosten / Datenhaltung / Last | Rückrechnungen, Zeitgrenzen, überlappende Zähler und Speicherung gezielt prüfen. Ein korrigierter interner Tageswert muss auch für optionale Langzeitspeicher nachvollziehbar sein. Durchlauf auf einem echten ioBroker-Controller ausstehend; der erste lokale Versuch scheiterte beim Einrichten des Controllers an der Abfrage lokaler Netzwerkinterfaces. |
+| Dashboard | Browserprüfung der Admin- und Web-Oberfläche mit PC-, Tablet- und Handybreite; Konfiguration speichern, neu laden und nochmals prüfen. |
+| Test-Beta | Erst nach Test der finalen Paketdatei auf einem separaten Test-Controller bereitstellen. Installationslink und Prüfsumme hier ergänzen. |
+| 1.0.0 | Erst nach Abschluss von 0.6.2 vorbereiten. Keine neue Funktion in dieser Runde. |

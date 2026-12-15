@@ -542,3 +542,52 @@ test('Discovergy discovery uses only total import and pairs an import alias with
     objects['enum.functions.strommessung'].common.members = [base + '.Power_Delivery', base + '.energyOut'];
     assert.deepEqual(await readDevices(adapter), []);
 });
+
+test('enum-selected Shelly power alias keeps the native energy counter without duplicate meters', async () => {
+    const powerId = 'shelly.0.balcony.Relay0.Power';
+    const energyId = 'shelly.0.balcony.Relay0.Energy';
+    const aliasPower = 'alias.0.balcony.ELECTRIC_POWER';
+    const aliasEnergy = 'alias.0.balcony.ENERGY';
+    const otherEnergy = 'alias.0.explicit.ENERGY';
+    const measurement = (unit, alias) => ({ type: 'state', common: { type: 'number', unit,
+        read: true, write: false, ...(alias && { alias }) } });
+    async function discovered({ explicitId, config = {}, transformed = false } = {}) {
+        const objects = {
+            'enum.functions.strommessung': { common: { members: [aliasPower, ...(explicitId ? [explicitId] : [])] } },
+            'enum.rooms.balcony': { common: { name: 'Balcony', members: [aliasPower] } },
+            [powerId]: measurement('W'),
+            [energyId]: measurement('Wh'),
+            [aliasPower]: measurement('W', { id: powerId, ...(transformed && { read: 'val * 2' }) }),
+            [aliasEnergy]: measurement('kWh', { id: energyId, read: 'val / 1000' }),
+            [otherEnergy]: measurement('kWh', { id: energyId, read: 'val / 1000' }),
+        };
+        const readings = { [powerId]: 12, [aliasPower]: 12, [energyId]: 1000, [aliasEnergy]: 1, [otherEnergy]: 1 };
+        return readDevices({
+            config,
+            getForeignObjectsAsync: async pattern => Object.fromEntries(
+                Object.entries(objects).filter(([id]) => id.startsWith(pattern.slice(0, -1))),
+            ),
+            getForeignObjectAsync: async id => objects[id],
+            getForeignStateAsync: async id => ({ val: readings[id], ts: 10 }),
+        });
+    }
+    const devices = await discovered();
+    assert.equal(devices.length, 1);
+    assert.deepEqual(devices.map(({ powerId, meterId, room, powerW, energyKWh }) =>
+        [powerId, meterId, room, powerW, energyKWh]), [[aliasPower, energyId, 'Balcony', 12, 1]]);
+    const namedEnergy = await discovered({ explicitId: aliasEnergy });
+    assert.equal(namedEnergy.length, 1);
+    assert.equal(namedEnergy[0].meterId, aliasEnergy);
+    assert.equal(namedEnergy[0].energyKWh, 1);
+    const separatelySelected = await discovered({ explicitId: otherEnergy });
+    assert.equal(separatelySelected.find(device => device.powerId === aliasPower).energyKWh, null);
+    assert.deepEqual(separatelySelected.filter(device => device.energyKWh !== null).map(device => device.meterId), [otherEnergy]);
+    const manual = await discovered({ config: { sources: [{ energyId: otherEnergy, unit: 'kWh' }] } });
+    assert.equal(manual.find(device => device.powerId === aliasPower).energyKWh, null);
+    assert.deepEqual(manual.filter(device => device.energyKWh !== null).map(device => device.meterId), [otherEnergy]);
+    for (const config of [{ transformed: true }, { config: { houseEnergyId: energyId } }]) {
+        const excluded = await discovered(config);
+        assert.equal(excluded.length, 1);
+        assert.equal(excluded[0].energyKWh, null);
+    }
+});
