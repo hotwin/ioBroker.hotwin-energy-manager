@@ -17,6 +17,8 @@ Local electricity monitoring, tariff and cost analysis, and solar and battery re
 
 **Official wiki:** [Böttcher Services – Documentation portal](https://boettcher-services.duckdns.org/wiki/) · [Hotwin Energy Manager user guide (German)](https://boettcher-services.duckdns.org/wiki/hotwin-energy-manager/)
 
+**Private dashboard preview:** [Dashboard designs and setup](doc/en/DASHBOARD-DESIGNS.md) · [Dashboard-Designs und Einrichtung](doc/de/DASHBOARD-DESIGNS.md). The design preview is separate from the [0.6.2 maintenance release](RELEASE-0.6.2.md).
+
 ## Features
 
 ### Energy monitoring

@@ -1,5 +1,7 @@
 # Energy Manager setup
 
+[Private preview dashboard designs](DASHBOARD-DESIGNS.md)
+
 **Official wiki:** [Böttcher Services – Documentation portal](https://boettcher-services.duckdns.org/wiki/) · [Hotwin Energy Manager user guide (German)](https://boettcher-services.duckdns.org/wiki/hotwin-energy-manager/)
 
 The adapter ID is now `hotwin-energy-manager`. ioBroker creates a new instance for it. Existing settings and consumption history stay with the old instance.
