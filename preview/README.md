@@ -1,11 +1,11 @@
 # Web 2.0 appearance preview
 
 This is an opt-in preview. The current dashboard remains the default. Old dashboard restores the direct navigation of the 0.6.1 release, using the same updated data and calculations. Web 2.0 is a third design. Light/dark is independent of the selected design.
-Set an instance-wide default in **Instances → Energy Manager → Advanced → Dashboard appearance**.
+Set an instance-wide default in **Instances → Energy Manager → Dashboard design**.
 Use **Appearance** in the dashboard for an override in just that browser, or select **Use instance defaults** to remove the override.
 
 Select the background independently from the tiles. The tile and accent colors have separate pickers, hexadecimal values and reset buttons.
-Room icons are visual only; they do not categorize devices or affect calculations. The preview does not implement floor groups.
+Room icons are visual only; they do not categorize devices or affect calculations. Web 2.0 can use top or side navigation and a compact layout with collapsible details. Rooms can show a grid or a list and group by real parent room categories when available. Ambiguous duplicate room names are not assigned to a guessed group.
 
 Build the standalone form from the same dashboard markup and script:
 ```sh

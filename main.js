@@ -354,15 +354,19 @@ class EnergyManager extends utils.Adapter {
             totalPower,
         };
         const roomTotals = this.roomEnergyTotals(ledger.deviceDays[ledger.day] || {});
+        const roomGroups = new Map(devices.filter(device => device.roomGroup).map(device => [device.room, device.roomGroup]));
         const dashboardRooms = [...new Set([...rooms.keys(), ...roomTotals.keys()])].map(name => ({
             ...(rooms.get(name) || { name, devices: 0, powerW: 0 }),
             todayEnergy: roomTotals.get(name)?.energy ?? null,
+            ...(roomGroups.has(name) ? { group: roomGroups.get(name) } : {}),
         }));
         const appearance = {
             design: ['legacy', 'web20'].includes(this.config.dashboardDesign) ? this.config.dashboardDesign : 'classic',
             mode: ['light', 'dark'].includes(this.config.dashboardMode) ? this.config.dashboardMode : 'auto',
             tile: this.config.dashboardTileColor,
             accent: this.config.dashboardAccentColor,
+            ...(this.config.web20Compact === true ? { compact: true } : {}),
+            ...(this.config.dashboardNavigation === 'side' ? { navigation: 'side' } : {}),
         };
         for (const key of ['tile', 'accent']) {
             if (typeof appearance[key] !== 'string' || !/^#[a-f0-9]{6}$/i.test(appearance[key])) delete appearance[key];

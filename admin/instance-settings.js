@@ -39,6 +39,7 @@
         ['namesRooms','Namen & Räume','Names & rooms','Anzeigenamen ändern und Messgeräte Räumen zuordnen.','Edit display names and assign meters to rooms.'],
         ['tariff','Stromtarif','Electricity tariff','Vertrag, Preisquelle und Abschläge.','Contract, price feed and advance payments.'],
         ['measurement','Zähler & Verlauf','Meters & history','Hausstromzähler, Solar und Messverlauf einrichten.','Set up the main meter, solar and measurement history.'],
+        ['dashboardAppearance','Dashboard-Design','Dashboard design','Ansicht, Farben und Navigation einstellen.','Choose the design, colors and navigation.'],
         ['meterTechnical','Erweitert','Advanced','Manuelle Datenpunkte und technische Dashboard-Optionen.','Manual data points and technical dashboard options.'],
     ];
     function surface(title) {
@@ -536,6 +537,11 @@
         choice('dashboardMode',tr('Hintergrund','Background'),[
             ['auto',tr('Automatisch','Automatic')],['light',tr('Hell','Light')],['dark',tr('Dunkel','Dark')],
         ],'auto');
+        choice('dashboardNavigation',tr('Navigation in Web 2.0','Navigation in Web 2.0'),[
+            ['top',tr('Oben','Above')],['side',tr('Seitenleiste','Sidebar')],
+        ],'top');
+        field(grid,'web20Compact',{type:'checkbox',label:tr('Web 2.0 kompakt','Compact Web 2.0'),
+            help:tr('Wichtige Werte bleiben sichtbar; Details lassen sich aufklappen.','Key readings stay visible; expand the sections for details.')},config);
         for (const [key,fallback,german,english] of dashboardColors) {
             const box=n('div',null,'editor'), label=tr(german,english);
             const picker=n('input'), hex=n('input'), colorLabel=n('label',null,'editor'), hexLabel=n('label',null,'editor');
@@ -597,6 +603,7 @@
             configCards({sources:schema.meterTechnical.items.sources});
             const advanced=surface(tr('Dashboard-Technik','Dashboard technology'));
             field(advanced,'compactDashboardUpdates',schema.storage.items.compactDashboardUpdates,config);
+        } else if (page==='dashboardAppearance') {
             dashboardAppearance();
         } else {
             configCards(schema[page].items);

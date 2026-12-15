@@ -591,3 +591,30 @@ test('enum-selected Shelly power alias keeps the native energy counter without d
         assert.equal(excluded[0].energyKWh, null);
     }
 });
+
+test('nested room categories are presentation metadata only and ambiguous names do not guess a floor', async () => {
+    const id = 'alias.0.office.meter.watts';
+    const objects = {
+        [id]: {type:'state',common:{unit:'W',type:'number'}},
+        'enum.functions.strommessung': {type:'enum',common:{members:[id]}},
+        'enum.rooms.eg': {type:'enum',common:{name:'Erdgeschoss',members:[]}},
+        'enum.rooms.eg.office': {type:'enum',common:{name:'Büro',members:[id]}},
+    };
+    const adapter = {
+        config: {autoShelly:false},
+        getForeignObjectAsync: async key => objects[key],
+        getForeignObjectsAsync: async (pattern,type) => Object.fromEntries(Object.entries(objects)
+            .filter(([key,obj]) => key.startsWith(pattern.slice(0,-1)) && obj.type === type)),
+        getForeignStateAsync: async () => ({val:90,ts:123}),
+    };
+    const [nested] = await readDevices(adapter);
+    assert.deepEqual(nested.roomGroup,{id:'enum.rooms.eg',name:'Erdgeschoss'});
+    assert.equal(nested.room,'Büro');
+    assert.equal(nested.powerW,90);
+    objects['enum.rooms.og'] = {type:'enum',common:{name:'1. Obergeschoss',members:[]}};
+    objects['enum.rooms.og.office'] = {type:'enum',common:{name:'Büro',members:[]}};
+    const [ambiguous] = await readDevices(adapter);
+    assert.equal(ambiguous.roomGroup,undefined);
+    assert.equal(ambiguous.room,nested.room);
+    assert.equal(ambiguous.powerW,nested.powerW);
+});

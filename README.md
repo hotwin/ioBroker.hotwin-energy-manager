@@ -133,6 +133,10 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2-beta.3.design.2
+
+- Private Testfassung: eigener Bereich Dashboard-Design, optionale Kompaktansicht und Seitenleiste, Icons auf allen Seiten sowie einklappbare Raumgruppen und Preislisten.
+
 ### 0.6.2-beta.3.design.1
 
 - Private Design-Testfassung mit drei wählbaren Dashboard-Ansichten. Keine Veröffentlichung auf npm.

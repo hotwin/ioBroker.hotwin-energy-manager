@@ -2,6 +2,19 @@
 
 const translations = {
     en: {
+        webCompact: 'Compact view',
+        navigationLayout: 'Navigation',
+        navTop: 'Above',
+        navSide: 'Sidebar',
+        roomGrouping: 'Grouping',
+        roomGrouped: 'By category',
+        roomFlat: 'All rooms',
+        roomLayout: 'Room layout',
+        roomGrid: 'Cards',
+        roomList: 'List',
+        roomNoGroup: 'Without group',
+        partialTotal: 'Partial reading',
+        priceTable: 'Upcoming prices',
         appearance: 'Appearance',
         themeDesign: 'Design',
         themeClassic: 'Current dashboard',
@@ -135,6 +148,19 @@ const translations = {
         manual: 'Manual', shelly: 'Shelly', priced: 'priced', instance: 'ioBroker instance',
     },
     de: {
+        webCompact: 'Kompakte Ansicht',
+        navigationLayout: 'Navigation',
+        navTop: 'Oben',
+        navSide: 'Seitenleiste',
+        roomGrouping: 'Gruppierung',
+        roomGrouped: 'Nach Gruppen',
+        roomFlat: 'Alle Räume',
+        roomLayout: 'Raumansicht',
+        roomGrid: 'Kacheln',
+        roomList: 'Liste',
+        roomNoGroup: 'Ohne Gruppe',
+        partialTotal: 'Teilwert',
+        priceTable: 'Kommende Strompreise',
         appearance: 'Darstellung',
         themeDesign: 'Design',
         themeClassic: 'Aktuelles Dashboard',
@@ -348,6 +374,12 @@ function selectPage() {
 }
 
 const web20Icons = {
+    bolt: 'M13 2 4 14h7l-1 8 10-12h-7z',
+    contract: 'M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6',
+    updates: 'M20 9a8 8 0 1 0-1 8M20 3v6h-6',
+    export: 'M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5',
+    sun: 'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+
     home: 'm3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
     chart: 'M4 20h16M7 16v-4m5 4V8m5 8V4',
     plug: 'M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0V8m6 9v4',
@@ -386,14 +418,21 @@ function roomIconKey(name) {
     return keys.find(([pattern]) => pattern.test(name))?.[1];
 }
 
+const pageIcons = {
+    overview: 'home', statistics: 'chart', navConsumption: 'chart', navDevices: 'plug', navPrices: 'costs',
+    devices: 'plug', rooms: 'home', prices: 'costs', costs: 'costs', contract: 'contract', updates: 'updates',
+    priceTable: 'chart', priceHistory: 'chart', energyFlow: 'bolt', hourlyUsage: 'chart', weeklyCosts: 'costs',
+    costProjection: 'chart', costSeven: 'costs', energySeven: 'bolt', costBudget: 'costs',
+    deviceComparison: 'plug', paybackTitle: 'chart', costExport: 'export', houseMeter: 'bolt',
+    measuredDevices: 'plug', solarHeading: 'sun', insightsTitle: 'chart'
+};
+
 function dashboardLink(page, label, group) {
     const link = node('a', words[label]);
     link.href = '#' + page;
     link.dataset.group = group;
-    const icon = { overview: 'home', statistics: 'chart', devices: 'plug', prices: 'costs' }[page];
-    if (icon && page === dashboardGroups.find(item => item.label === group)?.pages[0]) {
-        link.prepend(web20Icon(icon));
-    }
+    const icon = pageIcons[label] || pageIcons[page];
+    if (icon) link.prepend(web20Icon(icon));
     return link;
 }
 
@@ -422,13 +461,18 @@ function translate() {
     el('flowPeriod').replaceChildren(...flowPeriods.map(key => new Option(words[key], key)));
     el('flowPeriod').value = flowPeriod;
     selectPage();
+    applyWebPresentation();
     render();
 }
 
 function cards(target, entries) {
     el(target).replaceChildren(...entries.map(([label, value, detail]) => {
         const card = node('article');
-        card.append(node('p', label), node('strong', value, 'value'));
+        const title = node('p', label, 'tile-heading');
+        if (document.documentElement.dataset.style === 'web20') {
+            title.prepend(web20Icon(unitIcon(value)));
+        }
+        card.append(title, node('strong', value, 'value'));
         if (detail) card.append(node('small', detail));
         return card;
     }));
@@ -487,6 +531,7 @@ function renderStats() {
         format(total('kWh'), 'kWh', 3),
         priced > 0 && format(total('costEUR'), '€') + ' · ' + format(priced, 'kWh', 3) + ' ' + words.priced,
     ].filter(Boolean).join(' · ') : words.noHistory;
+    syncFoldReadings();
     const hours = period === 'today' || period === 'yesterday' ? hourlyPoints(through, now) : [];
     const points = hours.some(([, value]) => Number.isFinite(value))
         ? hours
@@ -777,7 +822,9 @@ function renderDevices(devices, roomTotals, todayRecords = {}) {
         group.dataset.room = room;
         group.open = previous.get(room)?.open ?? names.length === 1;
         const title = node('span', null, 'device-group-title');
-        title.append(node('strong', room || words.unassigned), node('small', words.roomDevices(members.length)));
+        const name = node('strong', room || words.unassigned, 'tile-heading');
+        if (document.documentElement.dataset.style === 'web20') name.prepend(web20Icon(roomIconKey(room || words.unassigned)));
+        title.append(name, node('small', words.roomDevices(members.length)));
         const measuredRoom = roomByName.get(room);
         const power = measuredRoom?.powerW;
         const reading = node('strong', format(power, 'W'), 'device-group-reading');
@@ -803,9 +850,68 @@ function renderDevices(devices, roomTotals, todayRecords = {}) {
     else groups.find(group => group.dataset.room === focusedRoom)?.querySelector('summary').focus({ preventScroll: true });
 }
 
+function sumRoomPower(rooms) {
+    const known = rooms.filter(room => Number.isFinite(room.powerW));
+    return {
+        value: known.length ? known.reduce((sum, room) => sum + room.powerW, 0) : null,
+        partial: known.length > 0 && (known.length !== rooms.length || rooms.some(room => room.overlapIncomplete)),
+    };
+}
+
+function groupRank(name) {
+    if (/^(keller|basement|untergeschoss|ug)$/i.test(name.trim())) return -1;
+    if (/^(erdgeschoss|eg|ground floor)$/i.test(name.trim())) return 0;
+    const floor = /^(\d+)\.?\s*(?:obergeschoss|stock|og|floor)/i.exec(name.trim());
+    return floor ? Number(floor[1]) : 1000;
+}
+
+function renderRoomGroups(target, rooms, cards) {
+    const web = document.documentElement.dataset.style === 'web20';
+    el('roomViewControls').hidden = !web;
+    const groupsExist = rooms.some(room => room.group?.id && room.group?.name);
+    el('roomGroupingControl').hidden = !groupsExist;
+    const grouped = web && groupsExist && webView.grouping === 'grouped';
+    target.dataset.grouped = String(grouped);
+    target.dataset.layout = web ? webView.rooms : 'grid';
+    if (!grouped) {
+        target.replaceChildren(...cards);
+        return;
+    }
+    const previous = new Map([...target.querySelectorAll('details[data-room-group]')]
+        .map(detail => [detail.dataset.roomGroup, detail.open]));
+    const active = document.activeElement?.parentElement?.dataset.roomGroup;
+    const byGroup = new Map();
+    rooms.forEach((room, index) => {
+        const group = room.group?.id && room.group?.name ? room.group : { id: '', name: words.roomNoGroup };
+        if (!byGroup.has(group.id)) byGroup.set(group.id, { ...group, rooms: [], cards: [] });
+        byGroup.get(group.id).rooms.push(room);
+        byGroup.get(group.id).cards.push(cards[index]);
+    });
+    let focus;
+    const details = [...byGroup.values()].sort((a, b) => Number(!a.id) - Number(!b.id) || groupRank(a.name) - groupRank(b.name) || a.name.localeCompare(b.name, language, { numeric: true }))
+        .map(group => {
+            const detail = node('details', null, 'web-fold');
+            detail.dataset.roomGroup = group.id;
+            detail.open = previous.get(group.id) ?? true;
+            const summary = node('summary');
+            const total = sumRoomPower(group.rooms);
+            const reading = format(total.value, 'W') + (total.partial ? ' · ' + words.partialTotal : '');
+            const description = node('span', null, 'fold-copy');
+            description.append(node('span', group.name), node('strong', reading, 'fold-result'));
+            summary.append(web20Icon('layers'), description);
+            const list = node('div', null, 'room-grid');
+            list.append(...group.cards);
+            detail.append(summary, list);
+            if (group.id === active) focus = summary;
+            return detail;
+        });
+    target.replaceChildren(...details);
+    focus?.focus({ preventScroll: true });
+}
+
 function renderRooms(rooms, devices) {
     const target = el('roomCards');
-    const details = [...target.querySelectorAll('details')];
+    const details = [...target.querySelectorAll('details[data-room]')];
     const openRooms = new Set(details.filter(item => item.open).map(item => item.dataset.room));
     const focusedRoom = details.find(item => item.firstElementChild === document.activeElement)?.dataset.room;
     const devicesByRoom = new Map();
@@ -815,14 +921,16 @@ function renderRooms(rooms, devices) {
         devicesByRoom.get(key).push(device);
     }
     if (!rooms.length) {
-        target.replaceChildren(node('p', words.noDevices, 'surface'));
+        renderRoomGroups(target, [], [node('p', words.noDevices, 'surface')]);
         return;
     }
     let focus;
     const cards = rooms.map(room => {
         const key = room.name || '';
         const name = !key || key === 'Ohne Raum' ? words.unassigned : key;
-        const card = node('article', null, 'room-card');
+        const localDevices = devicesByRoom.get(key) || [];
+        const compact = document.documentElement.dataset.compact === 'true' && localDevices.length > 0;
+        const card = node(compact ? 'details' : 'article', null, 'room-card' + (compact ? ' compact-room' : ''));
         const header = node('div', null, 'room-heading');
         const icon = node('span', null, 'room-icon');
         icon.append(node('span', '⌂', 'classic-room-icon'), web20Icon(roomIconKey(name)));
@@ -832,10 +940,17 @@ function renderRooms(rooms, devices) {
         power.append(node('strong', format(room.powerW, 'W'), 'value'),
             node('span', room.overlapIncomplete ? words.overlapPartialRoom :
                 Number.isFinite(room.powerW) ? words.roomPower : words.roomNoReading));
-        card.append(header, power);
+        if (compact) {
+            card.dataset.room = key;
+            card.open = openRooms.has(key);
+            const summary = node('summary', null, 'room-tile-summary');
+            summary.setAttribute('aria-label', name + ' · ' + words.roomDevices(localDevices.length) + ' · ' + power.textContent);
+            summary.append(header, power);
+            card.append(summary);
+            if (key === focusedRoom) focus = summary;
+        } else card.append(header, power);
         if (Number.isFinite(room.todayEnergy)) card.append(node('p',
             words.roomToday + ': ' + formatMeterConsumption(room.todayEnergy), 'room-device-count'));
-        const localDevices = devicesByRoom.get(key) || [];
         if (!localDevices.length) {
             card.append(node('p', words.roomDevices(room.devices || 0), 'room-device-count'));
             return card;
@@ -845,7 +960,7 @@ function renderRooms(rooms, devices) {
         disclosure.open = openRooms.has(key);
         const summary = node('summary', words.roomDevices(localDevices.length));
         summary.setAttribute('aria-label', name + ' · ' + summary.textContent);
-        if (key === focusedRoom) focus = summary;
+        if (!compact && key === focusedRoom) focus = summary;
         const list = node('ul', null, 'room-device-list');
         for (const device of localDevices) {
             const item = node('li');
@@ -856,11 +971,14 @@ function renderRooms(rooms, devices) {
                 node('span', format(device.powerW, 'W'), 'room-device-power'));
             list.append(item);
         }
-        disclosure.append(summary, list);
-        card.append(disclosure);
+        if (compact) card.append(list);
+        else {
+            disclosure.append(summary, list);
+            card.append(disclosure);
+        }
         return card;
     });
-    target.replaceChildren(...cards);
+    renderRoomGroups(target, rooms, cards);
     focus?.focus({ preventScroll: true });
 }
 
@@ -891,6 +1009,7 @@ function renderSummary(id, metrics) {
         const parts = /^(\S+)\s+(\S+)$/.exec(value);
         if (parts) reading.append(parts[1], ' ', node('span', parts[2], 'tile-unit'));
         else reading.textContent = value;
+        if (document.documentElement.dataset.style === 'web20') metric.append(web20Icon(unitIcon(value)));
         metric.append(node('span', words[label], 'tile-label'), reading);
         return metric;
     }));
@@ -903,6 +1022,10 @@ function renderLiveOverview(data) {
     const interval = data.currentPrice ?? data.prices?.find(price =>
         price.start_timestamp <= data.ts && data.ts < price.end_timestamp);
     const current = interval && interval.start_timestamp <= now && now < interval.end_timestamp;
+    const currentPrice = format(current ? data.tariffCt : null, 'ct/kWh');
+    const priceHeadline = el('priceHeadline');
+    priceHeadline.replaceChildren(web20Icon('costs'), node('span', words.currentTariff),
+        node('strong', current ? currentPrice : words.priceAwaiting));
     const validUntil = el('priceValidity');
     validUntil.textContent = current
         ? words.priceValidity(dateTime(interval.start_timestamp), dateTime(interval.end_timestamp))
@@ -1053,6 +1176,8 @@ function renderCosts() {
     const costs = snapshot?.costs;
     const month = costs?.month;
     const sample = costs?.sample;
+    el('costHeadline').textContent = Number.isFinite(costs?.today?.costEUR)
+        ? words.costToday + ': ' + format(costs.today.costEUR, '€') : '';
     cards('costCards', [
         [words.costToday, format(costs?.today?.costEUR, '€')],
         [words.costMonthEnergy, format(month?.kWh, 'kWh', 3)],
@@ -1152,6 +1277,7 @@ function render() {
         location.hash !== '#updates' && !data.version;
     renderStats();
     renderCosts();
+    syncFoldReadings();
     renderOverviewCharts();
 }
 
@@ -1433,16 +1559,19 @@ function restoreAppearance() {
     try { storedAppearance = JSON.parse(window.localStorage.getItem(appearanceStorageKey())); }
     catch { storedAppearance = null; }
     instanceAppearance = null;
+    restoreWebView();
     fillAppearance();
 }
 
 function readInstanceAppearance(value) {
     instanceAppearance = value && typeof value === 'object' ? value : null;
-    el('themeUseInstance').hidden = !instanceAppearance || !storedAppearance;
+    el('themeUseInstance').hidden = !instanceAppearance || !storedAppearance && !localWebView;
+    const layoutChanged = syncWebView();
     if (!storedAppearance && instanceAppearance) {
         const next = normalizeAppearance(instanceAppearance);
         if (Object.keys(next).some(key => next[key] !== appearance[key])) fillAppearance();
     }
+    if (layoutChanged) applyWebPresentation();
 }
 
 function fillAppearance() {
@@ -1479,6 +1608,99 @@ function readableAccent(accent, background) {
     return target ? '#ffffff' : '#000000';
 }
 
+const webView = { compact: false, navigation: 'top', rooms: 'grid', grouping: 'grouped' };
+let localWebView;
+const webViewKey = () => appearanceStorageKey() + '.layout';
+const openSections = new WeakMap();
+
+function restoreWebView() {
+    try { localWebView = JSON.parse(window.localStorage.getItem(webViewKey())); } catch { localWebView = null; }
+    syncWebView();
+}
+
+function syncWebView() {
+    const saved = localWebView;
+    const compact = (saved?.compact ?? instanceAppearance?.compact) === true;
+    const navigation = (saved?.navigation ?? instanceAppearance?.navigation) === 'side' ? 'side' : 'top';
+    const rooms = saved?.rooms === 'list' ? 'list' : 'grid';
+    const grouping = saved?.grouping === 'flat' ? 'flat' : 'grouped';
+    const changed = compact !== webView.compact || navigation !== webView.navigation ||
+        rooms !== webView.rooms || grouping !== webView.grouping;
+    if (!changed) return false;
+    Object.assign(webView, { compact, navigation, rooms, grouping });
+    el('webCompact').checked = compact;
+    el('webNavigation').value = navigation;
+    el('roomLayout').value = rooms;
+    el('roomGrouping').value = grouping;
+    return true;
+}
+
+function unitIcon(value) {
+    return /€|ct\/kWh/.test(value) ? 'costs' : /kWh/.test(value) ? 'chart' : 'bolt';
+}
+
+function syncFoldReadings() {
+    for (const reading of document.querySelectorAll('[data-fold-reading]')) {
+        reading.textContent = el(reading.dataset.foldReading)?.textContent || '';
+    }
+}
+
+function applyWebPresentation() {
+    const root = document.documentElement;
+    const web = root.dataset.style === 'web20';
+    const compact = web && webView.compact;
+    root.dataset.navigation = web ? webView.navigation : 'top';
+    root.dataset.compact = String(compact);
+    el('priceHeadline').hidden = !compact;
+    for (const heading of document.querySelectorAll('[data-page] > h2, .room-toolbar > h2')) {
+        const key = heading.dataset.text;
+        if (!key) continue;
+        heading.classList.toggle('web20-page-heading', web);
+        heading.textContent = words[key];
+        if (web) heading.prepend(web20Icon(pageIcons[key] || 'chart'));
+    }
+    for (const panel of document.querySelectorAll('[data-web-fold]')) {
+        let detail = panel.parentElement.classList.contains('panel-disclosure') ? panel.parentElement : null;
+        if (!compact && detail) {
+            openSections.set(panel, detail.open);
+            detail.replaceWith(panel);
+        } else if (compact) {
+            if (!detail) {
+                detail = node('details', null, 'web-fold panel-disclosure');
+                detail.open = openSections.get(panel) ?? false;
+                panel.before(detail);
+                detail.append(node('summary'), panel);
+                detail.addEventListener('toggle', () => {
+                    if (detail.open && !el('overview').hidden) renderOverviewCharts();
+                });
+            }
+            const icon = web20Icon(pageIcons[panel.dataset.webFold] || 'chart');
+            const contents = node('span', null, 'fold-copy');
+            const value = node('strong', null, 'fold-result');
+            if (panel.dataset.foldValue) value.dataset.foldReading = panel.dataset.foldValue;
+            contents.append(node('span', words[panel.dataset.webFold]), value);
+            detail.firstElementChild.replaceChildren(icon, contents);
+        }
+    }
+    syncFoldReadings();
+}
+
+for (const [id, key] of [['webCompact', 'compact'], ['webNavigation', 'navigation'],
+    ['roomLayout', 'rooms'], ['roomGrouping', 'grouping']]) {
+    const input = el(id);
+    input.addEventListener('change', () => {
+        webView[key] = input.type === 'checkbox' ? input.checked : input.value;
+        localWebView = { ...localWebView, [key]: webView[key] };
+        try { window.localStorage.setItem(webViewKey(), JSON.stringify(localWebView)); } catch { /* optional storage */ }
+        el('themeUseInstance').hidden = !instanceAppearance;
+        if (key === 'rooms' || key === 'grouping') renderRooms(snapshot?.rooms || [], snapshot?.devices || []);
+        else {
+            applyWebPresentation();
+            if (key === 'compact') renderRooms(snapshot?.rooms || [], snapshot?.devices || []);
+        }
+    });
+}
+
 function applyTheme() {
     const autoDark = adminTheme ? /dark/i.test(adminTheme) : systemTheme.matches;
     const dark = appearance.mode === 'auto' ? autoDark : appearance.mode === 'dark';
@@ -1489,7 +1711,7 @@ function applyTheme() {
     root.dataset.theme = next;
     root.dataset.style = appearance.design;
     el('themeColors').hidden = appearance.design !== 'web20';
-    el('themeUseInstance').hidden = !instanceAppearance || !storedAppearance;
+    el('themeUseInstance').hidden = !instanceAppearance || !storedAppearance && !localWebView;
     if (appearance.design === 'web20') {
         const ink = colorLuminance(appearance.tile) < 0.179 ? '#ffffff' : '#000000';
         const accentInk = colorLuminance(appearance.accent) < 0.179 ? '#ffffff' : '#000000';
@@ -1505,8 +1727,9 @@ function applyTheme() {
     if (designChanged) {
         renderDashboardNavigation();
         selectPage();
-    }
-    if (changed && snapshot) renderOverviewCharts();
+        applyWebPresentation();
+        if (snapshot) render();
+    } else if (changed && snapshot) renderOverviewCharts();
 }
 
 function saveAppearance() {
@@ -1549,8 +1772,15 @@ bindColorPreference('tile', defaultTile);
 bindColorPreference('accent', defaultAccent);
 el('themeUseInstance').addEventListener('click', () => {
     storedAppearance = null;
-    try { window.localStorage.removeItem(appearanceStorageKey()); } catch { /* optional storage */ }
+    localWebView = null;
+    try {
+        window.localStorage.removeItem(appearanceStorageKey());
+        window.localStorage.removeItem(webViewKey());
+    } catch { /* optional storage */ }
+    syncWebView();
     fillAppearance();
+    applyWebPresentation();
+    renderRooms(snapshot?.rooms || [], snapshot?.devices || []);
 });
 systemTheme.addEventListener('change', applyTheme);
 window.addEventListener('message', event => {

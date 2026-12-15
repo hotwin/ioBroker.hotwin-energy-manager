@@ -4,11 +4,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const rooms = [
-    ['Badezimmer', 8.8], ['Balkon', 0], ['Büro', 238.1], ['Flur hinten', 0],
-    ['Flur vorne', 50.4], ['Gäste-WC', 103.8], ['Kinderzimmer', 2.8], ['Küche', 127.9],
-    ['Schlafzimmer', 6.8], ['Wohnzimmer', 237.3], ['Ohne Raum', 0],
-].map(([name, powerW]) => ({ name, powerW, devices: 1 }));
+const demoGroups = [
+    ['Erdgeschoss', [['Wohnzimmer', 120], ['Küche', 95], ['Flur vorne', 20]]],
+    ['1. Obergeschoss', [['Schlafzimmer', 15], ['Badezimmer', 35], ['Flur hinten', 10]]],
+    ['2. Obergeschoss', [['Büro', 90], ['Gästezimmer', 20], ['Abstellraum', 5]]],
+];
+const rooms = demoGroups.flatMap(([label, entries], index) => entries.map(([name, powerW]) => ({
+    name, powerW, devices: 1, todayEnergy: powerW * 0.006, group: { id: 'group-' + index, name: label },
+})));
 const devices = rooms.map(({ name, powerW }, i) => ({
     id: 'preview.' + i, name: name + ' · Demo', room: name, powerW,
 }));
@@ -19,8 +22,21 @@ const previewEntry = entry.replace("hotwin-energy-manager.appearance", "hotwin-e
     .replace("const params = new URLSearchParams(location.search);", "const params = new URLSearchParams(location.search); if (!params.has('lang')) params.set('lang', 'de');");
 const demo = previewEntry
     .replace(/void connect\(\);\n$/, `
+const now = Date.now();
+const interval = Math.floor(now / 3600000) * 3600000;
+const demoPrices = [28.6, 24.7, 24.1, 21.3].map((tariffCt, index) => ({
+    tariffCt, marketprice: 80 + index * 6,
+    start_timestamp: interval + index * 3600000,
+    end_timestamp: interval + (index + 1) * 3600000,
+}));
 showSnapshot({
-    ts: Date.now(),
+    ts: now,
+    marketCt: 8,
+    tariffCt: 28.6,
+    prices: demoPrices,
+    currentPrice: demoPrices[0],
+    daily: { [dayKey(now)]: { kWh: 3.19, pricedKWh: 3.19, costEUR: 0.91 } },
+    costs: { today: { costEUR: 0.91 }, month: { kWh: 85.7, variableEUR: 24.51 } },
     appearance: {design: 'web20'},
     rooms: ${JSON.stringify(rooms)},
     devices: ${JSON.stringify(devices)},

@@ -31,7 +31,7 @@ function dashboardNav() {
         let language = 'de', words, snapshot;
         ${functions}
         ({translate, selectPage, version: version => {snapshot = {version};}, language: value => {language = value;}})
-    `, { location, node, el: id => elements.get(id), render() {},
+    `, { location, node, el: id => elements.get(id), render() {}, applyWebPresentation() {},
         document: { createElementNS: (namespaceURI, tag) => ({ ...node(tag), namespaceURI }), documentElement, querySelectorAll: () => [] }, Option: function Option() {} });
     return { ...vm, location, elements, ids, documentElement };
 }
@@ -100,7 +100,7 @@ test('dashboard prefers an explicit language and defaults safely', () => {
 
 test('Web 2.0 accent text remains readable on custom light and dark tiles', () => {
     const source = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
-    const functions = source.slice(source.indexOf('function colorLuminance'), source.indexOf('function applyTheme'));
+    const functions = source.slice(source.indexOf('function colorLuminance'), source.indexOf('const webView ='));
     const { colorLuminance, readableAccent } = runInNewContext(functions + '; ({ colorLuminance, readableAccent })');
     for (const [accent, tile] of [['#0864e9','#f8fbff'],['#aaaaff','#ffffff'],['#330911','#000000'],['#777777','#777777']]) {
         const color = colorLuminance(readableAccent(accent,tile));
@@ -126,4 +126,15 @@ test('legacy mode has the original single-level dashboard navigation', () => {
     assert.equal(nav.elements.get('navigation').children.length, 4);
     assert.equal(nav.elements.get('rooms').hidden, false);
     assert.equal(nav.elements.get('subnavigation').hidden, false);
+});
+
+test('room group total does not report unknown or partial readings as complete consumption', () => {
+    const source = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
+    const sumRoomPower = runInNewContext(source.slice(source.indexOf('function sumRoomPower'), source.indexOf('function renderRoomGroups')) + '; sumRoomPower');
+    for (const [rooms, expected] of [
+        [[{powerW: 120}, {powerW: 95}, {powerW: 20}], {value: 235, partial: false}],
+        [[{powerW: null}], {value: null, partial: false}],
+        [[{powerW: 0}, {powerW: null}], {value: 0, partial: true}],
+        [[{powerW: 50, overlapIncomplete: true}], {value: 50, partial: true}],
+    ]) assert.deepEqual(JSON.parse(JSON.stringify(sumRoomPower(rooms))), expected);
 });
