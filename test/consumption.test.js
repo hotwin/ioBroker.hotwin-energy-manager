@@ -454,3 +454,34 @@ test('cached readings during a gap do not make unobserved energy look fully pric
     assert.equal(day.costEUR, 0);
     assert.deepEqual(ledger.hourly, {});
 });
+
+test('cached active meters skip cursor-only writes and still persist fresh readings, rates, and replacements', async () => {
+    const t = Date.parse('2026-12-15T13:00:00Z');
+    const read = (energyTs, meterId = 'native') => [{ id: 'm', meterId, energyKWh: 10, energyTs }];
+    const written = [];
+    const adapter = { setStateAsync: async (id, value, ack) => {
+        assert.equal(id, 'consumption');
+        assert.equal(ack, true);
+        written.push(accumulate.parseLedger(value));
+    } };
+    const first = accumulate(null, read(t), t, 30);
+    await accumulate.writeLedger(adapter, null, first);
+    const cached = accumulate(first, read(t), t + 30000, 30);
+    await accumulate.writeLedger(adapter, first, cached);
+    assert.equal(written.length, 1);
+    assert.equal(cached.lastSampleTs, t + 30000);
+    const refreshed = accumulate(cached, read(t + 60000), t + 60000, 30);
+    await accumulate.writeLedger(adapter, cached, refreshed);
+    assert.equal(written.length, 2);
+    assert.equal(written[1].meters.m.sourceTs, t + 60000);
+    const repriced = accumulate(refreshed, read(t + 60000), t + 90000, 40);
+    await accumulate.writeLedger(adapter, refreshed, repriced);
+    assert.equal(written.length, 3);
+    assert.equal(written[2].tariffCt, 40);
+    const replacement = accumulate(repriced, read(t + 120000, 'replacement'), t + 120000, 40);
+    await accumulate.writeLedger(adapter, repriced, replacement);
+    assert.equal(written.length, 4);
+    assert.equal(written[3].meters.m.meterId, 'replacement');
+    const afterRestart = accumulate(written[3], read(t + 150000, 'replacement'), t + 150000, 40);
+    assert.equal(afterRestart.days[afterRestart.day].kWh, 0);
+});
