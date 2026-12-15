@@ -50,3 +50,9 @@ Verbindlicher Arbeitsbranch: `release/0.6.2`. Ausgangspunkt: [0bf9db1](https://g
 **Privates Testpaket:** `iobroker.hotwin-energy-manager-0.6.2-beta.3.tgz`  
 **SHA-256:** `4ee6e127407f3d417548d4dc29cf5ab28d0b48a3d6a6bd83ae8bb69eabb52f50`  
 **Installation am Testsystem:** `iobroker url /absoluter/pfad/iobroker.hotwin-energy-manager-0.6.2-beta.3.tgz hotwin-energy-manager`
+
+## Release-Freigabe: Stand 15. Dezember 2026
+
+- Der [Standard-CI-Lauf für Beta.3](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/49461118317) ist vollständig grün: Check/Lint und neun Controller-Tests auf Linux, Windows und macOS (Node 22/24/26). Das ist automatisierte CI, keine manuelle Prüfung oder Zulassung durch ioBroker.
+- Der [Vorschau-Check](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/49461118339/job/152258143132) bleibt rot. E3032 ist für eine private, ungetaggte Beta erwartbar. E3035 verweist auf den fehlgeschlagenen Lauf des bestehenden 0.6.1-Tags; dafür wird kein Tag verschoben oder erneut veröffentlicht. W8004 bleibt offen ([Issue #39](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/39), Standardworkflow). W4001 (Repository-Aufnahme), W5022 und W0062 (Empfehlungen) sind getrennt von der Beta-Laufzeit zu beurteilen.
+- Die Dashboard-Designs bleiben auf `preview/web-2-theme`, damit ein stabiler Fehlerkorrektur-Release nicht von Designänderungen abhängt. Nächstes Gate: stabilen Kandidaten aus `release/0.6.2` bauen, exakt dieses Paket in CI und auf einer Testinstanz verifizieren, offene Checker-Befunde dokumentieren, dann Horsts Freigabe für Merge und Veröffentlichung einholen. Kein npm, kein Tag und kein Merge im Rahmen dieses Checks.
