@@ -2,6 +2,11 @@
 
 const translations = {
     en: {
+        themePrototype: 'First dashboard (Nov 2026)',
+        prototypePower: 'Monitored power',
+        prototypeTariff: 'Current gross tariff',
+        prototypePrices: 'Price preview',
+        prototypeLiveHint: 'Historical layout with live readings and the current adapter calculations.',
         webCompact: 'Compact view',
         navigationLayout: 'Navigation',
         navTop: 'Above',
@@ -148,6 +153,11 @@ const translations = {
         manual: 'Manual', shelly: 'Shelly', priced: 'priced', instance: 'ioBroker instance',
     },
     de: {
+        themePrototype: 'Erstes Dashboard (Nov. 2026)',
+        prototypePower: 'Erfasste Leistung',
+        prototypeTariff: 'Aktueller Bruttotarif',
+        prototypePrices: 'Preisvorschau',
+        prototypeLiveHint: 'Historisches Layout mit Live-Messwerten und der heutigen Berechnung.',
         webCompact: 'Kompakte Ansicht',
         navigationLayout: 'Navigation',
         navTop: 'Oben',
@@ -350,10 +360,12 @@ function updateStatus() {
 function selectPage() {
     const hash = location.hash.slice(1);
     const active = pages.includes(hash) ? hash : 'overview';
+    const prototype = document.documentElement.dataset?.style === 'prototype';
     const legacy = document.documentElement.dataset?.style === 'legacy';
+    el('prototypeDashboard').hidden = !prototype;
     const group = dashboardGroups.find(item => item.pages.includes(active));
     const hasSubnav = !legacy && (group?.pages.length || 0) > 1;
-    for (const page of pages) el(page).hidden = page !== active;
+    for (const page of pages) el(page).hidden = prototype || page !== active;
     for (const link of el('navigation').children) {
         if (legacy ? link.hash === '#' + active : link.dataset.group === group?.label) {
             link.setAttribute('aria-current', hasSubnav ? 'true' : 'page');
@@ -368,7 +380,7 @@ function selectPage() {
         if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
-    el('versionLink').hidden = legacy || active !== 'updates' && !snapshot?.version;
+    el('versionLink').hidden = prototype || legacy || active !== 'updates' && !snapshot?.version;
     if (active === 'updates') el('versionLink').setAttribute('aria-current', 'page');
     else el('versionLink').removeAttribute('aria-current');
 }
@@ -1240,8 +1252,30 @@ el('costExport').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+function renderPrototype(data) {
+    clearTimeout(overviewDeadline);
+    const now = Date.now();
+    const prices = (data.prices || []).filter(price => price.end_timestamp > now).slice(0, 96);
+    const interval = data.currentPrice || prices.find(price => price.start_timestamp <= now);
+    const current = interval && interval.start_timestamp <= now && now < interval.end_timestamp;
+    el('prototypePower').textContent = format(data.totalPower, 'W');
+    el('prototypeMarket').textContent = format(current ? data.marketCt : null, 'ct/kWh');
+    el('prototypeTariff').textContent = format(current ? data.tariffCt : null, 'ct/kWh');
+    rows(el('prototypeDevices'), (data.devices || []).map(device => [
+        device.name || device.id, devicePowerReading(device), format(device.energyKWh, 'kWh', 3),
+    ]), words.noDevices, 3);
+    el('prototypePrices').replaceChildren(...(prices.length ? prices.map(price => node('p',
+        dateTime(price.start_timestamp) + ' · ' + format(price.marketprice / 10, 'ct/kWh'))) : [node('p', words.noPrices)]));
+    if (current) overviewDeadline = setTimeout(() => renderPrototype(data), interval.end_timestamp - now);
+}
+
 function render() {
     const data = snapshot || {};
+    if (document.documentElement.dataset.style === 'prototype') {
+        updateStatus();
+        renderPrototype(data);
+        return;
+    }
     el('solarSection').hidden = !data.solar;
     cards('solarCards', [
         [words.solarPower, format(data.solar?.solarW, 'W')],
@@ -1545,7 +1579,7 @@ const safeHex = value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(val
 let storedAppearance;
 let instanceAppearance;
 const normalizeAppearance = value => ({
-    design: ['legacy', 'web20'].includes(value?.design) ? value.design : 'classic',
+    design: ['prototype', 'legacy', 'web20'].includes(value?.design) ? value.design : 'classic',
     mode: ['light', 'dark'].includes(value?.mode) ? value.mode : 'auto',
     tile: safeHex(value?.tile) ? value.tile : defaultTile,
     accent: safeHex(value?.accent) ? value.accent : defaultAccent,

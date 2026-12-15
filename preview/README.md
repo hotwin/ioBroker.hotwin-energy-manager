@@ -1,6 +1,6 @@
 # Web 2.0 appearance preview
 
-This is an opt-in preview. The current dashboard remains the default. Old dashboard restores the direct navigation of the 0.6.1 release, using the same updated data and calculations. Web 2.0 is a third design. Light/dark is independent of the selected design.
+This is an opt-in preview. The current dashboard remains the default. The first dashboard recreates the November 24 prototype (3398110) using current live data in place of its original JSON import. Old dashboard restores the direct navigation of the 0.6.1 release, using the same updated data and calculations. Web 2.0 is a third design. Light/dark is independent of the selected design.
 Set an instance-wide default in **Instances → Energy Manager → Dashboard design**.
 Use **Appearance** in the dashboard for an override in just that browser, or select **Use instance defaults** to remove the override.
 

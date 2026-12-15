@@ -532,7 +532,8 @@
             input.addEventListener('change',()=>{ config[key]=input.value;changed(); });
             box.append(n('span',label),input);grid.append(box);
         };
-        choice('dashboardDesign',tr('Design','Design'),[['legacy',tr('Altes Dashboard (0.6.1)','Old dashboard (0.6.1)')],
+        choice('dashboardDesign',tr('Design','Design'),[['prototype',tr('Erstes Dashboard (Nov. 2026)','First dashboard (Nov 2026)')],
+            ['legacy',tr('Altes Dashboard (0.6.1)','Old dashboard (0.6.1)')],
             ['classic',tr('Aktuelles Dashboard','Current dashboard')],['web20','Web 2.0']],'classic');
         choice('dashboardMode',tr('Hintergrund','Background'),[
             ['auto',tr('Automatisch','Automatic')],['light',tr('Hell','Light')],['dark',tr('Dunkel','Dark')],

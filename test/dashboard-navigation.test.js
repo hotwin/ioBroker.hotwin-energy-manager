@@ -11,7 +11,7 @@ function dashboardNav() {
     const groups = source.slice(source.indexOf('const dashboardGroups'), source.indexOf('const hourMs'));
     const functions = source.slice(source.indexOf('function selectPage'), source.indexOf('function cards'));
     const ids = ['overview', 'devices', 'rooms', 'statistics', 'prices', 'costs', 'contract', 'updates',
-        'navigation', 'subnavigation', 'versionLink', 'period', 'flowPeriod', 'dashboardLanguage', 'languageDe', 'languageEn'];
+        'navigation', 'subnavigation', 'versionLink', 'prototypeDashboard', 'period', 'flowPeriod', 'dashboardLanguage', 'languageDe', 'languageEn'];
     const node = (tag, textContent) => ({
         tag, textContent, dataset: {}, attributes: {}, children: [], hidden: false, value: '',
         get hash() { return this.href; },
@@ -137,4 +137,17 @@ test('room group total does not report unknown or partial readings as complete c
         [[{powerW: 0}, {powerW: null}], {value: 0, partial: true}],
         [[{powerW: 50, overlapIncomplete: true}], {value: 50, partial: true}],
     ]) assert.deepEqual(JSON.parse(JSON.stringify(sumRoomPower(rooms))), expected);
+});
+
+test('the first dashboard is a separate single-page layout; switching back keeps the route', () => {
+    const nav = dashboardNav();
+    nav.location.hash = '#rooms';
+    nav.documentElement.dataset.style = 'prototype';
+    nav.translate();
+    assert.equal(nav.elements.get('prototypeDashboard').hidden, false);
+    assert.ok(nav.ids.slice(0, 8).every(id => nav.elements.get(id).hidden));
+    nav.documentElement.dataset.style = 'web20';
+    nav.translate();
+    assert.equal(nav.elements.get('prototypeDashboard').hidden, true);
+    assert.equal(nav.elements.get('rooms').hidden, false);
 });

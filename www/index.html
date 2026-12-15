@@ -336,8 +336,19 @@
             [data-style="web20"][data-navigation="side"] .dashboard-menu nav { display: grid; }
             [data-style="web20"][data-navigation="side"] main > [data-page] { grid-column: 2; min-width: 0; }
         }
+        [data-style="prototype"] main { max-width: 1100px; padding: clamp(12px, 2.4vw, 24px); }
+        [data-style="prototype"] .app-header { background: none; box-shadow: none; border: 0; padding: 0; min-height: 0; margin-bottom: 16px; }
+        [data-style="prototype"] .app-header h1 { font-size: 32px; color: #176b52; letter-spacing: normal; }
+        [data-style="prototype"][data-theme="dark"] .app-header h1 { color: #7fddb7; }
+        [data-style="prototype"] .app-header h1::before { content: '⚡ '; }
+        [data-style="prototype"] :is(.dashboard-menu, .brand-icon, .brand-subtitle, #versionLink) { display: none; }
+        .prototype-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 16px; margin-bottom: 16px; }
+        .prototype-card, .prototype-grid article { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+        .prototype-card { margin-bottom: 16px; }
+        .prototype-grid .value { font-size: 30px; margin-top: 10px; }
+        #prototypePrices { max-height: 280px; overflow: auto; }
     </style>
-    <script defer src="dashboard.js?v=web20-preview.3"></script>
+    <script defer src="dashboard.js?v=web20-preview.4"></script>
 </head>
 <body>
 <main>
@@ -358,7 +369,7 @@
                 <summary data-text="appearance"></summary>
                 <div class="theme-settings">
                     <label><span data-text="themeDesign"></span>
-                        <select id="dashboardDesign"><option value="legacy" data-text="themeLegacy"></option><option value="classic" data-text="themeClassic"></option><option value="web20">Web 2.0</option></select>
+                        <select id="dashboardDesign"><option value="prototype" data-text="themePrototype"></option><option value="legacy" data-text="themeLegacy"></option><option value="classic" data-text="themeClassic"></option><option value="web20">Web 2.0</option></select>
                     </label>
                     <label><span data-text="themeBackground"></span>
                         <select id="dashboardMode"><option value="auto" data-text="themeAuto"></option><option value="light" data-text="themeLight"></option><option value="dark" data-text="themeDark"></option></select>
@@ -390,6 +401,23 @@
     <div class="dashboard-menu">
         <nav id="navigation" aria-label="Dashboard"></nav>
         <nav id="subnavigation" hidden></nav>
+    </div>
+    <div id="prototypeDashboard" hidden>
+        <div class="prototype-grid">
+            <article><span data-text="prototypePower"></span><strong class="value" id="prototypePower">–</strong></article>
+            <article><span data-text="market"></span><strong class="value" id="prototypeMarket">–</strong></article>
+            <article><span data-text="prototypeTariff"></span><strong class="value" id="prototypeTariff">–</strong></article>
+        </div>
+        <section class="prototype-card">
+            <h2 data-text="devices"></h2>
+            <div class="scroll"><table><thead><tr><th data-text="device"></th><th data-text="power"></th><th data-text="cumulativeDeviceMeter"></th></tr></thead>
+            <tbody id="prototypeDevices"></tbody></table></div>
+        </section>
+        <section class="prototype-card">
+            <h2 data-text="prototypePrices"></h2>
+            <div id="prototypePrices"></div>
+        </section>
+        <small data-text="prototypeLiveHint"></small>
     </div>
     <section id="overview" data-page>
         <h2 data-text="overview"></h2>
