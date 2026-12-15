@@ -6,6 +6,7 @@ Use **Appearance** in the dashboard for an override in just that browser, or sel
 
 Select the background independently from the tiles. The tile and accent colors have separate pickers, hexadecimal values and reset buttons.
 Room icons are visual only; they do not categorize devices or affect calculations. Web 2.0 can use top or side navigation and a compact layout with collapsible details. Rooms can show a grid or a list and group by real parent room categories when available. Ambiguous duplicate room names are not assigned to a guessed group.
+The overview also switches between cards and a list. Disclosure states are remembered per ioBroker instance in the current browser and do not write to the adapter or change calculations.
 
 Build the standalone form from the same dashboard markup and script:
 ```sh

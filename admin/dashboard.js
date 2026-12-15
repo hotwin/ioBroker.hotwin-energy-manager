@@ -15,6 +15,7 @@ const translations = {
         roomGrouped: 'By category',
         roomFlat: 'All rooms',
         roomLayout: 'Room layout',
+        overviewLayout: 'Overview layout',
         roomGrid: 'Cards',
         roomList: 'List',
         roomNoGroup: 'Without group',
@@ -166,6 +167,7 @@ const translations = {
         roomGrouped: 'Nach Gruppen',
         roomFlat: 'Alle Räume',
         roomLayout: 'Raumansicht',
+        overviewLayout: 'Übersichtsansicht',
         roomGrid: 'Kacheln',
         roomList: 'Liste',
         roomNoGroup: 'Ohne Gruppe',
@@ -807,7 +809,7 @@ function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
     } else if (!moved && Number.isFinite(device.energyKWh) && device.energyKWh >= 0) {
         const counter = node('details', null, 'device-details');
         counter.dataset.counter = key;
-        counter.open = openCounters.has(key);
+        trackDisclosure(counter, 'meter', key, openCounters.has(key));
         counter.append(node('summary', words.cumulativeDeviceMeter), node('small', format(device.energyKWh, 'kWh', 3)));
         cell.append(counter);
     }
@@ -832,7 +834,7 @@ function renderDevices(devices, roomTotals, todayRecords = {}) {
         const group = el('deviceGroupTemplate').content.firstElementChild.cloneNode(true);
         const members = rooms.get(room) || [];
         group.dataset.room = room;
-        group.open = previous.get(room)?.open ?? names.length === 1;
+        trackDisclosure(group, 'devices', room, previous.get(room)?.open ?? names.length === 1);
         const title = node('span', null, 'device-group-title');
         const name = node('strong', room || words.unassigned, 'tile-heading');
         if (document.documentElement.dataset.style === 'web20') name.prepend(web20Icon(roomIconKey(room || words.unassigned)));
@@ -904,7 +906,7 @@ function renderRoomGroups(target, rooms, cards) {
         .map(group => {
             const detail = node('details', null, 'web-fold');
             detail.dataset.roomGroup = group.id;
-            detail.open = previous.get(group.id) ?? true;
+            trackDisclosure(detail, 'room-group', group.id, previous.get(group.id) ?? true);
             const summary = node('summary');
             const total = sumRoomPower(group.rooms);
             const reading = format(total.value, 'W') + (total.partial ? ' · ' + words.partialTotal : '');
@@ -954,7 +956,7 @@ function renderRooms(rooms, devices) {
                 Number.isFinite(room.powerW) ? words.roomPower : words.roomNoReading));
         if (compact) {
             card.dataset.room = key;
-            card.open = openRooms.has(key);
+            trackDisclosure(card, 'room', key, openRooms.has(key));
             const summary = node('summary', null, 'room-tile-summary');
             summary.setAttribute('aria-label', name + ' · ' + words.roomDevices(localDevices.length) + ' · ' + power.textContent);
             summary.append(header, power);
@@ -969,7 +971,7 @@ function renderRooms(rooms, devices) {
         }
         const disclosure = node('details');
         disclosure.dataset.room = key;
-        disclosure.open = openRooms.has(key);
+        trackDisclosure(disclosure, 'room', key, openRooms.has(key));
         const summary = node('summary', words.roomDevices(localDevices.length));
         summary.setAttribute('aria-label', name + ' · ' + summary.textContent);
         if (!compact && key === focusedRoom) focus = summary;
@@ -1593,6 +1595,7 @@ function restoreAppearance() {
     try { storedAppearance = JSON.parse(window.localStorage.getItem(appearanceStorageKey())); }
     catch { storedAppearance = null; }
     instanceAppearance = null;
+    restoreDisclosures();
     restoreWebView();
     fillAppearance();
 }
@@ -1642,10 +1645,34 @@ function readableAccent(accent, background) {
     return target ? '#ffffff' : '#000000';
 }
 
-const webView = { compact: false, navigation: 'top', rooms: 'grid', grouping: 'grouped' };
+const webView = { compact: false, navigation: 'top', rooms: 'grid', overview: 'list', grouping: 'grouped' };
 let localWebView;
 const webViewKey = () => appearanceStorageKey() + '.layout';
-const openSections = new WeakMap();
+const disclosureKey = () => appearanceStorageKey() + '.disclosure';
+let savedDisclosures = new Map();
+
+function restoreDisclosures() {
+    try {
+        const input = JSON.parse(window.localStorage.getItem(disclosureKey()));
+        savedDisclosures = new Map(Array.isArray(input) ? input.filter(entry =>
+            Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'boolean').slice(-400) : []);
+    } catch { savedDisclosures = new Map(); }
+}
+
+function trackDisclosure(detail, scope, id, fallback) {
+    const key = JSON.stringify([scope, id]);
+    const initial = savedDisclosures.get(key) ?? fallback;
+    detail.open = initial;
+    let previous = initial;
+    detail.addEventListener('toggle', () => {
+        if (!detail.isConnected || previous === detail.open) return;
+        previous = detail.open;
+        savedDisclosures.delete(key);
+        savedDisclosures.set(key, detail.open);
+        if (savedDisclosures.size > 400) savedDisclosures.delete(savedDisclosures.keys().next().value);
+        try { window.localStorage.setItem(disclosureKey(), JSON.stringify([...savedDisclosures])); } catch { /* optional storage */ }
+    });
+}
 
 function restoreWebView() {
     try { localWebView = JSON.parse(window.localStorage.getItem(webViewKey())); } catch { localWebView = null; }
@@ -1657,14 +1684,16 @@ function syncWebView() {
     const compact = (saved?.compact ?? instanceAppearance?.compact) === true;
     const navigation = (saved?.navigation ?? instanceAppearance?.navigation) === 'side' ? 'side' : 'top';
     const rooms = saved?.rooms === 'list' ? 'list' : 'grid';
+    const overview = saved?.overview === 'grid' ? 'grid' : 'list';
     const grouping = saved?.grouping === 'flat' ? 'flat' : 'grouped';
     const changed = compact !== webView.compact || navigation !== webView.navigation ||
-        rooms !== webView.rooms || grouping !== webView.grouping;
+        rooms !== webView.rooms || overview !== webView.overview || grouping !== webView.grouping;
     if (!changed) return false;
-    Object.assign(webView, { compact, navigation, rooms, grouping });
+    Object.assign(webView, { compact, navigation, rooms, overview, grouping });
     el('webCompact').checked = compact;
     el('webNavigation').value = navigation;
     el('roomLayout').value = rooms;
+    el('overviewLayout').value = overview;
     el('roomGrouping').value = grouping;
     return true;
 }
@@ -1674,8 +1703,10 @@ function unitIcon(value) {
 }
 
 function syncFoldReadings() {
-    for (const reading of document.querySelectorAll('[data-fold-reading]')) {
-        reading.textContent = el(reading.dataset.foldReading)?.textContent || '';
+    for (const reading of document.querySelectorAll('.fold-result[data-fold-reading], .fold-result[data-fold-metrics]')) {
+        reading.textContent = reading.dataset.foldMetrics
+            ? (el(reading.dataset.foldMetrics)?.querySelector('.tile-value')?.textContent || '')
+            : (el(reading.dataset.foldReading)?.textContent || '');
     }
 }
 
@@ -1685,6 +1716,9 @@ function applyWebPresentation() {
     const compact = web && webView.compact;
     root.dataset.navigation = web ? webView.navigation : 'top';
     root.dataset.compact = String(compact);
+    root.dataset.overviewLayout = web ? webView.overview : 'grid';
+    el('overviewLayout').value = webView.overview;
+    el('overviewLayoutControl').hidden = !web;
     el('priceHeadline').hidden = !compact;
     for (const heading of document.querySelectorAll('[data-page] > h2, .room-toolbar > h2')) {
         const key = heading.dataset.text;
@@ -1696,12 +1730,11 @@ function applyWebPresentation() {
     for (const panel of document.querySelectorAll('[data-web-fold]')) {
         let detail = panel.parentElement.classList.contains('panel-disclosure') ? panel.parentElement : null;
         if (!compact && detail) {
-            openSections.set(panel, detail.open);
             detail.replaceWith(panel);
         } else if (compact) {
             if (!detail) {
                 detail = node('details', null, 'web-fold panel-disclosure');
-                detail.open = openSections.get(panel) ?? false;
+                trackDisclosure(detail, 'panel', panel.dataset.webFold, false);
                 panel.before(detail);
                 detail.append(node('summary'), panel);
                 detail.addEventListener('toggle', () => {
@@ -1712,6 +1745,7 @@ function applyWebPresentation() {
             const contents = node('span', null, 'fold-copy');
             const value = node('strong', null, 'fold-result');
             if (panel.dataset.foldValue) value.dataset.foldReading = panel.dataset.foldValue;
+            if (panel.dataset.foldMetrics) value.dataset.foldMetrics = panel.dataset.foldMetrics;
             contents.append(node('span', words[panel.dataset.webFold]), value);
             detail.firstElementChild.replaceChildren(icon, contents);
         }
@@ -1720,7 +1754,7 @@ function applyWebPresentation() {
 }
 
 for (const [id, key] of [['webCompact', 'compact'], ['webNavigation', 'navigation'],
-    ['roomLayout', 'rooms'], ['roomGrouping', 'grouping']]) {
+    ['roomLayout', 'rooms'], ['roomGrouping', 'grouping'], ['overviewLayout', 'overview']]) {
     const input = el(id);
     input.addEventListener('change', () => {
         webView[key] = input.type === 'checkbox' ? input.checked : input.value;

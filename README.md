@@ -133,6 +133,10 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2-beta.3.design.4
+
+- Private Testfassung: Raumkacheln mit lesbarer Detailansicht, Übersicht als Kacheln oder Liste und dauerhaft gespeicherter Aufklappzustand.
+
 ### 0.6.2-beta.3.design.3
 
 - Private Testfassung: erstes Dashboard vom 24. November als Live-Ansicht wiederhergestellt; alle vier Designs chronologisch sortiert.

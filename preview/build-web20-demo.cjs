@@ -12,9 +12,14 @@ const demoGroups = [
 const rooms = demoGroups.flatMap(([label, entries], index) => entries.map(([name, powerW]) => ({
     name, powerW, devices: 1, todayEnergy: powerW * 0.006, group: { id: 'group-' + index, name: label },
 })));
-const devices = rooms.map(({ name, powerW }, i) => ({
-    id: 'preview.' + i, name: name + ' · Demo', room: name, powerW,
-}));
+const devices = rooms.flatMap(({ name, powerW }, i) => {
+    const count = name === 'Wohnzimmer' ? 12 : 1;
+    return Array.from({length: count}, (_, index) => ({
+        id: 'preview.' + i + '.' + index,
+        name: name + ' · Beispieldaten zum aufgeklappten Messgerät ' + (index + 1),
+        room: name, powerW: powerW / count,
+    }));
+});
 const logo = fs.readFileSync(path.join(root, 'admin/energy-manager.png')).toString('base64');
 const entry = fs.readFileSync(path.join(root, 'admin/dashboard.js'), 'utf8');
 if (!entry.endsWith('void connect();\n')) throw Error('Unexpected dashboard entry point');

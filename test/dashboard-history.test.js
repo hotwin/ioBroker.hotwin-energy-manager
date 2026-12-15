@@ -71,6 +71,7 @@ function deviceEnergyCell(language = 'de') {
             overlapUnavailable: 'Messwerte noch nicht aufteilbar',
         },
         format: (value, unit) => Number.isFinite(value) ? `${value} ${unit}` : '–',
+        trackDisclosure(detail, _scope, _id, fallback) { detail.open = fallback; },
         node(tag, value) {
             return { tag, value, dataset: {}, children: [], append(...children) { this.children.push(...children); } };
         },

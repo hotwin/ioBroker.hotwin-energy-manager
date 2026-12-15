@@ -278,7 +278,20 @@
         }
         .theme-settings input[type="checkbox"] { width: auto; }
         .web-fold:has(> [hidden]) { display: none; }
-        [data-style="web20"] .compact-room { display: block; min-height: 0; }
+        :root[data-style="web20"] .room-card.compact-room { display: block; min-height: 0; align-self: start; width: 100%; }
+        :root[data-style="web20"] .room-card[open], :root[data-style="web20"] .room-card:has(> details[open]) { grid-column: 1 / -1; }
+        :root[data-style="web20"] .room-grid { align-items: start; }
+        :root[data-style="web20"] .compact-room > summary .room-power { min-width: 5.5ch; }
+        :root[data-style="web20"] .compact-room > summary .room-power strong { white-space: nowrap; overflow-wrap: normal; }
+        :root[data-style="web20"] .compact-room > summary .room-power > span { max-width: 15ch; font-weight: normal; }
+        :root[data-style="web20"][data-compact="true"] .chart-grid { grid-template-columns: minmax(0, 1fr); align-items: start; }
+        :root[data-style="web20"] .summary-grid { align-items: flex-start; }
+        :root[data-style="web20"] .summary-grid > .panel-disclosure { flex: 1 1 270px; margin-bottom: 0; }
+        :root[data-style="web20"] .summary-grid > .panel-disclosure[open] { flex-basis: 100%; }
+        :root[data-style="web20"][data-overview-layout="list"] .summary-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+        :root[data-style="web20"] .panel-disclosure > .summary-panel > h3,
+        :root[data-style="web20"] .panel-disclosure > .surface > h2[data-text],
+        :root[data-style="web20"] .panel-disclosure > .surface > .stats-header > h2[data-text] { display: none; }
         .compact-room > summary {
             display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) auto;
             align-items: center; gap: 8px; cursor: pointer; list-style: none;
@@ -348,7 +361,7 @@
         .prototype-grid .value { font-size: 30px; margin-top: 10px; }
         #prototypePrices { max-height: 280px; overflow: auto; }
     </style>
-    <script defer src="dashboard.js?v=web20-preview.4"></script>
+    <script defer src="dashboard.js?v=web20-preview.5"></script>
 </head>
 <body>
 <main>
@@ -421,19 +434,24 @@
     </div>
     <section id="overview" data-page>
         <h2 data-text="overview"></h2>
+        <div class="room-view-controls" id="overviewLayoutControl" hidden>
+            <label><span data-text="overviewLayout"></span>
+                <select id="overviewLayout"><option value="grid" data-text="roomGrid"></option><option value="list" data-text="roomList"></option></select>
+            </label>
+        </div>
         <div class="summary-grid">
-            <section id="meterSummary" class="surface summary-panel" hidden>
+            <section id="meterSummary" class="surface summary-panel" hidden data-web-fold="houseMeter" data-fold-metrics="meterMetrics">
                 <h3 data-text="houseMeter"></h3>
-                <div id="meterMetrics" class="summary-metrics" data-web-fold="houseMeter"></div>
+                <div id="meterMetrics" class="summary-metrics"></div>
                 <small id="meterStatus" class="summary-note" hidden></small>
             </section>
-            <section class="surface summary-panel">
+            <section class="surface summary-panel" data-web-fold="measuredDevices" data-fold-metrics="deviceMetrics">
                 <h3 data-text="measuredDevices"></h3>
-                <div id="deviceMetrics" class="summary-metrics" data-web-fold="measuredDevices"></div>
+                <div id="deviceMetrics" class="summary-metrics"></div>
             </section>
-            <section class="surface summary-panel">
+            <section class="surface summary-panel" data-web-fold="prices" data-fold-metrics="priceMetrics">
                 <h3 data-text="prices"></h3>
-                <div id="priceMetrics" class="summary-metrics" data-web-fold="prices"></div>
+                <div id="priceMetrics" class="summary-metrics"></div>
                 <small id="priceValidity" class="summary-note"></small>
                 <small id="summaryTariffStatus" class="summary-note" hidden></small>
                 <small id="marketSourceStatus" class="summary-note" hidden></small>
