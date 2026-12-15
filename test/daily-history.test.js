@@ -56,7 +56,9 @@ function historyFixture({ supports = true, persist = true, duplicate = false } =
             const records = rows.get(message.id) ?? new Map();
             rows.set(message.id, records);
             if (command === 'getHistory') {
-                const result = [...records].map(([time, val]) => ({ ts: time, val }));
+                // Some history engines use strictly exclusive start/end bounds.
+                const result = [...records].filter(([time]) => time > message.options.start && time < message.options.end)
+                    .map(([time, val]) => ({ ts: time, val }));
                 if (duplicate && message.id === id) result.push(result[0]);
                 return { result };
             }

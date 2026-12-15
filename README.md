@@ -133,6 +133,12 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2-beta.3
+
+- Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
+- Include the first exact timestamp when reading InfluxDB history, so a one-day repair reads and updates the existing point.
+- Limit historical work to new or changed closed days and retry unconfirmed writes safely.
+
 ### 0.6.2-beta.2
 
 Private test package; not published to npm.
