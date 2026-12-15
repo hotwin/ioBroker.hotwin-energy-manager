@@ -418,3 +418,39 @@ test('room moves preserve already booked energy and costs, including nested mete
 
     assert.deepEqual(accumulate.parseLedger(JSON.stringify(ledger)).deviceDays[ledger.day].child.roomParts, day.child.roomParts);
 });
+
+test('cached readings spanning a tariff boundary use the original meter baseline after restart', () => {
+    const boundary = Date.parse('2026-12-15T13:00:00Z');
+    const read = (energyKWh, sourceOffset) => [{ id: 'm', meterId: 'native', energyKWh, energyTs: boundary + sourceOffset }];
+    const sample = (previous, offset, energyKWh, sourceOffset) => {
+        const priceSlot = boundary - (offset < 0 ? 3600000 : 0);
+        return accumulate(previous, read(energyKWh, sourceOffset), boundary + offset, offset < 0 ? 20 : 70,
+            'Europe/Berlin', priceSlot, priceSlot + 3600000);
+    };
+    const first = sample(null, -30000, 10, -30000);
+    const cached = sample(sample(first, 0, 10, -30000), 30000, 10, -30000);
+    const resumed = accumulate.parseLedger(JSON.stringify(cached));
+    const next = sample(resumed, 60000, 10.1, 60000);
+    const day = next.days[next.day];
+    assert.ok(Math.abs(day.kWh - 0.1) < 1e-10);
+    assert.ok(Math.abs(day.pricedKWh - 0.1) < 1e-10);
+    assert.ok(Math.abs(day.costEUR - 0.1 * (20 + 2 * 70) / 300) < 1e-10);
+    assert.ok(Math.abs(next.hourly[boundary - 3600000] - 0.1 / 3) < 1e-10);
+    assert.ok(Math.abs(next.hourly[boundary] - 0.2 / 3) < 1e-10);
+});
+
+test('cached readings during a gap do not make unobserved energy look fully priced', () => {
+    const t = Date.parse('2026-12-15T13:00:00Z');
+    const read = (energyKWh, offset) => [{ id: 'm', meterId: 'native', energyKWh, energyTs: t + offset }];
+    let ledger = accumulate(null, read(10, 0), t, 30);
+    for (let offset = 30000; offset < 240000; offset += 30000) {
+        ledger = accumulate(ledger, read(10, 0), t + offset, 30);
+    }
+    ledger = accumulate(ledger, read(10.1, 240000), t + 240000, 30);
+    const day = ledger.days[ledger.day];
+    assert.ok(Math.abs(day.kWh - 0.1) < 1e-10);
+    assert.ok(Math.abs(day.estimatedKWh - 0.1) < 1e-10);
+    assert.equal(day.pricedKWh, 0);
+    assert.equal(day.costEUR, 0);
+    assert.deepEqual(ledger.hourly, {});
+});
