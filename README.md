@@ -133,6 +133,17 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2-beta.2
+
+Private test package; not published to npm.
+
+- Keep native Shelly energy counters when an approved read-only power alias represents the same meter.
+- Preserve the last actual reading and its tariff across cached polls and restarts. Do not assign a cost to unobserved gaps.
+- Skip redundant consumption history writes when only the in-memory polling timestamp changes.
+- Keep the latest valid outlet selection visible when a proposed connection would create a cycle.
+- Load the existing HTML instance settings from its own schema, rather than advertising a second Admin configuration format.
+- Run the development Repository Checker separately from the standard ioBroker test jobs.
+
 ### 0.6.2-beta.1
 
 Beta candidate for 0.6.2. This test branch is not an npm release.
