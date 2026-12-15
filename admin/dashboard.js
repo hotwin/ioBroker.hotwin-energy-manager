@@ -2,6 +2,19 @@
 
 const translations = {
     en: {
+        appearance: 'Appearance',
+        themeDesign: 'Design',
+        themeClassic: 'Classic',
+        themeInstance: 'Use instance defaults',
+        themeBackground: 'Background',
+        themeAuto: 'Automatic',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        themeTile: 'Tile color',
+        themeAccent: 'Accent color',
+        themeHex: 'Hex code',
+        themeReset: 'Reset',
+        themeInvalid: 'Enter six hexadecimal digits, e.g. #F8FBFF.',
         costs: "Costs",
         costScope: "Recorded energy from included measurement points only. Actual variable costs exclude unpriced energy and fixed charges.",
         costProjection: "Cost forecast and advance payments",
@@ -121,6 +134,19 @@ const translations = {
         manual: 'Manual', shelly: 'Shelly', priced: 'priced', instance: 'ioBroker instance',
     },
     de: {
+        appearance: 'Darstellung',
+        themeDesign: 'Design',
+        themeClassic: 'Klassisch',
+        themeInstance: 'Instanzvorgabe verwenden',
+        themeBackground: 'Hintergrund',
+        themeAuto: 'Automatisch',
+        themeLight: 'Hell',
+        themeDark: 'Dunkel',
+        themeTile: 'Kachelfarbe',
+        themeAccent: 'Akzentfarbe',
+        themeHex: 'Farbcode',
+        themeReset: 'Zurücksetzen',
+        themeInvalid: 'Gib sechs Hex-Zeichen ein, z. B. #F8FBFF.',
         costs: "Kosten",
         costScope: "Erfasste Energie der einbezogenen Messstellen. Die variablen Ist-Kosten enthalten weder unbewertete Energie noch Fixkosten.",
         costProjection: "Kostenprognose und Abschläge",
@@ -315,10 +341,53 @@ function selectPage() {
     else el('versionLink').removeAttribute('aria-current');
 }
 
+const web20Icons = {
+    home: 'm3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+    chart: 'M4 20h16M7 16v-4m5 4V8m5 8V4',
+    plug: 'M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0V8m6 9v4',
+    costs: 'M3 7l7-4h10v10l-9 8-8-8zm12 0h.01',
+    bath: 'M3 12h18l-2 6H5zm3 6-1 3m13-3 1 3M5 12V6a3 3 0 0 1 6 0v1',
+    balcony: 'M3 20h18V9H3zm0-6h18M8 9v11m8-11v11M7 9V4h10v5',
+    office: 'M3 4h18v13H3zm9 13v4m-5 0h10',
+    door: 'M5 21h14M7 21V3h10v18m-3-9h.01',
+    toilet: 'M4 3h7v8H4zm2 8h14a7 7 0 0 1-7 7v3H8v-4a6 6 0 0 1-2-6',
+    bed: 'M3 18v3m18-3v3M3 18h18v-6H3zm2-6V6h14v6m-7-6v6',
+    kitchen: 'M4 12h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm-2 2h2m16 0h2M8 8c0-2 2-2 2-4m4 4c0-2 2-2 2-4',
+    sofa: 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M5 19v2m14-2v2M5 19h14v-3a2.5 2.5 0 1 0-3-2H8a2.5 2.5 0 1 0-3 2z',
+    layers: 'm12 3 9 5-9 5-9-5zm9 9-9 5-9-5m18 4-9 5-9-5',
+};
+
+function web20Icon(key) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const line = document.createElementNS(svg.namespaceURI, 'path');
+    svg.classList.add('web20-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    line.setAttribute('d', web20Icons[key] || web20Icons.home);
+    svg.append(line);
+    return svg;
+}
+
+function roomIconKey(name) {
+    const keys = [
+        [/gäst(e|e-)(bad|wc)|toilet|guest wc/i, 'toilet'],
+        [/bad|bath/i, 'bath'], [/balkon|balcony/i, 'balcony'],
+        [/büro|office/i, 'office'], [/flur|hall/i, 'door'],
+        [/wc/i, 'toilet'], [/küche|kitchen/i, 'kitchen'],
+        [/schlaf|kind(er)?zimmer|bedroom/i, 'bed'], [/wohnzimmer|living/i, 'sofa'],
+        [/ohne raum|unassigned|no room/i, 'layers'],
+    ];
+    return keys.find(([pattern]) => pattern.test(name))?.[1];
+}
+
 function dashboardLink(page, label, group) {
     const link = node('a', words[label]);
     link.href = '#' + page;
     link.dataset.group = group;
+    const icon = { overview: 'home', statistics: 'chart', devices: 'plug', prices: 'costs' }[page];
+    if (icon && page === dashboardGroups.find(item => item.label === group)?.pages[0]) {
+        link.prepend(web20Icon(icon));
+    }
     return link;
 }
 
@@ -742,7 +811,8 @@ function renderRooms(rooms, devices) {
         const name = !key || key === 'Ohne Raum' ? words.unassigned : key;
         const card = node('article', null, 'room-card');
         const header = node('div', null, 'room-heading');
-        const icon = node('span', '⌂', 'room-icon');
+        const icon = node('span', null, 'room-icon');
+        icon.append(node('span', '⌂', 'classic-room-icon'), web20Icon(roomIconKey(name)));
         icon.setAttribute('aria-hidden', 'true');
         header.append(icon, node('h3', name));
         const power = node('div', null, 'room-power');
@@ -1143,6 +1213,7 @@ function showSnapshot(data) {
     lastSnapshotReceivedAt = Date.now();
     if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
     snapshot = data;
+    readInstanceAppearance(data.appearance);
     displayStatus = 'ready';
     render();
 }
@@ -1205,6 +1276,7 @@ function selectInstance() {
     stateId = 'hotwin-energy-manager.' + selectedInstance + '.snapshot';
     subscribed = false;
     snapshot = null;
+    restoreAppearance();
     snapshotBase = null;
     queuedDelta = null;
     lastSnapshotReceivedAt = 0;
@@ -1326,13 +1398,141 @@ let adminTheme = themeParam.get('react') || themeParam.get('theme');
 function chartColor(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
+const appearanceKey = 'hotwin-energy-manager.appearance';
+const defaultTile = '#f8fbff';
+const defaultAccent = '#0864e9';
+const safeHex = value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value);
+let storedAppearance;
+let instanceAppearance;
+const normalizeAppearance = value => ({
+    design: value?.design === 'web20' ? 'web20' : 'classic',
+    mode: ['light', 'dark'].includes(value?.mode) ? value.mode : 'auto',
+    tile: safeHex(value?.tile) ? value.tile : defaultTile,
+    accent: safeHex(value?.accent) ? value.accent : defaultAccent,
+});
+const appearance = normalizeAppearance();
+const appearanceStorageKey = () => appearanceKey + '.' + selectedInstance;
+const designSelect = el('dashboardDesign');
+const modeSelect = el('dashboardMode');
+
+function restoreAppearance() {
+    try { storedAppearance = JSON.parse(window.localStorage.getItem(appearanceStorageKey())); }
+    catch { storedAppearance = null; }
+    instanceAppearance = null;
+    fillAppearance();
+}
+
+function readInstanceAppearance(value) {
+    instanceAppearance = value && typeof value === 'object' ? value : null;
+    el('themeUseInstance').hidden = !instanceAppearance || !storedAppearance;
+    if (!storedAppearance && instanceAppearance) {
+        const next = normalizeAppearance(instanceAppearance);
+        if (Object.keys(next).some(key => next[key] !== appearance[key])) fillAppearance();
+    }
+}
+
+function fillAppearance() {
+    Object.assign(appearance, normalizeAppearance(storedAppearance || instanceAppearance));
+    designSelect.value = appearance.design;
+    modeSelect.value = appearance.mode;
+    for (const key of ['tile', 'accent']) {
+        el(key + 'Picker').value = appearance[key];
+        el(key + 'Hex').value = appearance[key].toUpperCase();
+        el(key + 'Hex').setCustomValidity('');
+    }
+    applyTheme();
+}
+
+function colorLuminance(color) {
+    return color.slice(1).match(/../g).map(part => parseInt(part, 16) / 255)
+        .map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
+}
+
+function readableAccent(accent, background) {
+    const baseLight = colorLuminance(background);
+    const readable = color => {
+        const value = colorLuminance(color);
+        return (Math.max(value, baseLight) + 0.05) / (Math.min(value, baseLight) + 0.05) >= 5;
+    };
+    if (readable(accent)) return accent;
+    const target = baseLight < 0.179 ? 255 : 0;
+    const channels = accent.slice(1).match(/../g).map(part => parseInt(part, 16));
+    for (let mix = 1; mix <= 20; mix++) {
+        const tinted = '#' + channels.map(n => Math.round(n + (target - n) * mix / 20).toString(16).padStart(2, '0')).join('');
+        if (readable(tinted)) return tinted;
+    }
+    return target ? '#ffffff' : '#000000';
+}
+
 function applyTheme() {
-    const dark = adminTheme ? /dark/i.test(adminTheme) : systemTheme.matches;
+    const autoDark = adminTheme ? /dark/i.test(adminTheme) : systemTheme.matches;
+    const dark = appearance.mode === 'auto' ? autoDark : appearance.mode === 'dark';
+    const root = document.documentElement;
     const next = dark ? 'dark' : 'light';
-    const changed = document.documentElement.dataset.theme !== next;
-    document.documentElement.dataset.theme = next;
+    const changed = root.dataset.theme !== next || root.dataset.style !== appearance.design;
+    root.dataset.theme = next;
+    root.dataset.style = appearance.design;
+    el('themeColors').hidden = appearance.design !== 'web20';
+    el('themeUseInstance').hidden = !instanceAppearance || !storedAppearance;
+    if (appearance.design === 'web20') {
+        const ink = colorLuminance(appearance.tile) < 0.179 ? '#ffffff' : '#000000';
+        const accentInk = colorLuminance(appearance.accent) < 0.179 ? '#ffffff' : '#000000';
+        root.style.setProperty('--tile-paper', appearance.tile);
+        root.style.setProperty('--tile-ink', ink);
+        root.style.setProperty('--tile-link', readableAccent(appearance.accent, appearance.tile));
+        root.style.setProperty('--tile-line', 'color-mix(in srgb, ' + appearance.tile + ' 78%, ' + ink + ')');
+        root.style.setProperty('--accent', appearance.accent);
+        root.style.setProperty('--accent-ink', accentInk);
+        root.style.setProperty('--accent-edge', accentInk === '#ffffff' ? '#000000' : '#ffffff');
+        root.style.setProperty('--accent-page-link', readableAccent(appearance.accent, dark ? '#1b2b47' : '#fbfdff'));
+    }
     if (changed && snapshot) renderOverviewCharts();
 }
+
+function saveAppearance() {
+    storedAppearance = { ...appearance };
+    try { window.localStorage.setItem(appearanceStorageKey(), JSON.stringify(storedAppearance)); } catch { /* optional storage */ }
+    applyTheme();
+}
+
+function bindColorPreference(key, fallback) {
+    const picker = el(key + 'Picker');
+    const hex = el(key + 'Hex');
+    function display() {
+        picker.value = appearance[key];
+        hex.value = appearance[key].toUpperCase();
+        hex.setCustomValidity('');
+    }
+    function apply(color) {
+        appearance[key] = color.toLowerCase();
+        display();
+        saveAppearance();
+    }
+    display();
+    picker.addEventListener('input', () => apply(picker.value));
+    hex.addEventListener('input', () => hex.setCustomValidity(''));
+    hex.addEventListener('change', () => {
+        const value = '#' + hex.value.trim().replace(/^#/, '');
+        if (safeHex(value)) apply(value);
+        else {
+            hex.setCustomValidity(words.themeInvalid);
+            hex.reportValidity();
+        }
+    });
+    hex.addEventListener('keydown', event => { if (event.key === 'Enter') hex.blur(); });
+    el(key + 'Reset').addEventListener('click', () => apply(fallback));
+}
+
+designSelect.addEventListener('change', () => { appearance.design = designSelect.value; saveAppearance(); });
+modeSelect.addEventListener('change', () => { appearance.mode = modeSelect.value; saveAppearance(); });
+bindColorPreference('tile', defaultTile);
+bindColorPreference('accent', defaultAccent);
+el('themeUseInstance').addEventListener('click', () => {
+    storedAppearance = null;
+    try { window.localStorage.removeItem(appearanceStorageKey()); } catch { /* optional storage */ }
+    fillAppearance();
+});
 systemTheme.addEventListener('change', applyTheme);
 window.addEventListener('message', event => {
     if (event.source !== window.parent || event.origin !== location.origin) return;

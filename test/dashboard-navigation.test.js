@@ -17,6 +17,9 @@ function dashboardNav() {
         get hash() { return this.href; },
         setAttribute(name, value) { this.attributes[name] = value; },
         removeAttribute(name) { delete this.attributes[name]; },
+        classList: { add() {} },
+        append(...children) { this.children.push(...children); },
+        prepend(...children) { this.children.unshift(...children); },
         replaceChildren(...children) { this.children = children; },
     });
     const elements = new Map(ids.map(id => [id, node('div')]));
@@ -28,7 +31,7 @@ function dashboardNav() {
         ${functions}
         ({translate, selectPage, version: version => {snapshot = {version};}, language: value => {language = value;}})
     `, { location, node, el: id => elements.get(id), render() {},
-        document: { documentElement: {}, querySelectorAll: () => [] }, Option: function Option() {} });
+        document: { createElementNS: (namespaceURI, tag) => ({ ...node(tag), namespaceURI }), documentElement: {}, querySelectorAll: () => [] }, Option: function Option() {} });
     return { ...vm, location, elements, ids };
 }
 
@@ -92,4 +95,15 @@ test('dashboard prefers an explicit language and defaults safely', () => {
     assert.equal(resolve('', 'de-AT', 'en-US'), 'de');
     assert.equal(resolve(null, undefined, 'de-CH'), 'de');
     assert.equal(resolve(null, undefined, undefined), 'en');
+});
+
+test('Web 2.0 accent text remains readable on custom light and dark tiles', () => {
+    const source = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
+    const functions = source.slice(source.indexOf('function colorLuminance'), source.indexOf('function applyTheme'));
+    const { colorLuminance, readableAccent } = runInNewContext(functions + '; ({ colorLuminance, readableAccent })');
+    for (const [accent, tile] of [['#0864e9','#f8fbff'],['#aaaaff','#ffffff'],['#330911','#000000'],['#777777','#777777']]) {
+        const color = colorLuminance(readableAccent(accent,tile));
+        const surface = colorLuminance(tile);
+        assert.ok((Math.max(color,surface)+0.05)/(Math.min(color,surface)+0.05) >= 4.5);
+    }
 });

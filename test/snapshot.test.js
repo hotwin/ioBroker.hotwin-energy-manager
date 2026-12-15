@@ -16,8 +16,10 @@ function dashboard() {
         let snapshot = null;
         let displayStatus = 'waiting';
         function render() {}
+        let receivedAppearance;
+        function readInstanceAppearance(value) { receivedAppearance = value; }
         ${reader}
-        ({ accept, acceptLive, current: () => snapshot });
+        ({ accept, acceptLive, current: () => snapshot, appearance: () => receivedAppearance });
     `);
 }
 
@@ -73,6 +75,7 @@ test('compact mode writes less data with actively changing meters and still rend
     const publisher = new SnapshotPublisher();
     const adapter = recorder(true);
     const client = dashboard();
+    input.appearance = { design: 'web20', mode: 'dark', tile: '#F8FBFF', accent: '#AA2244' };
     let originalBytes = 0;
     for (let offset = 0; offset < 20; offset++) {
         const snapshot = sample(input, offset);
@@ -82,6 +85,7 @@ test('compact mode writes less data with actively changing meters and still rend
         if (frame.id === 'snapshot') client.accept(frame);
         else client.acceptLive(frame);
         assert.deepEqual(JSON.parse(JSON.stringify(client.current())), snapshot);
+        assert.deepEqual(JSON.parse(JSON.stringify(client.appearance())), input.appearance);
     }
     const bytes = adapter.frames.reduce((sum, frame) => sum + Buffer.byteLength(frame.val), 0);
     t.diagnostic(`Active fixture snapshot bytes: ${bytes} compact vs ${originalBytes} standard`);

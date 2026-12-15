@@ -228,8 +228,42 @@
             .app-header .header-actions { width: 100%; justify-content: space-between; }
         }
         .brand-icon img { width: 92%; height: 92%; object-fit: contain; }
+        .web20-icon { display: none; }
+        :root[data-style="web20"] .web20-icon { display: block; width: 21px; height: 21px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+        :root[data-style="web20"] #navigation .web20-icon { width: 15px; height: 15px; margin-inline-end: 8px; }
+        :root[data-style="web20"] #subnavigation .web20-icon, :root[data-style="web20"] .classic-room-icon { display: none; }
+        .theme-control { position: relative; }
+        .theme-control > summary { cursor: pointer; color: var(--ink); font-weight: 650; padding: 8px; }
+        .theme-settings { display: grid; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+        .theme-settings label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .theme-settings input { width: 7em; max-width: 100%; padding: 6px; font: inherit; }
+        .theme-settings input[type="color"] { width: 38px; height: 36px; padding: 2px; }
+        .theme-settings button { font: inherit; }
+        .theme-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        :root[data-style="web20"] { --ink: #122549; --muted: #435b80; --teal: #0758bd; --line: #c9dbf2; --paper: #fbfdff; --chart-blue: #1268de; }
+        :root[data-style="web20"][data-theme="dark"] { --ink: #edf5ff; --muted: #bdcfe7; --teal: #8bc0ff; --line: #415a82; --paper: #1b2b47; --chart-blue: #80b8ff; }
+        :root[data-style="web20"] body { background: linear-gradient(155deg, #f8fbff 12%, #e6f0fc); min-height: 100vh; }
+        :root[data-style="web20"][data-theme="dark"] body { background: linear-gradient(155deg, #16233c, #0d162a); }
+        :root[data-style="web20"] .dashboard-menu { padding: 7px; background: linear-gradient(120deg, var(--paper), color-mix(in srgb, var(--paper) 86%, var(--accent))); }
+        :root[data-style="web20"] .dashboard-menu nav a[aria-current] { color: var(--accent-ink); background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 96%, var(--accent-edge))); }
+        :root[data-style="web20"] .brand-icon { color: var(--accent-page-link); background: color-mix(in srgb, var(--paper) 86%, var(--accent)); }
+        :root[data-style="web20"] .summary-panel, :root[data-style="web20"] .room-card {
+            --ink: var(--tile-ink); --muted: var(--tile-ink); --teal: var(--tile-link); --line: var(--tile-line);
+            --paper: var(--tile-paper); color: var(--ink); background: linear-gradient(160deg, var(--paper), color-mix(in srgb, var(--paper) 94%, var(--teal)));
+            border-color: var(--line); box-shadow: 0 3px 8px #173f7620;
+        }
+        :root[data-style="web20"] .summary-metric { background: color-mix(in srgb, var(--paper) 94%, var(--teal)); }
+        :root[data-style="web20"] #roomCards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 10px; }
+        :root[data-style="web20"] .room-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 12px; border-radius: 10px; min-height: 100px; }
+        :root[data-style="web20"] .room-heading h3 { font-size: 15px; color: var(--ink); }
+        :root[data-style="web20"] .room-icon { color: var(--teal); background: transparent; }
+        :root[data-style="web20"] .room-power { padding: 0 0 0 9px; margin: 0; border-inline-start: 1px solid var(--line); text-align: end; }
+        :root[data-style="web20"] .room-power strong { color: var(--teal); font-size: 19px; }
+        :root[data-style="web20"] .room-power > span { font-size: 11px; max-width: 10ch; justify-self: end; }
+        :root[data-style="web20"] .room-card > details, :root[data-style="web20"] .room-device-count { grid-column: 1 / -1; }
+        :root[data-style="web20"] .room-card summary { color: var(--teal); }
     </style>
-    <script defer src="dashboard.js?v=0.6.2-beta.1-room-history"></script>
+    <script defer src="dashboard.js?v=web20-preview.1"></script>
 </head>
 <body>
 <main>
@@ -246,6 +280,30 @@
                 <button type="button" id="languageDe" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
                 <button type="button" id="languageEn" lang="en" aria-label="English" aria-pressed="true">EN</button>
             </div>
+            <details class="theme-control">
+                <summary data-text="appearance"></summary>
+                <div class="theme-settings">
+                    <label><span data-text="themeDesign"></span>
+                        <select id="dashboardDesign"><option value="classic" data-text="themeClassic"></option><option value="web20">Web 2.0</option></select>
+                    </label>
+                    <label><span data-text="themeBackground"></span>
+                        <select id="dashboardMode"><option value="auto" data-text="themeAuto"></option><option value="light" data-text="themeLight"></option><option value="dark" data-text="themeDark"></option></select>
+                    </label>
+                    <button type="button" id="themeUseInstance" data-text="themeInstance" hidden></button>
+                    <div id="themeColors" hidden>
+                    <div class="theme-colors">
+                        <label><span data-text="themeTile"></span> <input type="color" id="tilePicker"></label>
+                        <label><span data-text="themeHex"></span> <input id="tileHex" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
+                        <button type="button" id="tileReset" data-text="themeReset"></button>
+                    </div>
+                    <div class="theme-colors">
+                        <label><span data-text="themeAccent"></span> <input type="color" id="accentPicker"></label>
+                        <label><span data-text="themeHex"></span> <input id="accentHex" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
+                        <button type="button" id="accentReset" data-text="themeReset"></button>
+                    </div>
+                    </div>
+                </div>
+            </details>
             <p id="status" role="status"></p>
             <a id="versionLink" href="#updates" data-text="navVersion" hidden></a>
             <a class="github-button" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>

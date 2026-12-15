@@ -514,6 +514,49 @@
             changed();render();
         } catch { if(mine===revision)msg(tr('Die Instanz antwortet nicht. Läuft der Adapter?','No response. Is the adapter running?')); }
     }
+    const dashboardColors = [
+        ['dashboardTileColor','#f8fbff','Kachelfarbe','Tile color'],
+        ['dashboardAccentColor','#0864e9','Akzentfarbe','Accent color'],
+    ];
+    const validColor = value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value);
+    function dashboardAppearance() {
+        const card=surface(tr('Dashboard-Design','Dashboard appearance'));
+        card.append(n('p',tr('Vorgabe für diese Instanz. Im Dashboard kannst du sie für deinen Browser überschreiben.',
+            'Default for this instance. The dashboard can override it for your browser.'),'muted'));
+        const grid=n('div',null,'layout');card.append(grid);
+        const choice=(key,label,values,fallback)=>{
+            const box=n('label',null,'editor'), input=n('select');
+            for (const [value,name] of values) option(input,value,name);
+            input.value=values.some(([value])=>value===config[key])?config[key]:fallback;
+            input.addEventListener('change',()=>{ config[key]=input.value;changed(); });
+            box.append(n('span',label),input);grid.append(box);
+        };
+        choice('dashboardDesign',tr('Design','Design'),[['classic',tr('Klassisch','Classic')],['web20','Web 2.0']],'classic');
+        choice('dashboardMode',tr('Hintergrund','Background'),[
+            ['auto',tr('Automatisch','Automatic')],['light',tr('Hell','Light')],['dark',tr('Dunkel','Dark')],
+        ],'auto');
+        for (const [key,fallback,german,english] of dashboardColors) {
+            const box=n('div',null,'editor'), label=tr(german,english);
+            const picker=n('input'), hex=n('input'), colorLabel=n('label',null,'editor'), hexLabel=n('label',null,'editor');
+            picker.type='color';hex.type='text';hex.maxLength=7;hex.spellcheck=false;hex.autocomplete='off';
+            const display=()=>{
+                const color=validColor(config[key])?config[key]:fallback;
+                picker.value=color.toLowerCase();hex.value=color.toUpperCase();
+            };
+            const change=(value)=>{config[key]=value;changed();};
+            display();
+            picker.addEventListener('input',()=>{change(picker.value);display();});
+            hex.addEventListener('input',()=>{
+                const value=hex.value.trim();
+                change(value&&!value.startsWith('#')?'#'+value:value);
+                if(validColor(config[key]))picker.value=config[key].toLowerCase();
+            });
+            colorLabel.append(n('span',label),picker);
+            hexLabel.append(n('span',label+' · '+tr('Farbcode','Hex code')),hex);
+            box.append(colorLabel,hexLabel,btn(tr('Standardfarbe','Default color'),()=>{change(fallback);display();}));grid.append(box);
+        }
+    }
+
     function render() {
         if(!config || !Object.keys(schema).length)return;
         pane.replaceChildren();$('sections').replaceChildren();
@@ -553,6 +596,7 @@
             configCards({sources:schema.meterTechnical.items.sources});
             const advanced=surface(tr('Dashboard-Technik','Dashboard technology'));
             field(advanced,'compactDashboardUpdates',schema.storage.items.compactDashboardUpdates,config);
+            dashboardAppearance();
         } else {
             configCards(schema[page].items);
             if(page==='measurement') {
@@ -612,6 +656,9 @@
             config.energyMinGrossCt!=='' && config.energyMaxGrossCt!=='' && Number(config.energyMaxGrossCt)<Number(config.energyMinGrossCt) &&
             ['energyMinGrossCt','energyMaxGrossCt','tariffFormula'].some(k=>Object.hasOwn(patch,k))) {
             msg(t('contractInvalidLimit'));return;
+        }
+        if(dashboardColors.some(([key])=>Object.hasOwn(patch,key)&&!validColor(patch[key]))) {
+            msg(tr('Farbcodes als #RRGGBB eingeben, z. B. #0864E9.','Enter hex colors as #RRGGBB, e.g. #0864E9.'));return;
         }
         const invalid=Object.entries(patch).some(([key,value])=>{
             const def=Object.values(schema).map(section=>section.items?.[key]).find(Boolean);
