@@ -97,16 +97,18 @@ function render() {
             if (row?.upstreamId && !all.has(row.upstreamId)) opt(row.upstreamId,row.upstreamId);
             select.value=row?.upstreamId || '';
             select.addEventListener('change',() => {
-                const existing = (draft.meterOverlaps || []).filter(r => r?.downstreamId !== id);
+                const links = draft.meterOverlaps || [];
+                const pending = links.find(candidate => candidate?.downstreamId === id);
+                const existing = links.filter(candidate => candidate?.downstreamId !== id);
                 const parents = new Map(existing.map(r => [r.downstreamId,r.upstreamId]));
                 let walk = select.value; const seen = new Set([id]);
                 while (walk && !seen.has(walk)) { seen.add(walk); walk = parents.get(walk); }
                 if (walk) {
                     showStatus(tr('Diese Verbindung würde einen Kreis erzeugen.','This would create a circular link.'));
-                    select.value = row?.upstreamId || '';
+                    select.value = pending?.upstreamId || '';
                     return;
                 }
-                draft.meterOverlaps = [...existing,{...row,downstreamId:id,upstreamId:select.value}]; changed();
+                draft.meterOverlaps = [...existing,{...pending,downstreamId:id,upstreamId:select.value}]; changed();
             });
             tile.append(rowLabel(choice.label,tr('Direkt nachgeschaltet','Direct downstream meter')),select);grid.append(tile);
         }
