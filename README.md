@@ -133,6 +133,10 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2-beta.3.design.1
+
+- Private Design-Testfassung mit drei wählbaren Dashboard-Ansichten. Keine Veröffentlichung auf npm.
+
 ### 0.6.2-beta.3
 
 - Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.

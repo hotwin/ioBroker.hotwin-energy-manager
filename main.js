@@ -359,7 +359,7 @@ class EnergyManager extends utils.Adapter {
             todayEnergy: roomTotals.get(name)?.energy ?? null,
         }));
         const appearance = {
-            design: this.config.dashboardDesign === 'web20' ? 'web20' : 'classic',
+            design: ['legacy', 'web20'].includes(this.config.dashboardDesign) ? this.config.dashboardDesign : 'classic',
             mode: ['light', 'dark'].includes(this.config.dashboardMode) ? this.config.dashboardMode : 'auto',
             tile: this.config.dashboardTileColor,
             accent: this.config.dashboardAccentColor,

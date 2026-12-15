@@ -1,6 +1,6 @@
 # Web 2.0 appearance preview
 
-This is an opt-in preview. The classic light/dark dashboard remains the default.
+This is an opt-in preview. The current dashboard remains the default. Old dashboard restores the direct navigation of the 0.6.1 release, using the same updated data and calculations. Web 2.0 is a third design. Light/dark is independent of the selected design.
 Set an instance-wide default in **Instances → Energy Manager → Advanced → Dashboard appearance**.
 Use **Appearance** in the dashboard for an override in just that browser, or select **Use instance defaults** to remove the override.
 

@@ -24,6 +24,7 @@ function dashboardNav() {
     });
     const elements = new Map(ids.map(id => [id, node('div')]));
     const location = { hash: '' };
+    const documentElement = { dataset: {} };
     const vm = runInNewContext(`
         ${translations}
         ${groups}
@@ -31,8 +32,8 @@ function dashboardNav() {
         ${functions}
         ({translate, selectPage, version: version => {snapshot = {version};}, language: value => {language = value;}})
     `, { location, node, el: id => elements.get(id), render() {},
-        document: { createElementNS: (namespaceURI, tag) => ({ ...node(tag), namespaceURI }), documentElement: {}, querySelectorAll: () => [] }, Option: function Option() {} });
-    return { ...vm, location, elements, ids };
+        document: { createElementNS: (namespaceURI, tag) => ({ ...node(tag), namespaceURI }), documentElement, querySelectorAll: () => [] }, Option: function Option() {} });
+    return { ...vm, location, elements, ids, documentElement };
 }
 
 test('dashboard groups existing pages into four primary destinations in both languages', () => {
@@ -106,4 +107,23 @@ test('Web 2.0 accent text remains readable on custom light and dark tiles', () =
         const surface = colorLuminance(tile);
         assert.ok((Math.max(color,surface)+0.05)/(Math.min(color,surface)+0.05) >= 4.5);
     }
+});
+
+test('legacy mode has the original single-level dashboard navigation', () => {
+    const nav = dashboardNav();
+    nav.documentElement.dataset.style = 'legacy';
+    nav.location.hash = '#rooms';
+    nav.version('0.6.2-beta.3');
+    nav.translate();
+    const links = nav.elements.get('navigation').children;
+    assert.deepEqual(links.map(link => link.href),
+        ['#overview', '#devices', '#rooms', '#statistics', '#prices', '#costs', '#contract', '#updates']);
+    assert.equal(links.find(link => link.attributes['aria-current'] === 'page')?.href, '#rooms');
+    assert.equal(nav.elements.get('subnavigation').hidden, true);
+    assert.equal(nav.elements.get('versionLink').hidden, true);
+    nav.documentElement.dataset.style = 'classic';
+    nav.translate();
+    assert.equal(nav.elements.get('navigation').children.length, 4);
+    assert.equal(nav.elements.get('rooms').hidden, false);
+    assert.equal(nav.elements.get('subnavigation').hidden, false);
 });

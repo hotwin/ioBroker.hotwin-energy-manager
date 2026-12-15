@@ -27,6 +27,8 @@ tests.integration(path.join(__dirname, '..'), {
                 const mainEnergy = 'smartmeter.0.main.energy';
                 await harness.changeAdapterConfig('hotwin-energy-manager', { native: {
                     housePowerId: mainPower, houseEnergyId: mainEnergy, compareHousePower: true,
+                    dashboardDesign: 'legacy', dashboardMode: 'dark', dashboardTileColor: '#FFE9DB',
+                    dashboardAccentColor: 'not-a-hex',
                 } });
                 for (const [id, unit, value] of [
                     [power, 'W', 1325], [energy, 'kWh', 42], [mainPower, 'kW', 2.89], [mainEnergy, 'Wh', 15000],
@@ -51,6 +53,7 @@ tests.integration(path.join(__dirname, '..'), {
                 const state = await harness.states.getStateAsync('hotwin-energy-manager.0.snapshot');
                 const snapshot = JSON.parse(state.val);
                 assert.equal(state.ack, true);
+                assert.deepEqual(snapshot.appearance, { design: 'legacy', mode: 'dark', tile: '#FFE9DB' });
                 assert.equal(snapshot.totalPower, 1325);
                 assert.equal(snapshot.devices[0].energyKWh, 42);
                 assert.equal(snapshot.devices[0].source, 'enum');

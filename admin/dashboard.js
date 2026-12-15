@@ -4,7 +4,8 @@ const translations = {
     en: {
         appearance: 'Appearance',
         themeDesign: 'Design',
-        themeClassic: 'Classic',
+        themeClassic: 'Current dashboard',
+        themeLegacy: 'Old dashboard (0.6.1)',
         themeInstance: 'Use instance defaults',
         themeBackground: 'Background',
         themeAuto: 'Automatic',
@@ -136,7 +137,8 @@ const translations = {
     de: {
         appearance: 'Darstellung',
         themeDesign: 'Design',
-        themeClassic: 'Klassisch',
+        themeClassic: 'Aktuelles Dashboard',
+        themeLegacy: 'Altes Dashboard (0.6.1)',
         themeInstance: 'Instanzvorgabe verwenden',
         themeBackground: 'Hintergrund',
         themeAuto: 'Automatisch',
@@ -277,6 +279,7 @@ const dashboardGroups = [
     { label: 'navPrices', pages: ['prices', 'costs', 'contract'] },
 ];
 const pages = [...dashboardGroups.flatMap(group => group.pages), 'updates'];
+const legacyPages = ['overview', 'devices', 'rooms', 'statistics', 'prices', 'costs', 'contract', 'updates'];
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
@@ -321,11 +324,14 @@ function updateStatus() {
 function selectPage() {
     const hash = location.hash.slice(1);
     const active = pages.includes(hash) ? hash : 'overview';
+    const legacy = document.documentElement.dataset?.style === 'legacy';
     const group = dashboardGroups.find(item => item.pages.includes(active));
-    const hasSubnav = (group?.pages.length || 0) > 1;
+    const hasSubnav = !legacy && (group?.pages.length || 0) > 1;
     for (const page of pages) el(page).hidden = page !== active;
     for (const link of el('navigation').children) {
-        if (link.dataset.group === group?.label) link.setAttribute('aria-current', hasSubnav ? 'true' : 'page');
+        if (legacy ? link.hash === '#' + active : link.dataset.group === group?.label) {
+            link.setAttribute('aria-current', hasSubnav ? 'true' : 'page');
+        }
         else link.removeAttribute('aria-current');
     }
     const subnav = el('subnavigation');
@@ -336,7 +342,7 @@ function selectPage() {
         if (link.hash === '#' + active) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
     }
-    el('versionLink').hidden = active !== 'updates' && !snapshot?.version;
+    el('versionLink').hidden = legacy || active !== 'updates' && !snapshot?.version;
     if (active === 'updates') el('versionLink').setAttribute('aria-current', 'page');
     else el('versionLink').removeAttribute('aria-current');
 }
@@ -391,6 +397,16 @@ function dashboardLink(page, label, group) {
     return link;
 }
 
+function renderDashboardNavigation() {
+    const legacy = document.documentElement.dataset?.style === 'legacy';
+    el('navigation').setAttribute('aria-label', words.navPrimary);
+    el('navigation').replaceChildren(...(legacy
+        ? legacyPages.map(page => dashboardLink(page, page))
+        : dashboardGroups.map(({ label, pages }) => dashboardLink(pages[0], label, label))));
+    el('subnavigation').replaceChildren(...(legacy ? [] : dashboardGroups.filter(group => group.pages.length > 1)
+        .flatMap(({ label, pages }) => pages.map(page => dashboardLink(page, page, label)))));
+}
+
 function translate() {
     document.documentElement.lang = language;
     words = translations[language];
@@ -398,10 +414,7 @@ function translate() {
     el('dashboardLanguage').setAttribute('aria-label', words.languageLabel);
     el('languageDe').setAttribute('aria-pressed', String(language === 'de'));
     el('languageEn').setAttribute('aria-pressed', String(language === 'en'));
-    el('navigation').setAttribute('aria-label', words.navPrimary);
-    el('navigation').replaceChildren(...dashboardGroups.map(({ label, pages }) => dashboardLink(pages[0], label, label)));
-    el('subnavigation').replaceChildren(...dashboardGroups.filter(group => group.pages.length > 1)
-        .flatMap(({ label, pages }) => pages.map(page => dashboardLink(page, page, label))));
+    renderDashboardNavigation();
     const period = el('period').value || 'today';
     el('period').replaceChildren(...periods.map(key => new Option(words[key], key)));
     el('period').value = period;
@@ -1135,7 +1148,8 @@ function render() {
         [words.contractStart, contract.start || '–'],
     ]);
     el('installed').textContent = words.installed + ' · ' + (data.version || '–');
-    el('versionLink').hidden = location.hash !== '#updates' && !data.version;
+    el('versionLink').hidden = document.documentElement.dataset.style === 'legacy' ||
+        location.hash !== '#updates' && !data.version;
     renderStats();
     renderCosts();
     renderOverviewCharts();
@@ -1405,7 +1419,7 @@ const safeHex = value => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(val
 let storedAppearance;
 let instanceAppearance;
 const normalizeAppearance = value => ({
-    design: value?.design === 'web20' ? 'web20' : 'classic',
+    design: ['legacy', 'web20'].includes(value?.design) ? value.design : 'classic',
     mode: ['light', 'dark'].includes(value?.mode) ? value.mode : 'auto',
     tile: safeHex(value?.tile) ? value.tile : defaultTile,
     accent: safeHex(value?.accent) ? value.accent : defaultAccent,
@@ -1470,7 +1484,8 @@ function applyTheme() {
     const dark = appearance.mode === 'auto' ? autoDark : appearance.mode === 'dark';
     const root = document.documentElement;
     const next = dark ? 'dark' : 'light';
-    const changed = root.dataset.theme !== next || root.dataset.style !== appearance.design;
+    const designChanged = root.dataset.style !== appearance.design;
+    const changed = root.dataset.theme !== next || designChanged;
     root.dataset.theme = next;
     root.dataset.style = appearance.design;
     el('themeColors').hidden = appearance.design !== 'web20';
@@ -1486,6 +1501,10 @@ function applyTheme() {
         root.style.setProperty('--accent-ink', accentInk);
         root.style.setProperty('--accent-edge', accentInk === '#ffffff' ? '#000000' : '#ffffff');
         root.style.setProperty('--accent-page-link', readableAccent(appearance.accent, dark ? '#1b2b47' : '#fbfdff'));
+    }
+    if (designChanged) {
+        renderDashboardNavigation();
+        selectPage();
     }
     if (changed && snapshot) renderOverviewCharts();
 }

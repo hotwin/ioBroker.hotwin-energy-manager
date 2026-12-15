@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.2-beta.3",
+        "version": "0.6.2-beta.3.design.1",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
