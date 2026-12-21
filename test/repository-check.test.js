@@ -82,3 +82,32 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
     assert.deepEqual(wrongSha.deferred, []);
     assert.deepEqual(wrongSha.unresolved, [versionMismatch]);
 });
+
+
+test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2 preview and prepublish', () => {
+    const warning = '[W5022] Admin configuration should migrate to JSONConfig for the admin UI.';
+    const observed = { ...report, warnings: [warning] };
+    const candidate062 = { ...candidate, version: '0.6.2', registry: { latest: '0.3.0-beta.8', candidateMissing: true } };
+
+    for (const phase of ['preview', 'prepublish']) {
+        const result = reviewReport(observed, { ...candidate062, phase });
+        assert.deepEqual(result.unresolved, []);
+        assert.deepEqual(result.deferred, [warning]);
+    }
+
+    for (const context of [
+        { phase: 'strict' },
+        { phase: 'postpublish' },
+        { version: '0.6.1' },
+        { packageName: 'iobroker.other', adapterName: 'other' },
+    ]) {
+        assert.deepEqual(reviewReport(observed, { ...candidate062, ...context }).unresolved, [warning]);
+    }
+
+    const unrelated = '[W5022] unrelated warning without an admin migration recommendation';
+    assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate062).unresolved, [unrelated]);
+
+    const withRepositoryWarning = { ...report, warnings: [warning, unlisted] };
+    assert.deepEqual(reviewReport(withRepositoryWarning, candidate062).unresolved, [unlisted]);
+    assert.deepEqual(reviewReport({ ...observed, lastCommitSha: '1'.repeat(40) }, candidate062).deferred, []);
+});
