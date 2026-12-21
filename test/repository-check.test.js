@@ -114,3 +114,26 @@ test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2
     assert.deepEqual(reviewReport(withRepositoryWarning, candidate062).unresolved, [unlisted]);
     assert.deepEqual(reviewReport({ ...observed, lastCommitSha: '1'.repeat(40) }, candidate062).deferred, []);
 });
+
+
+test('0.6.2 initial stable npm publication defers only the expected prepublish bootstrap findings', () => {
+    const candidate062 = { ...candidate, version: '0.6.2', registry: { latest: '0.6.1', candidateMissing: true }, phase: 'prepublish' };
+    const mismatch = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.1)";
+    const observed = { ...report, warnings: [mismatch, unlisted] };
+    const result = reviewReport(observed, candidate062);
+    assert.deepEqual(result.unresolved, []);
+    assert.deepEqual(result.deferred, [mismatch, unlisted]);
+
+    for (const context of [
+        { phase: 'preview' },
+        { phase: 'postpublish', registry: { latest: '0.6.2', candidateMissing: false } },
+        { registry: { latest: '0.6.0-beta.1', candidateMissing: true } },
+        { registry: { latest: '0.6.1', candidateMissing: false } },
+        { tagVerified: false },
+    ]) {
+        assert.ok(reviewReport(observed, { ...candidate062, ...context }).unresolved.length > 0);
+    }
+
+    const unrelated = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.0)";
+    assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate062).unresolved, [unrelated]);
+});
