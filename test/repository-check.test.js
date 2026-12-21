@@ -87,12 +87,15 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
 test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2 preview and prepublish', () => {
     const warning = '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.';
     const observed = { ...report, warnings: [warning] };
-    const candidate062 = { ...candidate, version: '0.6.2', registry: { latest: '0.3.0-beta.8', candidateMissing: true } };
+    const candidate062 = { ...candidate, version: '0.6.2-beta.3', registry: { latest: '0.6.1', candidateMissing: true } };
+    const stableCandidate062 = { ...candidate062, version: '0.6.2', registry: { latest: '0.6.1', candidateMissing: true } };
 
-    for (const phase of ['preview', 'prepublish']) {
-        const result = reviewReport(observed, { ...candidate062, phase });
-        assert.deepEqual(result.unresolved, []);
-        assert.deepEqual(result.deferred, [warning]);
+    for (const candidateVersion of [candidate062, stableCandidate062]) {
+        for (const phase of ['preview', 'prepublish']) {
+            const result = reviewReport(observed, { ...candidateVersion, phase });
+            assert.deepEqual(result.unresolved, []);
+            assert.deepEqual(result.deferred, [warning]);
+        }
     }
 
     for (const context of [
