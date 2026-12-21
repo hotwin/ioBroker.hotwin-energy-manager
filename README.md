@@ -133,6 +133,11 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.7.0-dev.1 (preview)
+
+- Add a native JSONConfig Admin interface that follows the ioBroker Admin light/dark theme. The existing Web dashboard tab remains available.
+- Preserve the existing configuration fields and device, tariff, measurement, storage and meter-detail settings for preview testing.
+
 ### 0.6.2-beta.3
 
 - Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
