@@ -64,7 +64,7 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
         // 0.6.2 deliberately retains the tested legacy HTML admin UI; defer only its explicit migration recommendation.
-        if (adminDeferral && pre && finding.startsWith('[W5022]') && /admin/i.test(finding)) return true;
+        if (adminDeferral && pre && finding === '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.') return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
         if (pre && registry?.candidateMissing === true && finding === missingCandidateNews(version)) return true;
         if (bootstrap && (legacyErrors.includes(finding) || pendingReview.includes(finding))) return true;
