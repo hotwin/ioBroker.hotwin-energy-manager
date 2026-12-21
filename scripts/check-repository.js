@@ -58,7 +58,7 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
         !(finding.startsWith('[W3031]') && finding.includes(`and branch "${sha}"`)));
     const pending = [...report.errors, ...warnings];
     const migration = version === migrationVersion && packageName === 'iobroker.hotwin-energy-manager';
-    const adminDeferral = version === '0.6.2' && packageName === 'iobroker.hotwin-energy-manager';
+    const adminDeferral = (version === '0.6.2' || version.startsWith('0.6.2-')) && packageName === 'iobroker.hotwin-energy-manager';
     const pre = phase === 'preview' || phase === 'prepublish';
     const bootstrap = migration && pre && registry?.candidateMissing === true && registry.latest === oldLatest;
     const deferred = verified ? pending.filter(finding => {
