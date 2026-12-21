@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.2-beta.3",
+        "version": "0.7.0-dev.1",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -38,7 +38,7 @@
         "connectionType": "local",
         "dataSource": "poll",
         "adminUI": {
-            "config": "html",
+            "config": "json",
             "tab": "html"
         },
         "wwwDontUpload": false,
@@ -71,6 +71,10 @@
                 "ru": "Настроен стандартный скрипт публикации ioBroker.",
                 "uk": "Налаштовано стандартний скрипт публікації ioBroker.",
                 "zh-cn": "配置了标准的 ioBroker 发布脚本。"
+            },
+            "0.7.0-dev.1": {
+                "de": "Erste Testversion der nativen JSONConfig-Admin-Oberfläche. Die Konfiguration übernimmt automatisch das Hell-/Dunkel-Theme des ioBroker Admin.",
+                "en": "First preview of the native JSONConfig Admin interface. The configuration automatically follows the ioBroker Admin light/dark theme."
             }
         },
         "adminTab": {
@@ -123,15 +127,15 @@
         "vatPercent": null,
         "tariffConfigured": false,
         "sources": [],
-    "meterOverlaps": [],
-    "meterDeviceNames": [],
-    "detectedMeterSelections": [],
+        "meterOverlaps": [],
+        "meterDeviceNames": [],
+        "detectedMeterSelections": [],
         "housePowerId": "",
         "houseEnergyId": "",
         "compareHousePower": false,
         "autoShelly": true,
-    "autoTuya": false,
-    "autoZigbee": false,
+        "autoTuya": false,
+        "autoZigbee": false,
         "baseMonthly": null,
         "meterAnnual": null,
         "electricityTaxCt": null,
