@@ -133,6 +133,17 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2
+
+Stable release candidate based on the verified 0.6.2-beta.3 implementation. This entry documents the intended stable package; publication and official ioBroker repository admission are tracked separately.
+
+- Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
+- Include the first exact timestamp when reading InfluxDB history, so a one-day repair reads and updates the existing point.
+- Limit historical work to new or changed closed days and retry unconfirmed writes safely.
+- Preserve consumption accuracy across tariff boundaries, restarts, sampling gaps and overlapping meters.
+- Reduce redundant history writes while retaining updates for new measurements and configuration changes.
+- Retain the existing HTML Admin interface; no Admin UI migration is included in this release.
+
 ### 0.6.2-beta.3
 
 - Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
