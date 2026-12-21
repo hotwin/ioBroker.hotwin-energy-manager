@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy Manager · Instanzeinstellungen</title>
+  <style>
+    html, body { margin: 0; background: transparent !important; font-family: system-ui, sans-serif; }
+    body .dialog-config-buttons.nav-wrapper.footer {
+      box-sizing: border-box !important; height: auto !important; padding: 10px clamp(10px,2.5vw,25px) !important;
+      background: transparent !important; color: inherit !important; box-shadow: none !important;
+      display: flex !important; gap: 7px; flex-wrap: wrap; justify-content: flex-end; align-items: center;
+    }
+    body .dialog-config-buttons a.btn {
+      font: 600 14px/1.25 system-ui,sans-serif !important; color: #fff !important; background: #086d61 !important;
+      min-height: 36px !important; height: auto !important; padding: 8px 13px !important;
+      border-radius: 9px !important; box-shadow: none !important; text-transform: none !important;
+    }
+    body .dialog-config-buttons a.btn-cancel { background: #374554 !important; }
+    body .dialog-config-buttons a.btn.disabled { opacity: .46; }
+    body .dialog-config-buttons i.material-icons { display: none !important; }
+  </style>
+  <script src="../../lib/js/jquery-3.2.1.min.js" defer></script>
+  <script src="../../lib/js/socket.io.js" defer></script>
+  <script src="../../lib/js/translate.js" defer></script>
+  <script src="instance-settings.js?v=0.6.2-beta.2" defer></script>
+  <script src="../../js/adapter-settings.js" defer></script>
+</head>
+<body>
+  <div id="energy-config"></div>
+  <template id="energy-shell">
+    <link rel="stylesheet" href="instance-settings.css?v=0.6.2-overlap.17">
+    <div class="shell">
+      <header class="top">
+        <div class="brand"><img src="energy-manager.png" width="38" height="38" alt=""><div><strong>Energy Manager</strong><small id="brand-caption">Instanzeinstellungen</small></div></div>
+        <nav id="sections" aria-label="Einstellungsbereiche"></nav>
+      </header>
+      <main>
+        <header class="page-header"><div><p id="kicker">ENERGY MANAGER</p><h1 id="page-title">Geräte</h1><p id="page-description"></p></div></header>
+        <p id="feedback" role="status">Lade Instanzeinstellungen …</p>
+        <div id="page"></div>
+        <footer class="project-footer">
+          <p><span id="project-responsible">Verantwortlich:</span> <strong><a href="https://boettcher-services.duckdns.org/" target="_blank" rel="noopener noreferrer">Böttcher Services</a></strong></p>
+          <div class="project-links">
+            <a href="https://github.com/hotwin/ioBroker.hotwin-energy-manager" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a id="project-issues" href="https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues" target="_blank" rel="noopener noreferrer">Fehler melden</a>
+            <a href="https://github.com/hotwin/ioBroker.hotwin-energy-manager/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </template>
+</body>
+</html>

@@ -91,13 +91,25 @@ Real captures of the running **0.6.0-beta.8** development build on 26 November 2
 
 Requires Node.js 22+, ioBroker Admin 7.6.20+ and js-controller 6.0.11+. Measurement states must be supplied by installed device adapters.
 
-Install Energy Manager from **Adapters** in ioBroker Admin once it is available in your configured repository. The published beta is awaiting admission to the official Latest or Stable repository.
+Until the adapter is listed in an official ioBroker repository, install the published npm package from the ioBroker host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Once listed, install it from **Adapters** in ioBroker Admin.
 
 **Migration warning:** the previous adapter ID was energy-manager. The new ID is hotwin-energy-manager. Existing settings and history remain in the old namespace; this version supports an [opt-in import](doc/en/README.md#import-from-a-legacy-instance). Keep the old instance and back up its data.
 
 ## Setup and data accuracy
 
-Add measurement states, channels or devices to the Strommessung or Energy measurement function enum. Assign rooms, configure manual sources and exclusions as needed, and enter verified contract components. Open Energy Manager in the Admin sidebar. The optional Web dashboard is available at /hotwin-energy-manager/index.html with integrated socket and WebSockets.
+Add measurement states, channels or devices to the Strommessung or Energy measurement function enum. Automatic discovery ignores `ReturnedEnergy` counters and aliases of those counters; they record exported energy, not consumption. Explicit manual energy mappings and exclusions take precedence. With Shelly auto-discovery enabled, a manual power-only selection can retain the native import-energy counter of the same relay, unless that counter is already selected elsewhere or assigned to the house meter. Assign rooms, configure manual sources and exclusions as needed, and enter verified contract components. Open Energy Manager in the Admin sidebar. The optional Web dashboard is available at /hotwin-energy-manager/index.html with integrated socket and WebSockets.
+
+### Nested outlets and submeters
+
+Under **Meters → Linked meters**, select the exact power or energy state displayed for each of the two devices. Enter one row per direct connection: for A → B → C, enter A/B and B/C, **not** A/C. Both meters must remain in Energy Manager. For 300 W at A, 200 W at B, and 100 W at C, the device views keep all three original readings and show 100 W each as their contribution. The overall total is 300 W. Separate, unrelated outlets are still added normally. The configuration is empty by default.
+
+Individual device history and variable cost remain gross readings. Overall kWh and variable cost count the upstream reading once; room history and energy-flow charts use the residual shares where matching intervals and synchronized readings allow. Missing or inconsistent readings do not get replaced by invented values; an unavailable upstream meter is not substituted with a partially known set of children. Circles and multiple upstream assignments invalidate the affected group. New calculations apply to subsequent measurement intervals; previously recorded results are not recalculated, including earlier readings on the day the setting changes.
 
 Consumption is calculated from cumulative meter differences after recording begins. Resets, long gaps and midnight boundaries reset the baseline. Intervals spanning a price or tariff change are recorded without cost valuation. Exclude overlapping meters to avoid double counting. Market prices may differ from your supplier's index.
 
@@ -120,6 +132,48 @@ Report bugs and suggestions via [GitHub Issues](https://github.com/hotwin/ioBrok
 Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc/vis/energy-manager-vis-2.json) widget templates. In either editor, bind a basic value widget to an object ID such as `hotwin-energy-manager.0.todayEnergy`. The numeric states `totalPower`, `todayEnergy`, `todayCost`, `currentMarketPrice`, `currentGrossPrice` and `houseMeterEnergy` are read-only. Missing readings are empty. Add the desired unit in the widget settings.
 
 ## Changelog
+
+### 0.6.2
+
+Stable release candidate based on the verified 0.6.2-beta.3 implementation. This entry documents the intended stable package; publication and official ioBroker repository admission are tracked separately.
+
+- Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
+- Include the first exact timestamp when reading InfluxDB history, so a one-day repair reads and updates the existing point.
+- Limit historical work to new or changed closed days and retry unconfirmed writes safely.
+- Preserve consumption accuracy across tariff boundaries, restarts, sampling gaps and overlapping meters.
+- Reduce redundant history writes while retaining updates for new measurements and configuration changes.
+- Retain the existing HTML Admin interface; no Admin UI migration is included in this release.
+
+### 0.6.2-beta.3
+
+- Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
+- Include the first exact timestamp when reading InfluxDB history, so a one-day repair reads and updates the existing point.
+- Limit historical work to new or changed closed days and retry unconfirmed writes safely.
+
+### 0.6.2-beta.2
+
+Private test package; not published to npm.
+
+- Keep native Shelly energy counters when an approved read-only power alias represents the same meter.
+- Preserve the last actual reading and its tariff across cached polls and restarts. Do not assign a cost to unobserved gaps.
+- Skip redundant consumption history writes when only the in-memory polling timestamp changes.
+- Keep the latest valid outlet selection visible when a proposed connection would create a cycle.
+- Load the existing HTML instance settings from its own schema, rather than advertising a second Admin configuration format.
+- Run the development Repository Checker separately from the standard ioBroker test jobs.
+
+### 0.6.2-beta.1
+
+Beta candidate for 0.6.2. This test branch is not an npm release.
+
+- Reorganize the Admin and Web dashboards and the instance settings; fix room card layout on narrow screens.
+- Switch the dashboard between German and English without leaving the selected page.
+- Prefer specific ioBroker room assignments and show where custom names or rooms differ, with a reset to the default.
+- Refresh promptly after room changes and keep recorded room energy and costs in their original rooms.
+- Use Discovergy import totals for automatic consumption, even when export or tariff counters are listed under electricity metering.
+- Detect Shelly, Tuya and Zigbee2MQTT meters independently and identify meters already included in the calculation.
+- Keep nested meters visible without counting their energy and costs twice in totals.
+- Separate daily energy from lifetime counter readings. Show positive values below 0.01 kWh without rounding the underlying calculation, and do not display unallocated room energy as zero.
+- Preserve measured energy across hour boundaries and repeated polls, and correct cost forecasts and advance balances.
 
 ### 0.6.1
 

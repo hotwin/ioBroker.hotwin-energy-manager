@@ -1,5 +1,17 @@
 # Energy Manager einrichten
 
+## Installation
+
+Bis zur Aufnahme in ein offizielles ioBroker-Repository installiere das veröffentlichte npm-Paket auf dem ioBroker-Host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Nach der Aufnahme ist die Installation über **Adapter** im ioBroker Admin möglich.
+
+## Einrichtung
+
 Die Adapterkennung lautet jetzt `hotwin-energy-manager`. ioBroker legt dafür eine neue Instanz an. Bisherige Einstellungen und Verbrauchsdaten bleiben bei der alten Instanz.
 
 1. Lege im ioBroker Admin eine Funktionsaufzählung namens **Strommessung** oder **Energy measurement** an.
@@ -11,6 +23,8 @@ Die Adapterkennung lautet jetzt `hotwin-energy-manager`. ioBroker legt dafür ei
 Der Adapter speichert Verbrauch anhand fortlaufender Zählerstände. Rücksetzungen, längere Messlücken und Intervalle über Mitternacht setzen den Ausgangswert neu. Die Aufzeichnung beginnt mit der Installation. Geräte mit reiner Leistungsmessung tragen zur Live-Leistung bei. Bei einem Preisintervall- oder Tarifwechsel zwischen Messungen wird der Verbrauch erfasst und bleibt ohne Kostenbewertung. Die Statistik zeigt erfasste variable Kosten und bewertete Kilowattstunden. Monatliche Fixkosten und Abschläge stehen unter Stromvertrag. Vergleiche den verwendeten aWATTar-Spotmarktpreis für Deutschland mit dem Preisindex deines Anbieters.
 
 Schließe überlappende Haupt- oder Unterzähler in den manuellen Energiequellen aus, damit die Summen sie nur einmal enthalten. Geräte mit uneindeutiger Datenpunktstruktur lassen sich ebenfalls manuell zuordnen. Der Adapter behält bis zu 400 Tageswerte in ioBroker.
+
+Für manuelle Energiequellen kannst du optional die maximale Messleistung in Watt angeben. Leer oder 0 lässt die Prüfung aus. Wähle eine Grenze, die reguläre Lastspitzen und die Auflösung des Zählers berücksichtigt. Nicht plausible Zählersprünge gehen weder in den Verbrauch noch in die Kosten ein.
 
 Wähle für den Hauptzähler separate Leistungs- (W oder kW) und Zählerstandsdatenpunkte (Wh oder kWh). Die Übersicht unterscheidet einen fehlenden Zählerstand von einem ungültigen Messwert. Aktiviere „Nicht zugeordnete Leistung anzeigen“ nur, wenn alle einbezogenen Leistungsmessstellen hinter dem Hauptzähler liegen und sich nicht überschneiden. Die Differenz wird nur bei gültigen, maximal 60 Sekunden alten Leistungsmessungen mit höchstens 30 Sekunden Zeitabstand und ohne doppelte Datenpunkte (einschließlich ioBroker-Aliasen) angezeigt.
 

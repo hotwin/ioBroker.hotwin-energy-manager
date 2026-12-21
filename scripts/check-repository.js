@@ -5,8 +5,7 @@ const { appendFileSync } = require('node:fs');
 const path = require('node:path');
 const pkg = require('../package.json');
 
-const migrationVersion = '0.6.1';
-const oldLatest = '0.3.0-beta.8';
+const legacyLatest = '0.3.0-beta.8';
 const legacyRun = '45858804016';
 const legacyJobs = { 22: '140044093344', 24: '140044093309' };
 const repository = 'hotwin/ioBroker.hotwin-energy-manager';
@@ -17,21 +16,26 @@ const missingTag = version =>
 const unlisted = adapterName =>
     `[W4001] Cannot find "${adapterName}" in latest repository. Please ignore if PR to add adapter to repositories already exists.`;
 const legacyErrors = [
-    `[E2007] Version ${oldLatest} is tagged as "latest" at npm. Pre-release versions must not be tagged as "latest" and will be ignored by repository updates.`,
-    `[E2008] Version ${oldLatest} tagged as "latest" at npm is not signed with provenance. Trusted publishing is recommended.`,
+    `[E2007] Version ${legacyLatest} is tagged as "latest" at npm. Pre-release versions must not be tagged as "latest" and will be ignored by repository updates.`,
+    `[E2008] Version ${legacyLatest} tagged as "latest" at npm is not signed with provenance. Trusted publishing is recommended.`,
     ...Object.entries(legacyJobs).map(([node, job]) =>
-        `[E3053] "test-and-release.yml": "testing-action-adapter" job "adapter-tests (${node})" in [run #174](https://github.com/${repository}/actions/runs/${legacyRun}) for npm latest release ${oldLatest} does not log the expected defaults for "npm run test:integration". Please check the [log](https://github.com/${repository}/actions/runs/${legacyRun}/job/${job}).`),
+        `[E3053] "test-and-release.yml": "testing-action-adapter" job "adapter-tests (${node})" in [run #174](https://github.com/${repository}/actions/runs/${legacyRun}) for npm latest release ${legacyLatest} does not log the expected defaults for "npm run test:integration". Please check the [log](https://github.com/${repository}/actions/runs/${legacyRun}/job/${job}).`),
 ];
 
 // Explicit, reviewed advisory warnings. No error-class wildcard is allowed.
 const advisory = [
     '[W0062] Consider adding and using package "@iobroker/eslint-config".',
     '[W0062] Consider adding and using package "@iobroker/adapter-dev".',
+    // The existing HTML Admin UI is intentionally retained for 0.6.2; migration is a separately tested future change.
+    '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.',
 ];
 const pendingReview = [
     `[W8004] Please process issue [[#43] "IMPORTANT: cleanup Changelog"](https://github.com/${repository}/issues/43)`,
     `[W8004] Please process issue [[#39] "IMPORTANT: use standard test-and-release workflow"](https://github.com/${repository}/issues/39)`,
 ];
+
+const stableVersion = version => typeof version === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version);
+const isPrerelease = version => version.split('+', 1)[0].includes('-');
 
 async function registryState(name, version) {
     const response = await fetch('https://registry.npmjs.org/' + encodeURIComponent(name), {
@@ -42,27 +46,30 @@ async function registryState(name, version) {
     if (data.name !== name || !data.versions || !data['dist-tags']) throw Error('Invalid npm registry metadata');
     return {
         latest: data['dist-tags'].latest,
+        next: data['dist-tags'].next,
         candidateMissing: !Object.hasOwn(data.versions, version),
     };
 }
 
-function reviewReport(report, { sha, packageName, adapterName, version, phase, registry, tagVerified }) {
+function reviewReport(report, { sha, packageName, adapterName, version, phase, registry, tagVerified, expectedStableLatest }) {
     const verified = report.result === 'OK' && report.lastCommitSha === sha && packageName === 'iobroker.' + adapterName &&
         report.checks.includes(`Name of adapter in package.json must be lowercase and be equal to "${packageName}".`) &&
         report.checks.includes('"common.name" is valid in io-package.json');
     const warnings = report.warnings.filter(finding => finding.startsWith('[W') &&
         !(finding.startsWith('[W3031]') && finding.includes(`and branch "${sha}"`)));
     const pending = [...report.errors, ...warnings];
-    const migration = version === migrationVersion && packageName === 'iobroker.hotwin-energy-manager';
+    const migration = packageName === 'iobroker.hotwin-energy-manager' && adapterName === 'hotwin-energy-manager';
     const pre = phase === 'preview' || phase === 'prepublish';
-    const bootstrap = migration && pre && registry?.candidateMissing === true && registry.latest === oldLatest;
+    // A stable candidate is necessarily newer than npm latest until its first publication.
+    // The exact current stable dist-tag is read from the registry, never hard-coded.
+    const bootstrap = migration && pre && registry?.candidateMissing === true && stableVersion(registry?.latest);
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
         if (pre && registry?.candidateMissing === true && finding === missingCandidateNews(version)) return true;
         if (bootstrap && (legacyErrors.includes(finding) || pendingReview.includes(finding))) return true;
         // The unpublished migration cannot match npm latest before its first trusted publication.
-        if (bootstrap && finding === `[W2002] Version of package.json (${version}) doesn't match latest version on NPM (${oldLatest})`) return true;
+        if (bootstrap && finding === `[W2002] Version of package.json (${version}) doesn't match latest version on NPM (${registry.latest})`) return true;
         // Admission is a separate documented step after npm publication.
         if (migration && (bootstrap || phase === 'postpublish') && finding === unlisted(adapterName)) return true;
         return false;
@@ -71,8 +78,20 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     if (phase === 'prepublish' && (!tagVerified || registry?.candidateMissing !== true)) {
         unresolved.push('Release tag must match the candidate and the npm version must be unpublished.');
     }
-    if (phase === 'postpublish' && (registry?.candidateMissing !== false || registry.latest !== version)) {
-        unresolved.push('npm latest must equal the published regular candidate.');
+    if (phase === 'prepublish' && isPrerelease(version) && !stableVersion(registry?.latest)) {
+        unresolved.push('npm latest must point to a stable version before publishing a prerelease.');
+    }
+    if (phase === 'postpublish') {
+        if (isPrerelease(version)) {
+            if (registry?.candidateMissing !== false || registry.next !== version) {
+                unresolved.push('npm next must equal the published prerelease candidate.');
+            }
+            if (!stableVersion(expectedStableLatest) || registry?.latest !== expectedStableLatest) {
+                unresolved.push('npm latest must stay on the stable version recorded before publication.');
+            }
+        } else if (registry?.candidateMissing !== false || registry.latest !== version) {
+            unresolved.push('npm latest must equal the published regular candidate.');
+        }
     }
     return { verified, deferred, unresolved };
 }
@@ -110,7 +129,7 @@ async function main() {
     const registry = await registryState(pkg.name, pkg.version);
     const tagVerified = process.env.GITHUB_REF === 'refs/tags/v' + pkg.version;
     const { verified, deferred, unresolved } = reviewReport(report, {
-        sha, packageName: pkg.name, adapterName, version: pkg.version, phase, registry, tagVerified,
+        sha, packageName: pkg.name, adapterName, version: pkg.version, phase, registry, tagVerified, expectedStableLatest: process.env.EXPECTED_STABLE_LATEST,
     });
     const passed = verified && unresolved.length === 0;
     const message = `Repository Checker ${report.version} phase ${phase} at SHA ${report.lastCommitSha || 'unavailable'}. ` +
@@ -119,12 +138,15 @@ async function main() {
     console.log(message);
     for (const finding of [...report.errors, ...report.warnings]) console.log(JSON.stringify(finding));
     const details = '\n\nPolicy: https://github.com/' + repo + '/issues/24\n' +
-        'npm latest: ' + registry.latest + '; candidate missing: ' + registry.candidateMissing + '\n\n' +
+        'npm latest: ' + registry.latest + '; npm next: ' + registry.next + '; candidate missing: ' + registry.candidateMissing + '\n\n' +
         'Deferred/advisory:\n' + deferred.map(finding => '- ' + finding).join('\n') +
         '\n\nUnresolved:\n' + unresolved.map(finding => '- ' + finding).join('\n');
     console.log(details);
     if (process.env.GITHUB_STEP_SUMMARY) {
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## ioBroker Repository Checker\n\n' + identity + '\n\n' + message + details + '\n');
+    }
+    if (passed && phase === 'prepublish' && isPrerelease(pkg.version) && process.env.GITHUB_OUTPUT) {
+        appendFileSync(process.env.GITHUB_OUTPUT, 'stable_latest=' + registry.latest + '\n');
     }
     if (!passed) process.exitCode = 1;
 }

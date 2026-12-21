@@ -6,8 +6,8 @@ const { reviewReport, legacyErrors } = require('../scripts/check-repository');
 const sha = '0'.repeat(40);
 const packageName = 'iobroker.hotwin-energy-manager';
 const adapterName = 'hotwin-energy-manager';
-const version = '0.6.1';
-const registry = { latest: '0.3.0-beta.8', candidateMissing: true };
+const version = '0.6.2';
+const registry = { latest: '0.6.1', candidateMissing: true };
 const report = {
     result: 'OK', lastCommitSha: sha, errors: [], warnings: [],
     checks: [
@@ -16,8 +16,8 @@ const report = {
     ],
 };
 const candidate = { sha, packageName, adapterName, version, registry, phase: 'prepublish', tagVerified: true };
-const missingTag = '[E3032] Release 0.6.1 from io-package.json/package.json has not yet been tagged. Tagging releases is required.';
-const news = '[W2004] Version "0.6.1" listed at common.news at io-package.json does not exist at NPM and will be ignored at repository listing. Please remove from news section.';
+const missingTag = '[E3032] Release 0.6.2 from io-package.json/package.json has not yet been tagged. Tagging releases is required.';
+const news = '[W2004] Version "0.6.2" listed at common.news at io-package.json does not exist at NPM and will be ignored at repository listing. Please remove from news section.';
 const unlisted = '[W4001] Cannot find "hotwin-energy-manager" in latest repository. Please ignore if PR to add adapter to repositories already exists.';
 
 test('requires exact candidate SHA and verified package identity', () => {
@@ -36,7 +36,7 @@ test('only exact historical findings are deferred for the unpublished migration 
     assert.deepEqual(result.unresolved, [unrelated]);
     assert.equal(result.deferred.length, 6);
     assert.ok(reviewReport(observed, { ...candidate, registry: { latest: 'other', candidateMissing: true } }).unresolved.includes(legacyErrors[0]));
-    assert.ok(reviewReport(observed, { ...candidate, version: '0.6.2' }).unresolved.includes(legacyErrors[0]));
+    assert.ok(reviewReport(observed, { ...candidate, registry: { latest: 'not-stable', candidateMissing: true } }).unresolved.includes(legacyErrors[0]));
 });
 
 test('missing tag is allowed in preview only; tag release must match and be unpublished', () => {
@@ -55,7 +55,7 @@ test('postpublish does not defer historical errors and requires npm latest to ma
     assert.deepEqual(reviewReport({ ...report, warnings: [unlisted] }, { ...post, phase: 'strict' }).unresolved, [unlisted]);
 });
 
-const versionMismatch = "[W2002] Version of package.json (0.6.1) doesn't match latest version on NPM (0.3.0-beta.8)";
+const versionMismatch = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.1)";
 
 test('W2002 is deferred only for the exact unpublished migration before publication', () => {
     const observed = { ...report, warnings: [versionMismatch] };
@@ -67,18 +67,29 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
     for (const context of [
         { phase: 'strict' },
         { phase: 'postpublish', registry: { latest: version, candidateMissing: false } },
-        { registry: { latest: '0.3.0-beta.7', candidateMissing: true } },
-        { registry: { latest: '0.3.0-beta.8', candidateMissing: false } },
-        { version: '0.6.2' },
+        { registry: { latest: '0.6.0', candidateMissing: true } },
+        { registry: { latest: '0.6.1', candidateMissing: false } },
+        { version: '0.6.3' },
         { packageName: 'iobroker.other', adapterName: 'other' },
         { registry: undefined },
     ]) {
         assert.ok(reviewReport(observed, { ...candidate, ...context }).unresolved.includes(versionMismatch));
     }
-    const unrelated = versionMismatch.replace('0.3.0-beta.8', '0.3.0-beta.7');
+    const unrelated = versionMismatch.replace('0.6.1', '0.6.0');
     assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate).unresolved, [unrelated]);
     const wrongSha = reviewReport({ ...observed, lastCommitSha: '1'.repeat(40) }, candidate);
     assert.equal(wrongSha.verified, false);
     assert.deepEqual(wrongSha.deferred, []);
     assert.deepEqual(wrongSha.unresolved, [versionMismatch]);
+});
+
+const adminAdvisory = '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.';
+
+test('retains the HTML Admin UI as an explicit reviewed 0.6.2 advisory', () => {
+    const result = reviewReport({ ...report, warnings: [adminAdvisory, unlisted] }, candidate);
+    assert.deepEqual(result.unresolved, []);
+    assert.deepEqual(result.deferred, [adminAdvisory, unlisted]);
+    const strict = reviewReport({ ...report, warnings: [adminAdvisory, unlisted] }, { ...candidate, phase: 'strict' });
+    assert.deepEqual(strict.unresolved, [unlisted]);
+    assert.deepEqual(strict.deferred, [adminAdvisory]);
 });

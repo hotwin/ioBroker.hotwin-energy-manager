@@ -26,6 +26,7 @@ Der Energy Manager erfasst Stromverbrauch, Leistung und variable Stromkosten lok
 ### Historie und Datenspeicherung
 - Numerische Verlaufsdatenpunkte für Räume und Geräte; wählbare History-, InfluxDB- oder SQL-Instanz für Tageswerte und laufende Messwerte.
 - Vergleiche laufender und vorheriger Wochen, Monate und Jahre, Monatsarchiv sowie Gerätevergleich anhand erfasster Messtage.
+- Bei einer Messlücke von mehr als drei Minuten oder zeitweise ungültigen Werten wird der Verbrauch desselben fortlaufenden Zählers nachgeholt. Die Verteilung auf Tage wird geschätzt und in der Sieben-Tage-Ansicht markiert. Fehlende Stundenwerte und Stromkosten werden nicht ergänzt. Ein einzelner niedriger Zählerstand überschreibt die bisherige Basis nicht: Ein neuer Wert muss den Reset bestätigen.
 
 ### Kosten und Verbrauchsanalyse
 - Erfasste variable Kosten und Preisabdeckung auch je Gerät, Monats- und Jahreshochrechnung, Abschlagsvergleich, Fixkosten, Budgetwarnung und Sieben-Tage-Übersicht.
@@ -87,7 +88,13 @@ Echte Aufnahmen der laufenden Entwicklungsversion **0.6.0-beta.8** vom 26. Novem
 
 Voraussetzungen: Node.js ab 22, Admin ab 7.6.20, js-controller ab 6.0.11 sowie vorhandene Messdatenpunkte.
 
-Sobald der Adapter im konfigurierten ioBroker-Repository verfügbar ist, installiere ihn im Admin unter **Adapter**. Die veröffentlichte Beta wartet auf die Aufnahme in das offizielle Latest- oder Stable-Repository.
+Bis zur Aufnahme in ein offizielles ioBroker-Repository installiere das veröffentlichte npm-Paket auf dem ioBroker-Host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Nach der Aufnahme ist die Installation über **Adapter** im ioBroker Admin möglich.
 
 ## Einrichtung
 

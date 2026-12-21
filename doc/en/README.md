@@ -4,6 +4,18 @@
 
 The adapter ID is now `hotwin-energy-manager`. ioBroker creates a new instance for it. Existing settings and consumption history stay with the old instance.
 
+## Installation
+
+Until the adapter is listed in an official ioBroker repository, install the published npm package from the ioBroker host:
+
+```sh
+iob url iobroker.hotwin-energy-manager
+```
+
+Once listed, install it from **Adapters** in ioBroker Admin.
+
+## Configuration
+
 1. In ioBroker Admin, create a function enum called **Strommessung** or **Energy measurement**.
 2. Add supported numeric measurement states, their channel, or their device. Use **W** or **kW** for live power and cumulative **Wh** or **kWh** to record consumption. Group a meter’s power and energy states under the same channel where possible.
 3. Assign the devices to rooms through ioBroker room enums. Manually configured room names override the assignment. Existing Shelly meter discovery can be disabled in the instance settings.
@@ -13,6 +25,8 @@ The adapter ID is now `hotwin-energy-manager`. ioBroker creates a new instance f
 The adapter records energy from cumulative meter differences. Counter resets and gaps longer than three minutes establish a new baseline. Short intervals crossing midnight or an adjacent known tariff boundary are apportioned by elapsed time; estimated allocations are marked in the daily ledger. It does not reconstruct history predating installation or estimate consumption from live power. If the price slot or tariff changes between samples, the energy is counted and its cost remains unassigned. Statistics display recorded variable cost and priced energy. Monthly fixed charges and the advance are shown separately under Electricity contract. aWATTar prices are a market reference for Germany, so verify that they match the index used by your provider.
 
 The adapter rejects duplicate readable state IDs, including aliases of the configured main meter and aliases of previously selected sources. Distinct physical meters may still overlap; explicitly exclude overlapping sub-meters or main meters in the manually configured sources to avoid double counting. Devices with ambiguous state layouts can be assigned manually. The adapter keeps up to 400 daily records in ioBroker.
+
+For a manually configured energy source, you may set a maximum meter load in watts. Leave it blank or set it to zero to disable the check. Allow for normal peaks and the resolution of the meter. Implausible counter jumps are not charged or added to measured usage.
 
 Select separate main-meter states for power (W or kW) and a cumulative reading (Wh or kWh). The overview distinguishes an unconfigured meter reading from an invalid one. Enable “Show unassigned power” only when all included power meters are downstream of the main meter and do not overlap. The difference requires valid power readings no more than 60 seconds old and no more than 30 seconds apart, with no duplicate states (including ioBroker aliases).
 
