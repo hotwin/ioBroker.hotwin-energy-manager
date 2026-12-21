@@ -63,7 +63,7 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     const bootstrap = migration && pre && registry?.candidateMissing === true && registry.latest === oldLatest;
     // First stable npm publication must precede submission to the official ioBroker latest repository.
     // Defer only these exact bootstrap findings during prepublish; preview and postpublish remain strict.
-    const stableBootstrap = version === '0.6.2' && phase === 'prepublish' && registry?.candidateMissing === true && stableVersion(registry.latest);
+    const stableBootstrap = version === '0.6.2' && pre && registry?.candidateMissing === true && stableVersion(registry.latest);
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
         // 0.6.2 deliberately retains the tested legacy HTML admin UI; defer only its explicit migration recommendation.
