@@ -66,6 +66,10 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
         // 0.6.2 deliberately retains the tested legacy HTML admin UI; defer only its explicit migration recommendation.
         if (adminDeferral && pre && finding === '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.') return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
+        // The adapter repository admission is reviewed separately from this private preview build.
+        if (phase === 'preview' && finding === unlisted(adapterName)) return true;
+        // Keep the legacy HTML configuration source as a fallback/reference while the JSONConfig preview is reviewed.
+        if (phase === 'preview' && finding === '[W5047] "admin/index.html" is most likely outdated since jsonConfig is used. Please consider removing it.') return true;
         if (pre && registry?.candidateMissing === true && finding === missingCandidateNews(version)) return true;
         if (bootstrap && (legacyErrors.includes(finding) || pendingReview.includes(finding))) return true;
         // The unpublished migration cannot match npm latest before its first trusted publication.
