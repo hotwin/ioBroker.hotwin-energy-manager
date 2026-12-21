@@ -80,3 +80,12 @@ Verbindlicher Arbeitsbranch: `release/0.6.2`. Ausgangspunkt: [0bf9db1](https://g
 - `release/0.6.2` ist der Arbeitsbranch; seit dem geprüften Code-Commit wurde bis zu diesem Eintrag nur diese Fortschrittsliste geändert. [PR #64](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/64) gehört zur abweichenden `develop/0.6.2`-Linie und ist kein ungeprüfter Merge-Kandidat für den Release-Branch.
 - **Ohne ChatGPT:** Das geprüfte `.tgz` außerhalb der ChatGPT-Bibliothek zusammen mit SHA-256 und dieser Anleitung sichern. Der Adapter läuft in ioBroker, nicht in ChatGPT. Vor dem Test ein ioBroker-Backup erstellen, das Paket nur auf einer getrennten Instanz installieren, bisherige Paketdatei und für externe Verlaufsdaten das jeweilige Datenbank-Backup erhalten. Die erstmalige Auflösung von Node-Abhängigkeiten kann Internetzugang benötigen.
 - **Freigabestand:** Beta.3 ist ein verifizierter privater Teststand, keine freigegebene Stable-Version. Der separate Checker bleibt rot; die Standardmatrix ist grün. Historischen Tag `v0.6.1` nicht verändern. Keine Veröffentlichung oder Repository-Aufnahme ohne Freigabe.
+
+
+## Bewusste Zurückstellung W5022 – Admin-Oberfläche (21. Dezember 2026)
+
+Für Version 0.6.2 bleibt die bestehende HTML-Admin-Oberfläche unverändert. Das ist eine bewusste Release-Entscheidung und keine Behauptung, dass eine Migration grundsätzlich unnötig wäre. Die Oberfläche enthält vorhandene Konfigurations- und Dialogabläufe; ein Wechsel auf JSONConfig/React wäre eine eigenständige funktionale Änderung und müsste mit Speichern, Neuladen sowie den unterstützten Browser- und Gerätebreiten separat regressionsgeprüft werden.
+
+Der Repository Checker darf deshalb ausschließlich die konkrete W5022-Admin-Migrationsempfehlung für Version 0.6.2 in den Phasen `preview` und `prepublish` als **dokumentiert zurückgestellt** ausweisen. Die Warnung bleibt im Bericht sichtbar und wird im Abschnitt „Deferred/advisory“ aufgeführt. Für andere Versionen, andere Phasen oder andere W5022-Meldungen gilt keine Ausnahme. W4001 (fehlende offizielle Repository-Aufnahme) bleibt unabhängig davon ein offener Befund und wird nicht durch diese Entscheidung freigegeben.
+
+Die Migration wird außerhalb dieses Fehlerkorrektur-Releases erneut bewertet. Bis dahin wird die bestehende Oberfläche nicht aus optischen Gründen umgebaut.
