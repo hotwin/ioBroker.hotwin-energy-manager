@@ -61,6 +61,9 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     const adminDeferral = (version === '0.6.2' || version.startsWith('0.6.2-')) && packageName === 'iobroker.hotwin-energy-manager';
     const pre = phase === 'preview' || phase === 'prepublish';
     const bootstrap = migration && pre && registry?.candidateMissing === true && registry.latest === oldLatest;
+    // First stable npm publication must precede submission to the official ioBroker latest repository.
+    // Defer only these exact bootstrap findings during prepublish; preview and postpublish remain strict.
+    const stableBootstrap = version === '0.6.2' && phase === 'prepublish' && registry?.candidateMissing === true && stableVersion(registry.latest);
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
         // 0.6.2 deliberately retains the tested legacy HTML admin UI; defer only its explicit migration recommendation.
@@ -70,6 +73,9 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
         if (bootstrap && (legacyErrors.includes(finding) || pendingReview.includes(finding))) return true;
         // The unpublished migration cannot match npm latest before its first trusted publication.
         if (bootstrap && finding === `[W2002] Version of package.json (${version}) doesn't match latest version on NPM (${oldLatest})`) return true;
+        // 0.6.2 is the first stable npm candidate after 0.6.1; the npm package must exist before latest-repository admission.
+        if (stableBootstrap && finding === `[W2002] Version of package.json (${version}) doesn't match latest version on NPM (${registry.latest})`) return true;
+        if (stableBootstrap && finding === unlisted(adapterName)) return true;
         // Admission is a separate documented step after npm publication.
         if (migration && (bootstrap || phase === 'postpublish') && finding === unlisted(adapterName)) return true;
         return false;
