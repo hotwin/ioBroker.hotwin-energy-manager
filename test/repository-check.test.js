@@ -120,12 +120,14 @@ test('0.6.2 initial stable npm publication defers only the expected prepublish b
     const candidate062 = { ...candidate, version: '0.6.2', registry: { latest: '0.6.1', candidateMissing: true }, phase: 'prepublish' };
     const mismatch = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.1)";
     const observed = { ...report, warnings: [mismatch, unlisted] };
-    const result = reviewReport(observed, candidate062);
-    assert.deepEqual(result.unresolved, []);
-    assert.deepEqual(result.deferred, [mismatch, unlisted]);
+    for (const phase of ['preview', 'prepublish']) {
+        const result = reviewReport(observed, { ...candidate062, phase });
+        assert.deepEqual(result.unresolved, []);
+        assert.deepEqual(result.deferred, [mismatch, unlisted]);
+    }
 
     for (const context of [
-        { phase: 'preview' },
+        { phase: 'strict' },
         { phase: 'postpublish', registry: { latest: '0.6.2', candidateMissing: false } },
         { registry: { latest: '0.6.0-beta.1', candidateMissing: true } },
         { registry: { latest: '0.6.1', candidateMissing: false } },
