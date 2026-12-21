@@ -97,7 +97,7 @@ test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2
 
     for (const context of [
         { phase: 'strict' },
-        { phase: 'postpublish' },
+        { phase: 'postpublish', registry: { latest: '0.6.2', candidateMissing: false } },
         { version: '0.6.1' },
         { packageName: 'iobroker.other', adapterName: 'other' },
     ]) {
