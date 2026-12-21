@@ -82,3 +82,60 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
     assert.deepEqual(wrongSha.deferred, []);
     assert.deepEqual(wrongSha.unresolved, [versionMismatch]);
 });
+
+
+test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2 preview and prepublish', () => {
+    const warning = '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.';
+    const observed = { ...report, warnings: [warning] };
+    const candidate062 = { ...candidate, version: '0.6.2-beta.3', registry: { latest: '0.6.1', candidateMissing: true } };
+    const stableCandidate062 = { ...candidate062, version: '0.6.2', registry: { latest: '0.6.1', candidateMissing: true } };
+
+    for (const candidateVersion of [candidate062, stableCandidate062]) {
+        for (const phase of ['preview', 'prepublish']) {
+            const result = reviewReport(observed, { ...candidateVersion, phase });
+            assert.deepEqual(result.unresolved, []);
+            assert.deepEqual(result.deferred, [warning]);
+        }
+    }
+
+    for (const context of [
+        { phase: 'strict' },
+        { phase: 'postpublish', registry: { latest: '0.6.1', next: '0.6.2-beta.3', candidateMissing: false }, expectedStableLatest: '0.6.1' },
+        { version: '0.6.1' },
+        { packageName: 'iobroker.other', adapterName: 'other' },
+    ]) {
+        assert.deepEqual(reviewReport(observed, { ...candidate062, ...context }).unresolved, [warning]);
+    }
+
+    const unrelated = '[W5022] unrelated admin warning about another feature.';
+    assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate062).unresolved, [unrelated]);
+
+    const withRepositoryWarning = { ...report, warnings: [warning, unlisted] };
+    assert.deepEqual(reviewReport(withRepositoryWarning, candidate062).unresolved, [unlisted]);
+    assert.deepEqual(reviewReport({ ...observed, lastCommitSha: '1'.repeat(40) }, candidate062).deferred, []);
+});
+
+
+test('0.6.2 initial stable npm publication defers only the expected prepublish bootstrap findings', () => {
+    const candidate062 = { ...candidate, version: '0.6.2', registry: { latest: '0.6.1', candidateMissing: true }, phase: 'prepublish' };
+    const mismatch = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.1)";
+    const observed = { ...report, warnings: [mismatch, unlisted] };
+    for (const phase of ['preview', 'prepublish']) {
+        const result = reviewReport(observed, { ...candidate062, phase });
+        assert.deepEqual(result.unresolved, []);
+        assert.deepEqual(result.deferred, [mismatch, unlisted]);
+    }
+
+    for (const context of [
+        { phase: 'strict' },
+        { phase: 'postpublish', registry: { latest: '0.6.2', candidateMissing: false } },
+        { registry: { latest: '0.6.0-beta.1', candidateMissing: true } },
+        { registry: { latest: '0.6.1', candidateMissing: false } },
+        { tagVerified: false },
+    ]) {
+        assert.ok(reviewReport(observed, { ...candidate062, ...context }).unresolved.length > 0);
+    }
+
+    const unrelated = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.0)";
+    assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate062).unresolved, [unrelated]);
+});

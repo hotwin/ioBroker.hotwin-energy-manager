@@ -133,6 +133,13 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.2
+
+- Correct daily history updates in supported storage backends without creating duplicate records.
+- Include exact boundary timestamps in InfluxDB history reads so existing daily points can be corrected.
+- Improve meter discovery and overlap handling, preserve the last valid measurement and tariff, and avoid redundant history writes.
+- Keep the existing HTML Admin configuration unchanged in this maintenance release.
+
 ### 0.6.2-beta.3
 
 - Reconcile corrected closed-day totals in compatible history backends without inserting duplicate records.
