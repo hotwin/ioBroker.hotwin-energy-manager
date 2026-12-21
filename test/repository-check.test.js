@@ -85,7 +85,7 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
 
 
 test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2 preview and prepublish', () => {
-    const warning = '[W5022] Admin configuration should migrate to JSONConfig for the admin UI.';
+    const warning = '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.';
     const observed = { ...report, warnings: [warning] };
     const candidate062 = { ...candidate, version: '0.6.2', registry: { latest: '0.3.0-beta.8', candidateMissing: true } };
 
@@ -104,7 +104,7 @@ test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2
         assert.deepEqual(reviewReport(observed, { ...candidate062, ...context }).unresolved, [warning]);
     }
 
-    const unrelated = '[W5022] unrelated warning without an admin migration recommendation';
+    const unrelated = '[W5022] unrelated admin warning about another feature.';
     assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate062).unresolved, [unrelated]);
 
     const withRepositoryWarning = { ...report, warnings: [warning, unlisted] };
