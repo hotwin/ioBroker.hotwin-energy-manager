@@ -100,12 +100,20 @@ test('W5022 admin migration recommendation is explicitly deferred only for 0.6.2
 
     for (const context of [
         { phase: 'strict' },
-        { phase: 'postpublish', registry: { latest: '0.6.2', candidateMissing: false } },
         { version: '0.6.1' },
         { packageName: 'iobroker.other', adapterName: 'other' },
     ]) {
         assert.deepEqual(reviewReport(observed, { ...candidate062, ...context }).unresolved, [warning]);
     }
+
+    const postpublish = reviewReport(observed, {
+        ...candidate062, phase: 'postpublish', registry: { latest: '0.6.2', candidateMissing: false },
+    });
+    assert.deepEqual(postpublish.unresolved, [
+        warning,
+        'npm next must equal the published prerelease candidate.',
+        'npm latest must stay on the stable version recorded before publication.',
+    ]);
 
     const unrelated = '[W5022] unrelated admin warning about another feature.';
     assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate062).unresolved, [unrelated]);

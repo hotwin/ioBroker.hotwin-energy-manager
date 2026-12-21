@@ -92,12 +92,16 @@ test('automatic Tuya and Zigbee inclusion both start disabled', () => {
  }
 });
 
-test('the default instance config is the Energy Manager HTML with ioBroker save bridge', () => {
- assert.equal(io.common.adminUI.config, 'html');
- const html = fs.readFileSync(path.join(root,'admin','index.html'),'utf8');
- assert.ok(html.includes('instance-settings.js') && html.includes('adapter-settings.js'));
- const js = fs.readFileSync(path.join(root,'admin','instance-settings.js'),'utf8');
- assert.ok(js.includes('window.load =') && js.includes('window.save ='));
+test('the preview uses native JSONConfig and retains the HTML fallback unchanged', () => {
+ assert.equal(io.common.adminUI.config, 'json');
+ assert.equal(io.common.adminUI.tab, 'html');
+ assert.equal(io.common.messagebox, true);
+ const jsonConfig = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'jsonConfig.json'), 'utf8'));
+ const settingsSchema = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'settings-schema.json'), 'utf8'));
+ assert.deepEqual(jsonConfig, settingsSchema);
+ assert.ok(fs.existsSync(path.join(root, 'admin', 'index.html')));
+ assert.ok(fs.existsSync(path.join(root, 'admin', 'instance-settings.js')));
+ assert.ok(fs.existsSync(path.join(root, 'admin', 'tab.html')));
 });
 
 test('settings footer mirrors the dashboard support destinations', () => {
