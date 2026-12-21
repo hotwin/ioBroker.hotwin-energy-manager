@@ -58,10 +58,13 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
         !(finding.startsWith('[W3031]') && finding.includes(`and branch "${sha}"`)));
     const pending = [...report.errors, ...warnings];
     const migration = version === migrationVersion && packageName === 'iobroker.hotwin-energy-manager';
+    const adminDeferral = version === '0.6.2' && packageName === 'iobroker.hotwin-energy-manager';
     const pre = phase === 'preview' || phase === 'prepublish';
     const bootstrap = migration && pre && registry?.candidateMissing === true && registry.latest === oldLatest;
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
+        // 0.6.2 deliberately retains the tested legacy HTML admin UI; defer only its explicit migration recommendation.
+        if (adminDeferral && pre && finding.startsWith('[W5022]') && /admin/i.test(finding)) return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
         if (pre && registry?.candidateMissing === true && finding === missingCandidateNews(version)) return true;
         if (bootstrap && (legacyErrors.includes(finding) || pendingReview.includes(finding))) return true;
