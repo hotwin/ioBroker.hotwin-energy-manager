@@ -75,6 +75,12 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
     ]) {
         assert.ok(reviewReport(observed, { ...candidate, ...context }).unresolved.includes(versionMismatch));
     }
+    const newerRegistryMismatch = versionMismatch.replace('0.6.1', '0.6.3');
+    const newerRegistry = { ...candidate, registry: { latest: '0.6.3', candidateMissing: true } };
+    const staleCandidate = reviewReport({ ...report, warnings: [newerRegistryMismatch] }, newerRegistry);
+    assert.deepEqual(staleCandidate.unresolved, [newerRegistryMismatch]);
+    assert.deepEqual(staleCandidate.deferred, []);
+
     const unrelated = versionMismatch.replace('0.6.1', '0.6.0');
     assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate).unresolved, [unrelated]);
     const wrongSha = reviewReport({ ...observed, lastCommitSha: '1'.repeat(40) }, candidate);
