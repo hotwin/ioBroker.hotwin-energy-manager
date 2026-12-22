@@ -35,6 +35,15 @@ const pendingReview = [
 ];
 
 const stableVersion = version => typeof version === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version);
+const compareStableVersions = (left, right) => {
+    if (!stableVersion(left) || !stableVersion(right)) return null;
+    const a = left.split('.').map(Number);
+    const b = right.split('.').map(Number);
+    for (let index = 0; index < a.length; index++) {
+        if (a[index] !== b[index]) return a[index] > b[index] ? 1 : -1;
+    }
+    return 0;
+};
 const isPrerelease = version => version.split('+', 1)[0].includes('-');
 
 async function registryState(name, version) {
@@ -62,7 +71,8 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     const pre = phase === 'preview' || phase === 'prepublish';
     // A stable candidate is necessarily newer than npm latest until its first publication.
     // The exact current stable dist-tag is read from the registry, never hard-coded.
-    const bootstrap = migration && pre && registry?.candidateMissing === true && stableVersion(registry?.latest);
+    // Bootstrap is valid only while this unpublished stable candidate is strictly newer than npm latest.
+    const bootstrap = migration && pre && registry?.candidateMissing === true && compareStableVersions(version, registry?.latest) === 1;
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
