@@ -169,6 +169,7 @@
         "contractStart": "",
         "provider": "",
         "tariffName": "",
+        "tariffHistory": [],
         "tariffFormula": "additive",
         "marketMarkupPercent": null,
         "energyMinGrossCt": null,

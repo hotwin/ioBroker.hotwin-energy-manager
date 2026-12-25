@@ -86,5 +86,9 @@
   "meterConnectionsTab": "Links & names",
   "YYYY-MM-DD": "YYYY-MM-DD",
   "householdPersons": "Personen in huishouden",
-  "householdPersonsHelp": "Gebruikt voor de huishoudvergelijking in het dashboard (1 tot 20 personen)."
+  "householdPersonsHelp": "Gebruikt voor de huishoudvergelijking in het dashboard (1 tot 20 personen).",
+  "tariffHistory": "Tariefhistorie",
+  "tariffHistoryHelp": "Optionele gedateerde perioden (YYYY-MM-DD) voor tarief- of voorschotwijzigingen.",
+  "tariffHistoryStart": "Geldig vanaf (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Geldig tot (optioneel)"
 }

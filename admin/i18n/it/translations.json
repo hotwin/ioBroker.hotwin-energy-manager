@@ -86,5 +86,9 @@
   "meterConnectionsTab": "Links & names",
   "YYYY-MM-DD": "YYYY-MM-DD",
   "householdPersons": "Persone nel nucleo familiare",
-  "householdPersonsHelp": "Utilizzato per il confronto domestico nella dashboard (da 1 a 20 persone)."
+  "householdPersonsHelp": "Utilizzato per il confronto domestico nella dashboard (da 1 a 20 persone).",
+  "tariffHistory": "Storico tariffe",
+  "tariffHistoryHelp": "Periodi datati opzionali (YYYY-MM-DD) per variazioni tariffarie o quote fisse.",
+  "tariffHistoryStart": "Valido dal (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Valido fino al (opzionale)"
 }

@@ -86,5 +86,9 @@
   "meterConnectionsTab": "Links & names",
   "YYYY-MM-DD": "YYYY-MM-DD",
   "householdPersons": "Osoby w gospodarstwie domowym",
-  "householdPersonsHelp": "Używane do porównania gospodarstw domowych w panelu (od 1 do 20 osób)."
+  "householdPersonsHelp": "Używane do porównania gospodarstw domowych w panelu (od 1 do 20 osób).",
+  "tariffHistory": "Historia taryf",
+  "tariffHistoryHelp": "Opcjonalne okresy z datą (YYYY-MM-DD) dla zmian taryfy lub opłaty stałej.",
+  "tariffHistoryStart": "Obowiązuje od (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Obowiązuje do (opcjonalnie)"
 }

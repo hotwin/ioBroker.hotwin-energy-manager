@@ -86,5 +86,9 @@
   "meterConnectionsTab": "Links & names",
   "householdPersons": "Persons in household",
   "householdPersonsHelp": "Used for the household comparison in the dashboard (1 to 20 persons).",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "tariffHistory": "Tariff history (mid-year changes)",
+  "tariffHistoryHelp": "Optional dated periods (YYYY-MM-DD) for mid-year tariff, base charge, or advance changes.",
+  "tariffHistoryStart": "Valid from (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Valid until (optional)"
 }

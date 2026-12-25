@@ -86,5 +86,9 @@
   "meterConnectionsTab": "Links & names",
   "YYYY-MM-DD": "YYYY-MM-DD",
   "householdPersons": "Personnes dans le foyer",
-  "householdPersonsHelp": "Utilisé pour la comparaison du foyer dans le tableau de bord (1 à 20 personnes)."
+  "householdPersonsHelp": "Utilisé pour la comparaison du foyer dans le tableau de bord (1 à 20 personnes).",
+  "tariffHistory": "Historique des tarifs",
+  "tariffHistoryHelp": "Périodes datées optionnelles (YYYY-MM-DD) pour les changements de tarif ou d’abonnement.",
+  "tariffHistoryStart": "Valable à partir du (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Valable jusqu’au (optionnel)"
 }

@@ -592,6 +592,57 @@
                     "md": 6,
                     "lg": 6,
                     "xl": 6
+                },
+                "tariffHistory": {
+                    "type": "table",
+                    "label": "tariffHistory",
+                    "help": "tariffHistoryHelp",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "items": [
+                        {
+                            "type": "text",
+                            "attr": "start",
+                            "title": "tariffHistoryStart",
+                            "width": "18%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "end",
+                            "title": "tariffHistoryEnd",
+                            "width": "18%"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "provider",
+                            "title": "provider",
+                            "width": "22%"
+                        },
+                        {
+                            "type": "number",
+                            "attr": "markupCt",
+                            "title": "markupCt",
+                            "min": 0,
+                            "width": "14%"
+                        },
+                        {
+                            "type": "number",
+                            "attr": "baseMonthly",
+                            "title": "baseMonthly",
+                            "min": 0,
+                            "width": "14%"
+                        },
+                        {
+                            "type": "number",
+                            "attr": "advanceMonthly",
+                            "title": "advanceMonthly",
+                            "min": 0,
+                            "width": "14%"
+                        }
+                    ]
                 }
             }
         },

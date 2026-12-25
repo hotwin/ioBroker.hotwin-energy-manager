@@ -86,5 +86,9 @@
   "meterConnectionsTab": "Links & names",
   "YYYY-MM-DD": "YYYY-MM-DD",
   "householdPersons": "家庭人数",
-  "householdPersonsHelp": "用于在仪表板中进行家庭用电对比（1 至 20 人）。"
+  "householdPersonsHelp": "用于在仪表板中进行家庭用电对比（1 至 20 人）。",
+  "tariffHistory": "电价历史（年度内变更）",
+  "tariffHistoryHelp": "可选的日期区间（YYYY-MM-DD），用于记录年度内的电价、基本费或预付款变更。",
+  "tariffHistoryStart": "生效日期 (YYYY-MM-DD)",
+  "tariffHistoryEnd": "结束日期（可选）"
 }
