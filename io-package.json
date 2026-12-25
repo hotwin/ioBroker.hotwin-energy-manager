@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.7.0-dev.1",
+        "version": "0.7.0",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -46,7 +46,7 @@
             "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
         },
         "news": {
-            "0.7.0-dev.1": {
+            "0.7.0": {
                 "de": "Erste Testversion der nativen JSONConfig-Admin-Oberfläche. Die Konfiguration übernimmt automatisch das Hell-/Dunkel-Theme des ioBroker Admin.",
                 "en": "First preview of the native JSONConfig Admin interface. The configuration automatically follows the ioBroker Admin light/dark theme.",
                 "ru": "Первая тестовая версия интерфейса администратора на базе JSONConfig. Настройки автоматически используют светлую или тёмную тему ioBroker Admin.",

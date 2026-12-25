@@ -133,7 +133,7 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
-### 0.7.0-dev.1 (preview)
+### 0.7.0
 
 - Add a native JSONConfig Admin interface that follows the ioBroker Admin light/dark theme alongside the modern Energy Manager dashboard.
 - Add local energy insights without external AI: weekday vs. weekend comparison, top consumer driver detection (`topConsumers`), 1h/2h/3h/4h cheapest price windows, and `priceSignal`.
