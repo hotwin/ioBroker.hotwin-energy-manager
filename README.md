@@ -133,10 +133,22 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
-### 0.7.0-dev.1 (preview)
+### 0.7.0
 
-- Add a native JSONConfig Admin interface that follows the ioBroker Admin light/dark theme. The existing Web dashboard tab remains available.
-- Preserve the existing configuration fields and device, tariff, measurement, storage and meter-detail settings for preview testing.
+- Add a native JSONConfig Admin interface that follows the ioBroker Admin light/dark theme alongside the modern Energy Manager dashboard.
+- Add local energy insights without external AI: weekday vs. weekend comparison, top consumer driver detection (`topConsumers`), 1h/2h/3h/4h cheapest price windows, and `priceSignal`.
+- Add a clickable full-size Energy Flow view (`#flow`) with gradient Sankey ribbons and per-device colors.
+- Reduce database load with on-demand `getSnapshot` (`sendTo`) and throttled `consumption` ledger writes (flushed on day change and adapter unload).
+- Support dated `tariffHistory` periods for mid-year contract, base charge, and advance changes, including overlap detection and an Admin configuration table.
+- Update `@iobroker/testing` to `^6.3.4` and complete all 11 Admin translation locales.
+
+### 0.6.4
+
+- Consolidate all verified `0.6.2`/`0.6.3` fixes (consumption calculation, meter assignment, tariff boundaries, history reconciliation) with a clean `common.news` history for the official ioBroker Repository Checker.
+
+### 0.6.3
+
+- Include all verified `0.6.2` fixes, updated transitive runtime dependencies (`axios`, `cross-spawn`), and a downloadable GitHub release archive.
 
 ### 0.6.2-beta.3
 

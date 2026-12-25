@@ -1,6 +1,6 @@
 {
   "name": "iobroker.hotwin-energy-manager",
-  "version": "0.7.0-dev.1",
+  "version": "0.7.0",
   "description": "Local electricity monitoring, tariff and cost analysis, and solar and battery readings for ioBroker",
   "main": "main.js",
   "license": "MIT",
@@ -42,7 +42,7 @@
     "@alcalzone/release-script-plugin-license": "^5.2.2",
     "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
     "@eslint/js": "^9.39.5",
-    "@iobroker/testing": "^6.3.3",
+    "@iobroker/testing": "^6.3.4",
     "eslint": "^9.39.5",
     "globals": "^16.5.0"
   },

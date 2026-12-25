@@ -84,5 +84,11 @@
   "autoDetectionNote": "Uncheck a brand to hide its devices and stop counting them, even if they are assigned manually or via the electricity-meter enum. Other brands, the ioBroker enum and recorded history are not changed.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "householdPersons": "Persons in household",
+  "householdPersonsHelp": "Used for the household comparison in the dashboard (1 to 20 persons).",
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "tariffHistory": "Tariff history (mid-year changes)",
+  "tariffHistoryHelp": "Optional dated periods (YYYY-MM-DD) for mid-year tariff, base charge, or advance changes.",
+  "tariffHistoryStart": "Valid from (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Valid until (optional)"
 }

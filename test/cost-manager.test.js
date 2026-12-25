@@ -68,3 +68,25 @@ test('month length follows the calendar month', () => {
     assert.equal(feb.monthDays, 28);
     assert.equal(feb.monthForecast, 3 * 28 + 12);
 });
+
+test('mid-year and mid-month tariffHistory prorates fixed charges and advances accurately', () => {
+    const config = {
+        tariffConfigured: true,
+        markupCt: 0, networkCt: 10, electricityTaxCt: 0, concessionCt: 0, leviesCt: 0,
+        vatPercent: 0, meterAnnual: 0,
+        tariffHistory: [
+            { start: '2026-01-01', end: '2026-11-15', baseMonthly: 12, advanceMonthly: 90 },
+            { start: '2026-11-16', baseMonthly: 24, advanceMonthly: 120 },
+        ],
+    };
+    const active = { configured: true, start: '2026-11-16', status: 'available', fixedMonthlyGross: 24, advanceMonthly: 120 };
+    const result = costManager(ledger, active, now, config);
+    // November has 30 days: 15 days at 12 + 15 days at 24 => 18 EUR fixed, 105 EUR advance
+    assert.ok(Math.abs(result.monthForecast - (3 * 30 + 18)) < 1e-9);
+    assert.ok(Math.abs(result.monthBalance - (105 - result.monthForecast)) < 1e-9);
+    // Year 2026 has 365 days: 319 days (Jan 1..Nov 15) at 12/mo + 46 days (Nov 16..Dec 31) at 24/mo
+    const expectedYearFixed = (319 * 12 + 46 * 24) * 12 / 365;
+    const expectedYearAdvance = (319 * 90 + 46 * 120) * 12 / 365;
+    assert.ok(Math.abs(result.yearForecast - (3 * 365 + expectedYearFixed)) < 1e-9);
+    assert.ok(Math.abs(result.annualBalance - (expectedYearAdvance - result.yearForecast)) < 1e-9);
+});

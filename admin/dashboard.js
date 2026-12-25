@@ -39,6 +39,16 @@ const translations = {
         budgetNoForecast: "There is not enough data to check the budget against a monthly forecast.",
         altVariable: "Alternative variable costs on priced energy",
         altDifference: "Alternative savings (+) / extra cost (−)",
+        householdTitle: "Household comparison",
+        householdSizeLabel: "Household size",
+        householdOptions: ['1 person', '2 persons', '3 persons', '4 persons', '5+ persons'],
+        householdYourYear: "Estimated annual usage",
+        householdBenchmark: "Reference benchmark",
+        householdDiff: "Difference vs. benchmark",
+        householdHint: "Typical annual electricity consumption benchmarks (approx. 1,500 / 2,400 / 3,200 / 4,000 / 4,800 kWh/year without electric heating or EV). Stored locally in this browser.",
+        householdBelow: (pct, kwh) => `${pct} below the reference benchmark (${kwh} less per year).`,
+        householdAbove: (pct, kwh) => `${pct} above the reference benchmark (${kwh} more per year).`,
+        householdNoForecast: "There is not enough data yet for an annual energy comparison.",
         headerSubtitle: 'Energy monitoring & electricity costs',
         houseMeter: 'Main electricity meter', measuredDevices: 'Monitored devices',
         unassignedPower: 'Unassigned power', meterUnconfigured: 'Select a cumulative Wh or kWh state in the instance settings.',
@@ -60,6 +70,7 @@ const translations = {
         solarPower: 'Solar generation', feedInPower: 'Grid feed-in', batterySoc: 'Battery state of charge',
         insightsPriceMissing: 'No upcoming interval with a calculated gross rate in the next 24 hours.',
         insightsTrend: { high: 'Unusually high', low: 'Unusually low', usual: 'Within the usual range' },
+        insightsDriver: (name, diff) => `Top driver: ${name} (+${diff})`,
         insightsCompare: (day, usage, average, count, trend) =>
             `${trend}. Recorded on ${day}: ${usage}. Average of ${count} prior days with readings: ${average}.`,
         insightsRate: (from, to, rate) => `Lowest available gross rate in the next 24 hours: ${rate} (${from} to ${to}).`,
@@ -72,7 +83,9 @@ const translations = {
         overlapUnavailable: 'Cannot split these readings yet', overlapInvalid: 'Check the meter links',
         overlapPartialRoom: 'Partial reading · overlapping meters cannot be split yet',
         overlapCostHint: 'Individual meters show their own readings, which can overlap. Room and household totals do not add linked meters twice.',
-        energyFlow: 'Energy flow', capturedEnergy: 'Recorded energy', yesterday: 'Yesterday',
+        energyFlow: 'Energy flow', flow: 'Energy flow',
+        expandFlow: 'Enlarge ↗', backToOverview: '← Overview',
+        capturedEnergy: 'Recorded energy', yesterday: 'Yesterday',
         hourlyUsage: 'Hourly consumption', weeklyCosts: 'Daily costs · last 7 days',
         priceHistory: 'Electricity price history',
         priceSpotLegend: 'Spot price', priceGrossLegend: 'Gross energy rate',
@@ -158,6 +171,16 @@ const translations = {
         budgetNoForecast: "Für den Budgetvergleich liegen noch nicht genug Daten für eine Monatsprognose vor.",
         altVariable: "Alternative variable Kosten für bewertete Energie",
         altDifference: "Alternative Ersparnis (+) / Mehrkosten (−)",
+        householdTitle: "Haushaltsvergleich",
+        householdSizeLabel: "Haushaltsgröße",
+        householdOptions: ['1 Person', '2 Personen', '3 Personen', '4 Personen', '5+ Personen'],
+        householdYourYear: "Geschätzter Jahresverbrauch",
+        householdBenchmark: "Richtwert Haushalt",
+        householdDiff: "Abweichung zum Richtwert",
+        householdHint: "Typische Jahres-Richtwerte (ca. 1.500 / 2.400 / 3.200 / 4.000 / 4.800 kWh/Jahr ohne Wärmepumpe oder E-Auto). Auswahl wird nur lokal im Browser gespeichert.",
+        householdBelow: (pct, kwh) => `${pct} unter dem Richtwert (${kwh} weniger pro Jahr).`,
+        householdAbove: (pct, kwh) => `${pct} über dem Richtwert (${kwh} mehr pro Jahr).`,
+        householdNoForecast: "Für den Haushaltsvergleich liegen noch nicht genug Tage für eine Jahresprognose vor.",
         headerSubtitle: 'Stromverbrauch, Energie und Kosten im Blick',
         houseMeter: 'Hausstromzähler', measuredDevices: 'Erfasste Geräte',
         unassignedPower: 'Nicht zugeordnete Leistung', meterUnconfigured: 'Wähle in den Instanzeinstellungen einen fortlaufenden Zählerstand in Wh oder kWh.',
@@ -179,6 +202,7 @@ const translations = {
         solarPower: 'PV-Erzeugung', feedInPower: 'Netzeinspeisung', batterySoc: 'Batterieladestand',
         insightsPriceMissing: 'Für die nächsten 24 Stunden ist kein kommendes Intervall mit berechnetem Brutto-Arbeitspreis verfügbar.',
         insightsTrend: { high: 'Ungewöhnlich hoch', low: 'Ungewöhnlich niedrig', usual: 'Im üblichen Bereich' },
+        insightsDriver: (name, diff) => `Haupttreiber: ${name} (+${diff})`,
         insightsCompare: (day, usage, average, count, trend) =>
             `${trend}. Am ${day} erfasst: ${usage}. Durchschnitt aus ${count} Vortagen mit Messwerten: ${average}.`,
         insightsRate: (from, to, rate) => `Günstigster verfügbarer Brutto-Arbeitspreis der nächsten 24 Stunden: ${rate} (${from} bis ${to}).`,
@@ -191,7 +215,9 @@ const translations = {
         overlapUnavailable: 'Messwerte noch nicht aufteilbar', overlapInvalid: 'Messstellen-Zuordnung prüfen',
         overlapPartialRoom: 'Teilwert · überlappende Messwerte noch nicht aufteilbar',
         overlapCostHint: 'Einzelgeräte zeigen ihre eigenen Messwerte. Diese können sich überlappen; Raum- und Gesamtsummen zählen verknüpfte Messstellen nicht doppelt.',
-        energyFlow: 'Energiefluss', capturedEnergy: 'Erfasste Energie', yesterday: 'Gestern',
+        energyFlow: 'Energiefluss', flow: 'Energiefluss',
+        expandFlow: 'Vergrößern ↗', backToOverview: '← Übersicht',
+        capturedEnergy: 'Erfasste Energie', yesterday: 'Gestern',
         hourlyUsage: 'Stundenverbrauch', weeklyCosts: 'Tageskosten · letzte 7 Tage',
         priceHistory: 'Strompreisverlauf',
         priceSpotLegend: 'Börsenpreis', priceGrossLegend: 'Brutto-Arbeitspreis',
@@ -250,7 +276,7 @@ const dashboardGroups = [
     { label: 'navDevices', pages: ['devices', 'rooms'] },
     { label: 'navPrices', pages: ['prices', 'costs', 'contract'] },
 ];
-const pages = [...dashboardGroups.flatMap(group => group.pages), 'updates'];
+const pages = [...dashboardGroups.flatMap(group => group.pages), 'flow', 'updates'];
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
@@ -297,7 +323,7 @@ function selectPage() {
     const active = pages.includes(hash) ? hash : 'overview';
     const group = dashboardGroups.find(item => item.pages.includes(active));
     const hasSubnav = (group?.pages.length || 0) > 1;
-    for (const page of pages) el(page).hidden = page !== active;
+    for (const page of pages) if (el(page)) el(page).hidden = page !== active;
     for (const link of el('navigation').children) {
         if (link.dataset.group === group?.label) link.setAttribute('aria-current', hasSubnav ? 'true' : 'page');
         else link.removeAttribute('aria-current');
@@ -339,6 +365,10 @@ function translate() {
     const flowPeriod = el('flowPeriod').value || 'today';
     el('flowPeriod').replaceChildren(...flowPeriods.map(key => new Option(words[key], key)));
     el('flowPeriod').value = flowPeriod;
+    if (el('flowPagePeriod')) {
+        el('flowPagePeriod').replaceChildren(...flowPeriods.map(key => new Option(words[key], key)));
+        el('flowPagePeriod').value = flowPeriod;
+    }
     selectPage();
     render();
 }
@@ -407,8 +437,12 @@ function renderStats() {
     ].filter(Boolean).join(' · ') : words.noHistory;
     const hours = period === 'today' || period === 'yesterday' ? hourlyPoints(through, now) : [];
     const points = hours.some(([, value]) => Number.isFinite(value))
-        ? hours
-        : days.map(([key, day]) => [key, day.kWh]);
+        ? hours.map(([label, value, time]) => {
+            const match = Number.isFinite(time) ? snapshot?.prices?.find(p => p.start_timestamp <= time && time < p.end_timestamp) : null;
+            const priceLabel = Number.isFinite(match?.tariffCt) ? format(match.tariffCt, 'ct', 1) : '';
+            return [label, value, priceLabel];
+        })
+        : days.map(([key, day]) => [key, day.kWh, day.pricedKWh > 0 ? format(day.costEUR, '€') : '']);
     const target = el('statsBars');
     if (!points.some(([, value]) => Number.isFinite(value))) {
         target.replaceChildren(node('p', words.noHistory));
@@ -417,16 +451,19 @@ function renderStats() {
 
     const max = Math.max(0.001, ...points.map(([, value]) => value ?? 0));
     const chart = node('ul', null, 'stats-columns');
-    for (const [label, value] of points) {
+    for (const [label, value, priceLabel] of points) {
         const item = node('li', null, 'stats-column');
         const measured = Number.isFinite(value);
+        const ratio = measured ? value / max : 0;
         const description = measured ? format(value, 'kWh', 3) : words.missingMeasurement;
         const track = node('div', null, 'stats-track');
         const bar = node('span', null, 'stats-column-fill');
-        bar.style.height = measured ? (value / max * 100) + '%' : '0%';
+        bar.style.height = measured ? (ratio * 100) + '%' : '0%';
+        if (measured) bar.dataset.level = ratio >= 0.75 ? 'high' : ratio >= 0.45 ? 'mid' : 'low';
         track.append(bar);
-        item.append(node('small', measured ? format(value, '', 3).trim() : '–'), track, node('small', label));
-        item.title = label + ' · ' + description;
+        const priceEl = node('small', priceLabel || '–', 'stats-price');
+        item.append(node('small', measured ? format(value, '', 3).trim() : '–'), track, node('small', label), priceEl);
+        item.title = [label, description, priceLabel].filter(Boolean).join(' · ');
         item.setAttribute('aria-label', item.title);
         chart.append(item);
     }
@@ -434,8 +471,8 @@ function renderStats() {
 }
 
 
-function renderFlow(from, through) {
-    const target = el('flowChart');
+function renderFlow(from, through, targetId = 'flowChart', large = false) {
+    const target = el(targetId);
     const liveDevices = new Map((snapshot?.devices || []).map(device => [device.aliasKey || device.id, device]));
     const rooms = new Map();
     for (const [day, records] of Object.entries(snapshot?.deviceDays || {})) {
@@ -468,42 +505,60 @@ function renderFlow(from, through) {
 
     const describe = item => item.name + ' · ' + format(item.kWh, 'kWh', 3) + ' · ' + format(item.kWh / total * 100, '%', 1);
     const canvas = node('canvas');
-    canvas.width = 900;
-    canvas.height = Math.max(180, 44 + groups.reduce((sum, room) => sum + room.devices.length * 30, 0));
+    const rowStep = large ? 42 : 32;
+    const gapStep = large ? 26 : 18;
+    canvas.width = large ? 1200 : 900;
+    canvas.height = Math.max(large ? 300 : 190, 48 + groups.reduce((sum, room) => sum + room.devices.length * rowStep, 0));
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
     const deviceCount = groups.reduce((sum, room) => sum + room.devices.length, 0);
-    const scale = (canvas.height - 54 - deviceCount * 16) / total;
-    ctx.font = '13px system-ui';
+    const scale = (canvas.height - 56 - deviceCount * gapStep) / total;
+    ctx.font = large ? '500 15px system-ui' : '13px system-ui';
     ctx.textBaseline = 'middle';
-    const ribbon = (x1, y1, x2, y2, height, color) => {
+    const roomX = large ? 360 : 280;
+    const deviceX = large ? 720 : 540;
+    const roomTextMax = large ? 330 : 235;
+    const deviceTextMax = large ? 450 : 330;
+    const ribbon = (x1, y1, x2, y2, height, fromColor, toColor) => {
         const mid = (x1 + x2) / 2;
+        const grad = ctx.createLinearGradient(x1, 0, x2, 0);
+        grad.addColorStop(0, fromColor);
+        grad.addColorStop(1, toColor);
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.bezierCurveTo(mid, y1, mid, y2, x2, y2);
         ctx.lineTo(x2, y2 + height);
         ctx.bezierCurveTo(mid, y2 + height, mid, y1 + height, x1, y1 + height);
         ctx.closePath();
-        ctx.fillStyle = color;
+        ctx.fillStyle = grad;
         ctx.fill();
     };
-    const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple'].map(chartColor);
+    const fallbackPalette = ['#00acc1', '#5c7cfa', '#f59f00', '#9c36b5', '#ff6b6b', '#20c997', '#f06595', '#748ffc'];
+    const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple', '--chart-coral', '--chart-indigo']
+        .map((name, index) => {
+            const value = chartColor(name);
+            return /^#[0-9a-f]{6}$/i.test(value) ? value : fallbackPalette[index];
+        }).concat(fallbackPalette.slice(6));
+    const sourceColor = palette[0];
     ctx.fillStyle = chartColor('--ink');
-    ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, 245);
-    ctx.fillRect(15, 40, 10, total * scale);
+    ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, roomTextMax);
+    ctx.fillStyle = sourceColor;
+    ctx.fillRect(15, 40, 10, Math.max(4, total * scale));
     const detail = node('details', null, 'flow-detail');
+    if (large) detail.open = true;
     const list = node('ul');
     detail.append(node('summary', words.flowDetail), list);
     let sourceY = 40;
     let roomY = 40;
     let deviceY = 40;
+    let deviceColorIndex = 0;
     groups.forEach((room, index) => {
         const height = room.kWh * scale;
         const color = palette[index % palette.length];
-        const roomLabelY = roomY + height / 2 + 6;
-        ribbon(25, sourceY, 300, roomY, height, color + '40');
+        const roomLabelY = roomY + Math.max(4, height) / 2;
+        ribbon(25, sourceY, roomX, roomY, height, sourceColor + '55', color + '66');
         ctx.fillStyle = color;
-        ctx.fillRect(300, roomY, 10, height);
+        ctx.fillRect(roomX, roomY, 10, Math.max(4, height));
         const item = node('li', describe(room));
         const children = node('ul');
         item.append(children);
@@ -511,21 +566,27 @@ function renderFlow(from, through) {
         let nextRoomY = roomY;
         for (const device of room.devices) {
             const width = device.kWh * scale;
-            ribbon(310, nextRoomY, 575, deviceY, width, color + '55');
-            ctx.fillStyle = color;
-            ctx.fillRect(575, deviceY, 10, width);
+            const deviceColor = palette[(deviceColorIndex++ + 1) % palette.length];
+            const barHeight = Math.max(3, width);
+            ribbon(roomX + 10, nextRoomY, deviceX, deviceY, width, color + '55', deviceColor + '70');
+            ctx.fillStyle = deviceColor;
+            ctx.fillRect(deviceX, deviceY, 10, barHeight);
             ctx.fillStyle = chartColor('--ink');
-            ctx.fillText(describe(device), 594, deviceY + 8, 296);
+            ctx.fillText(describe(device), deviceX + 18, deviceY + barHeight / 2, deviceTextMax);
             children.append(node('li', describe(device)));
             nextRoomY += width;
-            deviceY += 16 + width;
+            deviceY += gapStep + barHeight;
         }
         ctx.fillStyle = chartColor('--ink');
-        ctx.fillText(describe(room), 320, Math.min(canvas.height - 10, roomLabelY), 245);
+        ctx.fillText(describe(room), roomX + 18, Math.min(canvas.height - 12, roomLabelY), roomTextMax);
         sourceY += height;
         roomY = deviceY;
     });
     const wrapper = node('div', null, 'flow-surface');
+    if (!large) {
+        wrapper.title = words.expandFlow;
+        wrapper.addEventListener('click', () => { location.hash = '#flow'; });
+    }
     wrapper.append(canvas);
     target.replaceChildren(wrapper, detail, node('p', words.flowCoverage, 'note'));
 }
@@ -615,13 +676,15 @@ function hourlyPoints(hourDay, now) {
     });
     return Array.from({ length: 28 }, (_, index) => utcMidday + (index - 14) * hourMs)
         .filter(time => time <= now && dayKey(time) === hourDay)
-        .map(time => [formatHour.format(time), snapshot?.hourly?.[time]]);
+        .map(time => [formatHour.format(time), snapshot?.hourly?.[time], time]);
 }
 
 function renderOverviewCharts() {
     const now = Date.now();
     const period = el('flowPeriod').value;
-    renderFlow(...periodBounds(period, now));
+    const bounds = periodBounds(period, now);
+    renderFlow(...bounds, 'flowChart', false);
+    renderFlow(...bounds, 'flowChartFull', true);
     const hourDay = periodBounds(period === 'yesterday' ? 'yesterday' : 'today', now)[1];
     const hours = hourlyPoints(hourDay, now);
     const [weekStart] = periodBounds('seven', now);
@@ -785,9 +848,12 @@ function renderInsights(insights, now) {
     el('energyInsights').hidden = !insights;
     if (!insights) return;
     const { comparison, cheapest } = insights;
-    el('insightsComparison').textContent = comparison
-        ? words.insightsCompare(comparison.yesterday, format(comparison.kWh, 'kWh'),
-            format(comparison.average, 'kWh'), comparison.days, words.insightsTrend[comparison.trend])
+    const activeComparison = insights.weekdayComparison || comparison;
+    const topDriver = activeComparison?.trend === 'high' && insights.topConsumers?.[0];
+    el('insightsComparison').textContent = activeComparison
+        ? words.insightsCompare(activeComparison.yesterday, format(activeComparison.kWh, 'kWh'),
+            format(activeComparison.average, 'kWh'), activeComparison.days, words.insightsTrend[activeComparison.trend]) +
+            (topDriver ? ' · ' + words.insightsDriver(topDriver.name, format(topDriver.difference, 'kWh')) : '')
         : words.insightsWaiting;
     el('insightsPrice').textContent = cheapest && cheapest.from > now
         ? words.insightsRate(dateTime(cheapest.from), dateTime(cheapest.to), format(cheapest.rate, 'ct/kWh'))
@@ -891,6 +957,66 @@ function renderPayback() {
 
 for (const id of ['paybackCost', 'paybackSavings']) {
     el(id).addEventListener('input', renderPayback);
+}
+
+function renderHouseholdComparison(costs) {
+    const benchmarks = [1500, 2400, 3200, 4000, 4800];
+    const select = el('householdSize');
+    const configured = Number.isInteger(snapshot?.householdPersons) && snapshot.householdPersons >= 1 ? snapshot.householdPersons : null;
+    let saved = null;
+    try { saved = localStorage.getItem('hotwin-energy-manager.' + selectedInstance + '.householdSize'); } catch { /* optional storage */ }
+    const activeChoice = saved || (configured ? String(Math.min(5, configured)) : '2');
+    select.replaceChildren(...words.householdOptions.map((label, idx) => new Option(label, String(idx + 1))));
+    select.value = ['1', '2', '3', '4', '5'].includes(activeChoice) ? activeChoice : '2';
+    const persons = !saved && configured ? configured : Number(select.value);
+    const refKWh = persons <= 5 ? (benchmarks[persons - 1] || 2400) : benchmarks[4] + (persons - 5) * 800;
+    const dailyEnergy = costs?.sample?.days >= 7 && Number.isFinite(costs?.sample?.kWh)
+        ? costs.sample.kWh / costs.sample.days
+        : null;
+    const annual = dailyEnergy !== null
+        ? dailyEnergy * (costs?.yearDays || 365)
+        : (Number.isFinite(costs?.monthEnergyForecast) && costs?.monthDays > 0
+            ? costs.monthEnergyForecast / costs.monthDays * (costs?.yearDays || 365)
+            : null);
+    const hasAnnual = Number.isFinite(annual) && annual >= 0;
+    const diffKWh = hasAnnual ? annual - refKWh : null;
+    const diffPct = hasAnnual ? (diffKWh / refKWh) * 100 : null;
+    const status = el('householdStatus');
+    if (!hasAnnual) {
+        status.className = 'note';
+        status.textContent = words.householdNoForecast;
+    } else if (diffKWh <= 0) {
+        status.className = 'note';
+        status.textContent = words.householdBelow(format(Math.abs(diffPct), '%', 1), format(Math.abs(diffKWh), 'kWh', 0));
+    } else {
+        status.className = 'note budget-exceeded';
+        status.textContent = words.householdAbove(format(diffPct, '%', 1), format(diffKWh, 'kWh', 0));
+    }
+    cards('householdCards', [
+        [words.householdYourYear, format(annual, 'kWh', 0)],
+        [words.householdBenchmark, format(refKWh, 'kWh', 0)],
+        [words.householdDiff, hasAnnual ? (diffPct > 0 ? '+' : '') + format(diffPct, '%', 1) : '–'],
+    ]);
+    const badge = el('householdOverviewBadge');
+    if (badge) badge.textContent = words.householdOptions[Math.min(5, persons) - 1] || (persons + ' ' + words.householdSizeLabel);
+    const overviewCards = el('householdOverviewCards');
+    if (overviewCards) {
+        overviewCards.replaceChildren(...[
+            [words.householdYourYear, format(annual, 'kWh', 0)],
+            [words.householdBenchmark, format(refKWh, 'kWh', 0)],
+            [words.householdDiff, hasAnnual ? (diffPct > 0 ? '+' : '') + format(diffPct, '%', 1) : '–'],
+        ].map(([label, val]) => {
+            const tile = node('a', null, 'summary-metric');
+            tile.href = '#costs';
+            tile.append(node('span', label, 'tile-label'), node('span', val, 'tile-value'));
+            return tile;
+        }));
+    }
+    const overviewStatus = el('householdOverviewStatus');
+    if (overviewStatus) {
+        overviewStatus.className = status.className;
+        overviewStatus.textContent = status.textContent;
+    }
 }
 
 function renderCostBudget(costs) {
@@ -997,6 +1123,7 @@ function renderCosts() {
     renderHistoryBars('costSevenBars', seven.map(item => [item.day, item.costEUR]), '€', words.missingPrice);
     renderHistoryBars('energySevenBars', seven.map(item => [item.day + (estimated(item.day) ? ' *' : ''), item.kWh]), 'kWh', words.missingMeasurement);
     renderCostBudget(costs);
+    renderHouseholdComparison(costs);
     renderCostDevices();
     el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;
 }
@@ -1006,7 +1133,16 @@ function restoreCostInputs() {
         el(id).value = '';
         try { el(id).value = localStorage.getItem('hotwin-energy-manager.' + selectedInstance + '.' + id) || ''; } catch { /* optional storage */ }
     }
+    try {
+        const savedSize = localStorage.getItem('hotwin-energy-manager.' + selectedInstance + '.householdSize');
+        if (savedSize) el('householdSize').value = savedSize;
+    } catch { /* optional storage */ }
 }
+
+el('householdSize').addEventListener('change', () => {
+    try { localStorage.setItem('hotwin-energy-manager.' + selectedInstance + '.householdSize', el('householdSize').value); } catch { /* optional storage */ }
+    renderHouseholdComparison(snapshot?.costs);
+});
 
 for (const id of ['costBudgetInput', 'compareRate']) {
     el(id).addEventListener('input', () => {
@@ -1071,7 +1207,14 @@ function render() {
     renderOverviewCharts();
 }
 
-el('flowPeriod').addEventListener('change', renderOverviewCharts);
+el('flowPeriod').addEventListener('change', () => {
+    el('flowPagePeriod').value = el('flowPeriod').value;
+    renderOverviewCharts();
+});
+el('flowPagePeriod').addEventListener('change', () => {
+    el('flowPeriod').value = el('flowPagePeriod').value;
+    renderOverviewCharts();
+});
 
 const given = params.get('instance') ?? [...params.keys()].find(key => /^\d+$/.test(key));
 let selectedInstance = /^\d+$/.test(given) ? given : '0';
@@ -1183,6 +1326,11 @@ function acceptLive(state) {
 
 function read() {
     const requested = stateId;
+    const instance = 'hotwin-energy-manager.' + selectedInstance;
+    socket.emit('sendTo', instance, 'getSnapshot', null, result => {
+        if (!connected || stateId !== requested) return;
+        if (Number.isFinite(result?.ts)) accept({ val: result });
+    });
     socket.emit('getState', requested, (error, state) => {
         if (!connected || stateId !== requested) return;
         if (error) {

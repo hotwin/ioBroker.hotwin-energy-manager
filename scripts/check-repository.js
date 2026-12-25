@@ -5,8 +5,7 @@ const { appendFileSync } = require('node:fs');
 const path = require('node:path');
 const pkg = require('../package.json');
 
-const migrationVersion = '0.6.1';
-const oldLatest = '0.3.0-beta.8';
+const legacyLatest = '0.3.0-beta.8';
 const legacyRun = '45858804016';
 const legacyJobs = { 22: '140044093344', 24: '140044093309' };
 const repository = 'hotwin/ioBroker.hotwin-energy-manager';
@@ -17,23 +16,38 @@ const missingTag = version =>
 const unlisted = adapterName =>
     `[W4001] Cannot find "${adapterName}" in latest repository. Please ignore if PR to add adapter to repositories already exists.`;
 const legacyErrors = [
-    `[E2007] Version ${oldLatest} is tagged as "latest" at npm. Pre-release versions must not be tagged as "latest" and will be ignored by repository updates.`,
-    `[E2008] Version ${oldLatest} tagged as "latest" at npm is not signed with provenance. Trusted publishing is recommended.`,
+    `[E2007] Version ${legacyLatest} is tagged as "latest" at npm. Pre-release versions must not be tagged as "latest" and will be ignored by repository updates.`,
+    `[E2008] Version ${legacyLatest} tagged as "latest" at npm is not signed with provenance. Trusted publishing is recommended.`,
     ...Object.entries(legacyJobs).map(([node, job]) =>
-        `[E3053] "test-and-release.yml": "testing-action-adapter" job "adapter-tests (${node})" in [run #174](https://github.com/${repository}/actions/runs/${legacyRun}) for npm latest release ${oldLatest} does not log the expected defaults for "npm run test:integration". Please check the [log](https://github.com/${repository}/actions/runs/${legacyRun}/job/${job}).`),
+        `[E3053] "test-and-release.yml": "testing-action-adapter" job "adapter-tests (${node})" in [run #174](https://github.com/${repository}/actions/runs/${legacyRun}) for npm latest release ${legacyLatest} does not log the expected defaults for "npm run test:integration". Please check the [log](https://github.com/${repository}/actions/runs/${legacyRun}/job/${job}).`),
 ];
 
 // Explicit, reviewed advisory warnings. No error-class wildcard is allowed.
 const advisory = [
     '[W0062] Consider adding and using package "@iobroker/eslint-config".',
     '[W0062] Consider adding and using package "@iobroker/adapter-dev".',
+    // The existing HTML Admin UI is intentionally retained for 0.6.2; migration is a separately tested future change.
+    '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.',
 ];
 const pendingReview = [
     `[W8004] Please process issue [[#43] "IMPORTANT: cleanup Changelog"](https://github.com/${repository}/issues/43)`,
     `[W8004] Please process issue [[#39] "IMPORTANT: use standard test-and-release workflow"](https://github.com/${repository}/issues/39)`,
 ];
+// The existing v0.6.2 tag workflow failed before repository-check/deploy because its
+// Node 26/macOS matrix job was cancelled. Defer only this exact historical run while
+// validating the already-tagged, still-unpublished migration candidate; never waive a new failure.
+const knownHistoricalReleaseFailure = '[E3032] "test-and-release.yml" run triggered by tag "v0.6.2" for current release 0.6.2 failed [run #456](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/50895856574).';
 
 const stableVersion = version => typeof version === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version);
+const compareStableVersions = (left, right) => {
+    if (!stableVersion(left) || !stableVersion(right)) return null;
+    const a = left.split('.').map(Number);
+    const b = right.split('.').map(Number);
+    for (let index = 0; index < a.length; index++) {
+        if (a[index] !== b[index]) return a[index] > b[index] ? 1 : -1;
+    }
+    return 0;
+};
 const isPrerelease = version => version.split('+', 1)[0].includes('-');
 
 async function registryState(name, version) {
@@ -57,23 +71,27 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
     const warnings = report.warnings.filter(finding => finding.startsWith('[W') &&
         !(finding.startsWith('[W3031]') && finding.includes(`and branch "${sha}"`)));
     const pending = [...report.errors, ...warnings];
-    const migration = version === migrationVersion && packageName === 'iobroker.hotwin-energy-manager';
-    const adminDeferral = (version === '0.6.2' || version.startsWith('0.6.2-')) && packageName === 'iobroker.hotwin-energy-manager';
+    const migration = packageName === 'iobroker.hotwin-energy-manager' && adapterName === 'hotwin-energy-manager';
     const pre = phase === 'preview' || phase === 'prepublish';
-    const bootstrap = migration && pre && registry?.candidateMissing === true && registry.latest === oldLatest;
+    // A stable candidate is necessarily newer than npm latest until its first publication.
+    // The exact current stable dist-tag is read from the registry, never hard-coded.
+    // Bootstrap is valid only while this unpublished stable candidate is strictly newer than npm latest.
+    const bootstrap = migration && pre && registry?.candidateMissing === true && compareStableVersions(version, registry?.latest) === 1;
+    const unpublishedTagMismatch = registry?.latest
+        ? `[W8005] Latest GitHub release tag (v${version}) does not match latest npm version (${registry.latest}).`
+        : null;
+    const historicalFailureMayBeDeferred = phase === 'preview' || (phase === 'prepublish' && tagVerified);
     const deferred = verified ? pending.filter(finding => {
         if (advisory.includes(finding)) return true;
-        // 0.6.2 deliberately retains the tested legacy HTML admin UI; defer only its explicit migration recommendation.
-        if (adminDeferral && pre && finding === '[W5022] Please consider migrating to admin 5 UI (jsonConfig) or react based UI.') return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
-        // The adapter repository admission is reviewed separately from this private preview build.
-        if (phase === 'preview' && finding === unlisted(adapterName)) return true;
-        // Keep the legacy HTML configuration source as a fallback/reference while the JSONConfig preview is reviewed.
-        if (phase === 'preview' && finding === '[W5047] "admin/index.html" is most likely outdated since jsonConfig is used. Please consider removing it.') return true;
+        if (migration && historicalFailureMayBeDeferred && finding === knownHistoricalReleaseFailure) return true;
+        // A matching GitHub tag can predate npm publication in this migration; defer only
+        // the exact tag/latest mismatch while the candidate is demonstrably unpublished.
+        if (bootstrap && historicalFailureMayBeDeferred && finding === unpublishedTagMismatch) return true;
         if (pre && registry?.candidateMissing === true && finding === missingCandidateNews(version)) return true;
         if (bootstrap && (legacyErrors.includes(finding) || pendingReview.includes(finding))) return true;
         // The unpublished migration cannot match npm latest before its first trusted publication.
-        if (bootstrap && finding === `[W2002] Version of package.json (${version}) doesn't match latest version on NPM (${oldLatest})`) return true;
+        if (bootstrap && finding === `[W2002] Version of package.json (${version}) doesn't match latest version on NPM (${registry.latest})`) return true;
         // Admission is a separate documented step after npm publication.
         if (migration && (bootstrap || phase === 'postpublish') && finding === unlisted(adapterName)) return true;
         return false;

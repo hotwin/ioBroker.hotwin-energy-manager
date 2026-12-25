@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.7.0-dev.1",
+        "version": "0.7.0",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -46,6 +46,32 @@
             "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
         },
         "news": {
+            "0.7.0": {
+                "de": "Erste Testversion der nativen JSONConfig-Admin-Oberfläche. Die Konfiguration übernimmt automatisch das Hell-/Dunkel-Theme des ioBroker Admin.",
+                "en": "First preview of the native JSONConfig Admin interface. The configuration automatically follows the ioBroker Admin light/dark theme.",
+                "ru": "Первая тестовая версия интерфейса администратора на базе JSONConfig. Настройки автоматически используют светлую или тёмную тему ioBroker Admin.",
+                "pt": "Primeira versão de teste da interface administrativa nativa JSONConfig. A configuração acompanha automaticamente o tema claro ou escuro do ioBroker Admin.",
+                "nl": "Eerste testversie van de native JSONConfig-beheerinterface. De configuratie volgt automatisch het lichte of donkere thema van ioBroker Admin.",
+                "fr": "Première version d’essai de l’interface d’administration native JSONConfig. La configuration suit automatiquement le thème clair ou sombre d’ioBroker Admin.",
+                "it": "Prima versione di prova dell’interfaccia di amministrazione nativa JSONConfig. La configurazione segue automaticamente il tema chiaro o scuro di ioBroker Admin.",
+                "es": "Primera versión de prueba de la interfaz de administración nativa JSONConfig. La configuración sigue automáticamente el tema claro u oscuro de ioBroker Admin.",
+                "pl": "Pierwsza wersja testowa natywnego interfejsu administracyjnego JSONConfig. Konfiguracja automatycznie dopasowuje się do jasnego lub ciemnego motywu ioBroker Admin.",
+                "uk": "Перша тестова версія вбудованого інтерфейсу адміністратора JSONConfig. Конфігурація автоматично використовує світлу або темну тему ioBroker Admin.",
+                "zh-cn": "原生 JSONConfig 管理界面的首个测试版本。配置界面会自动跟随 ioBroker Admin 的浅色或深色主题。"
+            },
+            "0.6.4": {
+                "de": "Korrekturen bei Verbrauchsberechnung, Zählerzuordnung, Tarifgrenzen und Verlaufsdaten, aktualisierte Laufzeitabhängigkeiten und bereinigtes Release-Paket.",
+                "en": "Fixes for consumption calculations, meter assignment, tariff boundaries and history data, updated runtime dependencies, and clean release package.",
+                "es": "Correcciones en cálculos de consumo, asignación de contadores, límites tarifarios e historial, dependencias actualizadas y paquete de lanzamiento limpio.",
+                "fr": "Corrections des calculs de consommation, de l’affectation des compteurs, des limites tarifaires et de l’historique, dépendances mises à jour et paquet propre.",
+                "it": "Correzioni ai calcoli dei consumi, assegnazione contatori, limiti tariffari e storico, dipendenze aggiornate e pacchetto di rilascio pulito.",
+                "nl": "Oplossingen voor verbruiksberekeningen, meter-toewijzing, tariefgrenzen en historie, bijgewerkte afhankelijkheden en schoon releasepakket.",
+                "pl": "Poprawki obliczania zużycia, przypisywania liczników, granic taryfowych i danych historycznych, zaktualizowane zależności i czysty pakiet wydania.",
+                "pt": "Correções nos cálculos de consumo, atribuição de contadores, limites tarifários e histórico, dependências atualizadas e pacote de lançamento limpo.",
+                "ru": "Исправления расчётов потребления, назначения счётчиков, тарифных границ и истории, обновлённые зависимости и чистый пакет релиза.",
+                "uk": "Виправлення розрахунків споживання, призначення лічильників, тарифних меж та історії, оновлені залежності й чистий пакет релізу.",
+                "zh-cn": "修复用电量计算、电表分配、电价边界与历史数据，更新运行时依赖并提供干净的发布包。"
+            },
             "0.6.1": {
                 "de": "Wählbare Verlaufsspeicherung, Zeitraumvergleiche und Korrekturen für Messwertabonnements, doppelte Aliase sowie Tages- und Tarifwechsel.",
                 "en": "Selectable history storage, period comparisons, and fixes for measurement subscriptions, duplicate aliases and day and tariff boundaries.",
@@ -71,19 +97,6 @@
                 "ru": "Настроен стандартный скрипт публикации ioBroker.",
                 "uk": "Налаштовано стандартний скрипт публікації ioBroker.",
                 "zh-cn": "配置了标准的 ioBroker 发布脚本。"
-            },
-            "0.7.0-dev.1": {
-                "de": "Erste Testversion der nativen JSONConfig-Admin-Oberfläche. Die Konfiguration übernimmt automatisch das Hell-/Dunkel-Theme des ioBroker Admin.",
-                "en": "First preview of the native JSONConfig Admin interface. The configuration automatically follows the ioBroker Admin light/dark theme.",
-                "ru": "Первая тестовая версия интерфейса администратора на базе JSONConfig. Настройки автоматически используют светлую или тёмную тему ioBroker Admin.",
-                "pt": "Primeira versão de teste da interface administrativa nativa JSONConfig. A configuração acompanha automaticamente o tema claro ou escuro do ioBroker Admin.",
-                "nl": "Eerste testversie van de native JSONConfig-beheerinterface. De configuratie volgt automatisch het lichte of donkere thema van ioBroker Admin.",
-                "fr": "Première version d’essai de l’interface d’administration native JSONConfig. La configuration suit automatiquement le thème clair ou sombre d’ioBroker Admin.",
-                "it": "Prima versione di prova dell’interfaccia di amministrazione nativa JSONConfig. La configurazione segue automaticamente il tema chiaro o scuro di ioBroker Admin.",
-                "es": "Primera versión de prueba de la interfaz de administración nativa JSONConfig. La configuración sigue automáticamente el tema claro u oscuro de ioBroker Admin.",
-                "pl": "Pierwsza wersja testowa natywnego interfejsu administracyjnego JSONConfig. Konfiguracja automatycznie dopasowuje się do jasnego lub ciemnego motywu ioBroker Admin.",
-                "uk": "Перша тестова версія вбудованого інтерфейсу адміністратора JSONConfig. Конфігурація автоматично використовує світлу або темну тему ioBroker Admin.",
-                "zh-cn": "原生 JSONConfig 管理界面的首个测试版本。配置界面会自动跟随 ioBroker Admin 的浅色或深色主题。"
             }
         },
         "adminTab": {
@@ -142,6 +155,7 @@
         "housePowerId": "",
         "houseEnergyId": "",
         "compareHousePower": false,
+        "householdPersons": 2,
         "autoShelly": true,
         "autoTuya": false,
         "autoZigbee": false,
@@ -155,6 +169,7 @@
         "contractStart": "",
         "provider": "",
         "tariffName": "",
+        "tariffHistory": [],
         "tariffFormula": "additive",
         "marketMarkupPercent": null,
         "energyMinGrossCt": null,

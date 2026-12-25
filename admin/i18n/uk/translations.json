@@ -84,5 +84,11 @@
   "autoDetectionNote": "Вимкніть марку, щоб приховати її пристрої й не враховувати їх, навіть якщо вони призначені вручну або через перелік електролічильників. Інші марки, перелік ioBroker та історія не зміняться.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "Осіб у домогосподарстві",
+  "householdPersonsHelp": "Використовується для порівняння домогосподарств на панелі (від 1 до 20 осіб).",
+  "tariffHistory": "Історія тарифів",
+  "tariffHistoryHelp": "Необов’язкові періоди (YYYY-MM-DD) для зміни тарифу, абонплати чи авансу.",
+  "tariffHistoryStart": "Діє з (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Діє до (необов’язк.)"
 }

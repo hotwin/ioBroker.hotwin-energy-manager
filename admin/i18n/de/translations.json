@@ -84,5 +84,11 @@
   "autoDetectionNote": "Ohne Haken werden die Geräte dieses Herstellers ausgeblendet und nicht mehr mitgerechnet, auch bei Einzelauswahl oder „Strommessung“. Andere Hersteller, die ioBroker-Aufzählung und bisherige Verläufe bleiben unverändert.",
   "meterStudioOpen": "Moderne Geräteansicht öffnen",
   "meterConnectionsTab": "Zuordnung & Namen",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "householdPersons": "Personen im Haushalt",
+  "householdPersonsHelp": "Wird für den Haushaltsvergleich im Dashboard verwendet (1 bis 20 Personen).",
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "tariffHistory": "Tarifhistorie (unterjährige Wechsel)",
+  "tariffHistoryHelp": "Optionale Zeiträume (YYYY-MM-DD) für unterjährige Tarif-, Grundpreis- oder Abschlagswechsel.",
+  "tariffHistoryStart": "Gültig ab (YYYY-MM-DD)",
+  "tariffHistoryEnd": "Gültig bis (optional)"
 }
