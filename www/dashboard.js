@@ -407,8 +407,12 @@ function renderStats() {
     ].filter(Boolean).join(' · ') : words.noHistory;
     const hours = period === 'today' || period === 'yesterday' ? hourlyPoints(through, now) : [];
     const points = hours.some(([, value]) => Number.isFinite(value))
-        ? hours
-        : days.map(([key, day]) => [key, day.kWh]);
+        ? hours.map(([label, value, time]) => {
+            const match = Number.isFinite(time) ? snapshot?.prices?.find(p => p.start_timestamp <= time && time < p.end_timestamp) : null;
+            const priceLabel = Number.isFinite(match?.tariffCt) ? format(match.tariffCt, 'ct', 1) : '';
+            return [label, value, priceLabel];
+        })
+        : days.map(([key, day]) => [key, day.kWh, day.pricedKWh > 0 ? format(day.costEUR, '€') : '']);
     const target = el('statsBars');
     if (!points.some(([, value]) => Number.isFinite(value))) {
         target.replaceChildren(node('p', words.noHistory));
@@ -417,16 +421,19 @@ function renderStats() {
 
     const max = Math.max(0.001, ...points.map(([, value]) => value ?? 0));
     const chart = node('ul', null, 'stats-columns');
-    for (const [label, value] of points) {
+    for (const [label, value, priceLabel] of points) {
         const item = node('li', null, 'stats-column');
         const measured = Number.isFinite(value);
+        const ratio = measured ? value / max : 0;
         const description = measured ? format(value, 'kWh', 3) : words.missingMeasurement;
         const track = node('div', null, 'stats-track');
         const bar = node('span', null, 'stats-column-fill');
-        bar.style.height = measured ? (value / max * 100) + '%' : '0%';
+        bar.style.height = measured ? (ratio * 100) + '%' : '0%';
+        if (measured) bar.dataset.level = ratio >= 0.75 ? 'high' : ratio >= 0.45 ? 'mid' : 'low';
         track.append(bar);
-        item.append(node('small', measured ? format(value, '', 3).trim() : '–'), track, node('small', label));
-        item.title = label + ' · ' + description;
+        const priceEl = node('small', priceLabel || '–', 'stats-price');
+        item.append(node('small', measured ? format(value, '', 3).trim() : '–'), track, node('small', label), priceEl);
+        item.title = [label, description, priceLabel].filter(Boolean).join(' · ');
         item.setAttribute('aria-label', item.title);
         chart.append(item);
     }
@@ -615,7 +622,7 @@ function hourlyPoints(hourDay, now) {
     });
     return Array.from({ length: 28 }, (_, index) => utcMidday + (index - 14) * hourMs)
         .filter(time => time <= now && dayKey(time) === hourDay)
-        .map(time => [formatHour.format(time), snapshot?.hourly?.[time]]);
+        .map(time => [formatHour.format(time), snapshot?.hourly?.[time], time]);
 }
 
 function renderOverviewCharts() {
