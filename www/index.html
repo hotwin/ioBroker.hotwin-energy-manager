@@ -65,8 +65,79 @@ th:first-child,th:last-child{border-radius:0}
 @media(max-width:760px){.sidebar{width:auto;padding:10px 12px;background:var(--sidebar)}.brand{padding:0 5px 9px}#navigation a{border-radius:3px}.workspace{margin-left:0}.topbar{min-height:52px;padding:8px 13px}.page-content{padding:13px 12px 24px}}
 @media(max-width:560px){.summary-grid,.chart-grid{grid-template-columns:1fr}.summary-panel{min-height:95px}.surface{padding:11px}.overview-hero{padding:12px}.overview-hero h2{font-size:18px}}
 
+
+/* Grafana-style dashboard layout — real adapter data, existing render targets */
+:root{color-scheme:dark;--bg:#111217;--panel:#181b1f;--panel-2:#202329;--ink:#e6e8eb;--muted:#a1a6b0;--line:#30343b;--accent:#5794f2;--accent-2:#73a5f5;--accent-soft:#1d2b40;--blue:#5794f2;--blue-soft:#1d2b40;--green:#73bf69;--amber:#ff9830;--red:#f2495c;--shadow:none;--shadow-hover:0 0 0 1px #5794f255;--sidebar:#111217;--sidebar-2:#111217;--sidebar-ink:#e6e8eb;--sidebar-muted:#a1a6b0;--radius:3px}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f5f5;--panel:#fff;--panel-2:#f7f8f8;--ink:#202226;--muted:#6e737c;--line:#dfe2e6;--accent:#2568c9;--accent-2:#1d5eae;--accent-soft:#eaf1fb;--blue:#2568c9;--blue-soft:#eaf1fb;--green:#378b45;--amber:#b86b16;--red:#c63848;--shadow:none;--shadow-hover:0 0 0 1px #2568c955;--sidebar:#202226;--sidebar-2:#202226;--sidebar-ink:#f3f4f5;--sidebar-muted:#aeb3bb}
+html,body{background:var(--bg);font:13px/1.45 Inter,Roboto,Arial,sans-serif;letter-spacing:0}
+.sidebar{width:218px;padding:17px 10px 12px;background:var(--sidebar);border-right:1px solid var(--line);box-shadow:none}
+.brand{padding:0 9px 24px}.brand-icon{width:34px;height:34px;flex-basis:34px;border-radius:4px;box-shadow:none}.brand-icon img{width:25px;height:25px}
+.brand-copy strong{font-size:14px;letter-spacing:0}.brand-copy small{font-size:9px;letter-spacing:.1em}
+.sidebar-caption{padding:0 11px 8px;font-size:9px;letter-spacing:.12em;color:var(--muted)}
+#navigation{gap:2px}#navigation a{min-height:36px;padding:0 10px;border-radius:3px;font-size:12px;font-weight:550;color:var(--sidebar-muted)}
+#navigation a[aria-current]{background:#252a32;border-color:transparent;color:var(--sidebar-ink);box-shadow:inset 2px 0 var(--accent)}
+#navigation a[aria-current]::before{color:var(--accent)}
+#subnavigation{gap:1px;margin:5px 0 14px 22px;padding-left:9px;border-color:var(--line)}
+#subnavigation a{padding:6px 8px;border-radius:2px;font-size:11px}
+.sidebar-foot{padding:12px 9px 2px;border-color:var(--line)}.sidebar-foot-label{font-size:9px;color:var(--muted)}
+.workspace{margin-left:218px}.topbar{min-height:56px;padding:8px 22px;background:var(--panel);border-bottom:1px solid var(--line);backdrop-filter:none}
+.eyebrow{margin:0;color:var(--muted);font-size:9px;letter-spacing:.11em;font-weight:650}
+.topbar h1{font-size:16px;letter-spacing:0;font-weight:600}.topbar-subtitle{font-size:11px;color:var(--muted)}
+.language-choice{border-radius:3px;background:var(--panel-2)}.language-choice button{border-radius:2px;font-size:10px}
+.github-button{min-height:30px;padding:5px 10px;border-radius:3px;background:var(--panel-2);font-size:11px}
+.page-content{width:100%;max-width:1800px;padding:18px 22px 30px}
+.page-content>section[data-page]{animation:none}
+section[data-page]>h2{margin:0 0 5px;font-size:22px;font-weight:600;letter-spacing:0}
+.note{font-size:11px}
+.dashboard-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 15px}
+.dashboard-heading h2{margin:3px 0 2px;font-size:21px;font-weight:600;letter-spacing:0}
+.dashboard-heading p{margin:0;color:var(--muted);font-size:11px}
+.dashboard-kicker,.panel-kicker{display:block;color:var(--muted);font-size:9px;font-weight:650;letter-spacing:.1em;text-transform:uppercase}
+.dashboard-heading-side{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:3px;color:var(--muted);font-size:9px;letter-spacing:.06em}
+.dashboard-live-indicator{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 15%,transparent)}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:9px}
+.panel,.surface,article{min-width:0;border:1px solid var(--line);border-radius:3px;background:var(--panel);box-shadow:none}
+.panel{padding:13px 14px}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.panel-heading h2{margin:2px 0 0;font-size:13px;font-weight:600;letter-spacing:0}
+.panel-heading label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.panel-kicker{font-size:8px;letter-spacing:.09em}
+.summary-panel{min-height:104px;padding:12px 13px}.summary-panel::after{display:none}
+.summary-panel h3{margin:0 0 9px;font-size:9px;letter-spacing:.08em;font-weight:600;color:var(--muted)}
+.summary-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px}
+.summary-metric{min-width:0}.tile-label{font-size:10px;color:var(--muted)}
+.tile-value{margin-top:3px;font-size:21px;font-weight:600;letter-spacing:0}.tile-unit{font-size:.58em;color:var(--muted)}
+.summary-note{margin-top:7px;font-size:10px;color:var(--muted)}
+.dashboard-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px;margin:9px 0}
+.panel-flow{grid-column:span 12;min-height:235px}.panel-chart{grid-column:span 6;min-height:205px}
+#flowChart{min-height:145px}.flow-surface{padding:8px;border:1px solid var(--line);border-radius:2px;background:var(--panel-2)}
+.flow-surface canvas{display:block;width:100%;min-width:560px}
+.chart-grid{gap:9px;margin-top:9px}.chart-grid>.surface{min-height:185px}
+.stats-columns{gap:5px}.stats-column{font-size:10px}.stats-column-fill{border-radius:1px;background:var(--accent)}
+.price-panel{margin-top:9px}.price-legend{display:flex;gap:8px 16px;margin:0 0 8px}
+.price-key{width:15px;height:3px;border-radius:0}
+#priceChart{display:block;width:100%;max-height:230px}
+.solar-panel,.insight-panel{margin:0 0 9px}.solar-panel .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#solarSection{background:var(--panel);border-color:var(--line)}
+#energyInsights{display:grid;gap:5px;border-left:2px solid var(--amber)}
+#energyInsights p{margin:0;color:var(--muted);font-size:11px}
+article{display:flex;flex-direction:column;gap:6px;padding:12px;transition:border-color .15s ease}
+article:hover{transform:none;box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+article p{margin:0;color:var(--muted);font-size:10px;font-weight:550;letter-spacing:0}
+article .value{font-size:20px;font-weight:600;letter-spacing:0}
+article small{font-size:10px;color:var(--muted)}
+.grid{gap:9px}
+select,input{min-height:30px;padding:5px 8px;border:1px solid var(--line);border-radius:3px;background:var(--panel-2);font-size:11px}
+.scroll{border-radius:2px}table{font-size:11px}th{padding:9px 10px;background:var(--panel-2);font-size:9px;letter-spacing:.05em}td{padding:10px;border-color:var(--line)}th:first-child,th:last-child{border-radius:0}
+#deviceGroups{gap:9px}.device-group>summary{gap:6px 10px}
+.room-grid{gap:9px}.room-card{padding:13px}.room-icon{border-radius:3px;background:var(--accent-soft)}
+.contract-fields{gap:9px}.project-footer{margin-top:18px;padding:13px 0;border-color:var(--line)}
+#costBudgetStatus{border-radius:2px;background:var(--panel-2)}
+@media(max-width:1100px){.sidebar{width:200px}.workspace{margin-left:200px}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.sidebar{width:auto;padding:10px 12px;background:var(--sidebar)}.brand{padding:0 5px 9px}#navigation a{border-radius:3px}.workspace{margin-left:0}.topbar{min-height:52px;padding:8px 13px}.page-content{padding:13px 12px 24px}.dashboard-heading{align-items:flex-start}.dashboard-heading-side{display:none}}
+@media(max-width:560px){.dashboard-kpis{grid-template-columns:1fr}.panel-chart{grid-column:span 12}.panel{padding:11px}.dashboard-heading h2{font-size:18px}.summary-panel{min-height:90px}}
+
 </style>
-<script defer src="dashboard.js?v=0.7.0-grafana.1"></script>
+<script defer src="dashboard.js?v=0.7.0-grafana.2"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -75,7 +146,7 @@ th:first-child,th:last-child{border-radius:0}
     <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="30" height="30"></span>
     <div class="brand-copy"><strong>Energy Manager</strong><small>Böttcher Services</small></div>
   </div>
-  <div class="sidebar-caption">Workspace</div>
+  <div class="sidebar-caption">MONITORING</div>
   <nav id="navigation" aria-label="Dashboard"></nav>
   <nav id="subnavigation" aria-label="Bereich" hidden></nav>
   <div class="sidebar-spacer"></div>
@@ -88,7 +159,7 @@ th:first-child,th:last-child{border-radius:0}
 <div class="workspace">
   <header class="topbar">
     <div class="topbar-title">
-      <span class="eyebrow">ENERGY INTELLIGENCE</span>
+      <span class="eyebrow">BÖTTCHER SERVICES / ENERGY MANAGER</span>
       <h1>Energy Manager</h1>
       <p class="topbar-subtitle" data-text="headerSubtitle">Energy monitoring &amp; electricity costs</p>
     </div>
@@ -101,19 +172,30 @@ th:first-child,th:last-child{border-radius:0}
     </div>
   </header>
   <main class="page-content">
-<section id="overview" data-page>
-        <div class="overview-hero"><div class="hero-copy"><p class="hero-kicker">BÖTTCHER SERVICES · ENERGY INTELLIGENCE</p><h2 data-text="overview"></h2><p data-text="headerSubtitle"></p></div><div class="hero-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M35 5 15 34h14l-2 25 22-33H35l0-21Z" stroke="white" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 16h10M4 27h7M48 10h8" stroke="#8DE4D0" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
-        <div class="summary-grid">
-            <section id="meterSummary" class="surface summary-panel" hidden>
+<section id="overview" data-page class="dashboard-page">
+        <div class="dashboard-heading">
+            <div>
+                <span class="dashboard-kicker">DASHBOARD / OVERVIEW</span>
+                <h2 data-text="overview"></h2>
+                <p data-text="headerSubtitle"></p>
+            </div>
+            <div class="dashboard-heading-side">
+                <span class="dashboard-live-indicator"></span>
+                <span>ENERGY MONITORING</span>
+            </div>
+        </div>
+
+        <div class="dashboard-kpis">
+            <section id="meterSummary" class="surface summary-panel kpi-panel" hidden>
                 <h3 data-text="houseMeter"></h3>
                 <div id="meterMetrics" class="summary-metrics"></div>
                 <small id="meterStatus" class="summary-note" hidden></small>
             </section>
-            <section class="surface summary-panel">
+            <section class="surface summary-panel kpi-panel">
                 <h3 data-text="measuredDevices"></h3>
                 <div id="deviceMetrics" class="summary-metrics"></div>
             </section>
-            <section class="surface summary-panel">
+            <section class="surface summary-panel kpi-panel">
                 <h3 data-text="prices"></h3>
                 <div id="priceMetrics" class="summary-metrics"></div>
                 <small id="priceValidity" class="summary-note"></small>
@@ -125,29 +207,41 @@ th:first-child,th:last-child{border-radius:0}
                 </details>
             </section>
         </div>
-        <section id="solarSection" class="surface overview-chart" hidden>
-            <h2 data-text="solarHeading"></h2>
+
+        <section id="solarSection" class="surface panel solar-panel" hidden>
+            <div class="panel-heading"><div><span class="panel-kicker">SOLAR &amp; STORAGE</span><h2 data-text="solarHeading"></h2></div></div>
             <div id="solarCards" class="grid"></div>
         </section>
-        <div id="energyInsights" class="surface overview-chart" hidden>
-            <h2 data-text="insightsTitle"></h2>
+
+        <div id="energyInsights" class="surface panel insight-panel" hidden>
+            <div class="panel-heading"><div><span class="panel-kicker">ANALYSIS</span><h2 data-text="insightsTitle"></h2></div></div>
             <p id="insightsComparison"></p>
             <p id="insightsPrice"></p>
             <p id="insightsTwoHours"></p>
         </div>
-        <div class="surface overview-chart">
-            <div class="stats-header">
-                <h2 data-text="energyFlow"></h2>
-                <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
-            </div>
-            <div id="flowChart"></div>
+
+        <div class="dashboard-grid dashboard-grid-main">
+            <section class="surface panel panel-flow">
+                <div class="panel-heading">
+                    <div><span class="panel-kicker">ENERGY DISTRIBUTION</span><h2 data-text="energyFlow"></h2></div>
+                    <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
+                </div>
+                <div id="flowChart"></div>
+            </section>
+
+            <section class="surface panel panel-chart">
+                <div class="panel-heading"><div><span class="panel-kicker">CONSUMPTION</span><h2 data-text="hourlyUsage"></h2></div></div>
+                <div id="hourChart"></div>
+            </section>
+
+            <section class="surface panel panel-chart">
+                <div class="panel-heading"><div><span class="panel-kicker">COST OVERVIEW</span><h2 data-text="weeklyCosts"></h2></div></div>
+                <div id="costChart"></div>
+            </section>
         </div>
-        <div class="chart-grid">
-            <div class="surface"><h2 data-text="hourlyUsage"></h2><div id="hourChart"></div></div>
-            <div class="surface"><h2 data-text="weeklyCosts"></h2><div id="costChart"></div></div>
-        </div>
-        <div class="surface overview-chart">
-            <h2 data-text="priceHistory"></h2>
+
+        <section class="surface panel price-panel">
+            <div class="panel-heading"><div><span class="panel-kicker">MARKET DATA</span><h2 data-text="priceHistory"></h2></div></div>
             <p class="note price-legend">
                 <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
                 <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
@@ -155,7 +249,7 @@ th:first-child,th:last-child{border-radius:0}
             </p>
             <canvas id="priceChart" width="900" height="220" role="img"></canvas>
             <p id="priceHistoryStatus" class="note"></p>
-        </div>
+        </section>
     </section>
     <section id="devices" data-page hidden>
         <h2 data-text="devices"></h2><p class="note" data-text="deviceHint"></p>
