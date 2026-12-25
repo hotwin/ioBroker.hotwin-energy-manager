@@ -3,69 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060911">
+<meta name="theme-color" content="#09090b">
 <title>Energy Manager</title>
 <style>
 :root {
   color-scheme: light;
-  --bg: #f1f5f9;
+  --bg: #f4f4f6;
   --panel: #ffffff;
-  --panel-2: #f8fafc;
-  --panel-hover: #f1f5f9;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --accent: #0891b2;
-  --accent-2: #0e7490;
-  --accent-soft: rgba(8, 145, 178, 0.12);
-  --accent-glow: rgba(8, 145, 178, 0.18);
-  --blue: #0284c7;
-  --blue-soft: rgba(2, 132, 199, 0.12);
+  --panel-2: #fafafa;
+  --panel-hover: #f4f4f5;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --accent: #ea580c;
+  --accent-2: #c2410c;
+  --accent-soft: rgba(234, 88, 12, 0.12);
+  --accent-glow: rgba(234, 88, 12, 0.18);
+  --indigo: #4f46e5;
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.12);
   --green: #16a34a;
   --green-soft: rgba(22, 163, 74, 0.12);
-  --purple: #9333ea;
   --amber: #d97706;
   --amber-soft: rgba(217, 119, 6, 0.12);
   --red: #dc2626;
   --red-soft: rgba(220, 38, 38, 0.12);
-  --chart-blue: #06b6d4;
+  --chart-blue: #2563eb;
   --chart-green: #16a34a;
-  --header-bg: rgba(255, 255, 255, 0.9);
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
-  --shadow-hover: 0 6px 20px rgba(8, 145, 178, 0.12);
-  --radius: 12px;
-  --radius-sm: 8px;
+  --header-bg: rgba(255, 255, 255, 0.88);
+  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.04);
+  --shadow-hover: 0 4px 16px rgba(24, 24, 27, 0.08);
+  --radius: 14px;
+  --radius-sm: 10px;
 }
 
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #060911;
-  --panel: #0e1422;
-  --panel-2: #131c2e;
-  --panel-hover: #182338;
-  --ink: #f1f5f9;
-  --muted: #7c8da6;
-  --line: rgba(148, 163, 184, 0.12);
-  --line-strong: rgba(148, 163, 184, 0.24);
-  --accent: #22d3ee;
-  --accent-2: #67e8f9;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --accent-glow: rgba(34, 211, 238, 0.18);
-  --blue: #38bdf8;
-  --blue-soft: rgba(56, 189, 248, 0.14);
+  --bg: #09090b;
+  --panel: #111115;
+  --panel-2: #16161b;
+  --panel-hover: #1c1c22;
+  --ink: #fafafa;
+  --muted: #8a8f98;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --accent: #f59e0b;
+  --accent-2: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-glow: rgba(245, 158, 11, 0.2);
+  --indigo: #6366f1;
+  --blue: #3b82f6;
+  --blue-soft: rgba(59, 130, 246, 0.14);
   --green: #22c55e;
   --green-soft: rgba(34, 197, 94, 0.13);
-  --purple: #c084fc;
   --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.13);
-  --red: #fb7185;
-  --red-soft: rgba(251, 113, 133, 0.13);
-  --chart-blue: #22d3ee;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --red: #ef4444;
+  --red-soft: rgba(239, 68, 68, 0.14);
+  --chart-blue: #3b82f6;
   --chart-green: #22c55e;
-  --header-bg: rgba(6, 9, 17, 0.9);
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-  --shadow-hover: 0 0 0 1px rgba(34, 211, 238, 0.35), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --header-bg: rgba(9, 9, 11, 0.9);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
 * {
@@ -82,7 +82,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 13px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 13px/1.48 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -131,7 +131,7 @@ a:hover {
 .top-header-inner {
   width: min(100%, 1680px);
   margin: 0 auto;
-  padding: 0 clamp(12px, 2vw, 24px);
+  padding: 0 clamp(14px, 2.2vw, 28px);
 }
 
 .topbar {
@@ -139,8 +139,8 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
-  padding: 7px 0;
+  min-height: 54px;
+  padding: 8px 0;
 }
 
 .brand {
@@ -157,9 +157,8 @@ a:hover {
   height: 34px;
   flex: 0 0 34px;
   border-radius: 9px;
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(192, 132, 252, 0.22));
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(245, 158, 11, 0.18));
+  border: 1px solid rgba(245, 158, 11, 0.28);
 }
 
 .brand-icon img {
@@ -181,21 +180,25 @@ a:hover {
 
 .brand-copy h1 {
   margin: 0;
-  font-size: 15.5px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
 .brand-badge {
   padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
   font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+:root[data-theme=light] .brand-badge {
+  color: #dc2626;
 }
 
 .topbar-subtitle {
@@ -217,7 +220,7 @@ a:hover {
   align-items: center;
   gap: 8px;
   min-height: 30px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--panel);
@@ -290,8 +293,9 @@ a:hover {
 }
 
 .language-choice button[aria-pressed=true] {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
 }
 
 .github-button {
@@ -311,7 +315,7 @@ a:hover {
 }
 
 .github-button:hover {
-  border-color: var(--accent);
+  border-color: var(--line-strong);
   background: var(--panel-2);
   text-decoration: none;
 }
@@ -329,7 +333,8 @@ a:hover {
 #navigation {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+  padding: 5px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -345,13 +350,14 @@ a:hover {
   align-items: center;
   gap: 7px;
   flex: 0 0 auto;
-  min-height: 38px;
+  min-height: 34px;
   padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
 #navigation a::before {
@@ -368,35 +374,41 @@ a:hover {
 
 #navigation a:hover {
   color: var(--ink);
+  background: var(--panel-2);
   text-decoration: none;
 }
 
 #navigation a[aria-current] {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(245, 158, 11, 0.06));
+  border-color: rgba(239, 68, 68, 0.25);
+  color: var(--ink);
 }
 
 #navigation a[aria-current]::before {
-  color: var(--accent);
+  color: #f87171;
   opacity: 1;
+}
+
+:root[data-theme=light] #navigation a[aria-current]::before {
+  color: #dc2626;
 }
 
 #subnavigation {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 0;
+  padding: 5px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 #subnavigation a {
   flex: 0 0 auto;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 
@@ -407,9 +419,9 @@ a:hover {
 }
 
 #subnavigation a[aria-current] {
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  color: var(--accent);
+  background: var(--panel-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 /* Main Workspace */
@@ -421,7 +433,7 @@ a:hover {
 .page-content {
   width: min(100%, 1680px);
   margin: 0 auto;
-  padding: 14px clamp(12px, 2vw, 24px) 28px;
+  padding: 16px clamp(14px, 2.2vw, 28px) 32px;
 }
 
 .page-content > section[data-page] {
@@ -435,7 +447,7 @@ a:hover {
 
 section[data-page] > h2 {
   margin: 0 0 6px;
-  font-size: clamp(19px, 1.9vw, 23px);
+  font-size: clamp(20px, 2vw, 24px);
   font-weight: 750;
   letter-spacing: -0.025em;
 }
@@ -455,20 +467,20 @@ p, h1, h2, h3 {
   line-height: 1.5;
 }
 
-/* Overview EMS Bento Grid (matches reference screenshot) */
+/* Overview Heading */
 .dashboard-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 
 .dashboard-heading h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 750;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .dashboard-heading p {
@@ -477,74 +489,124 @@ p, h1, h2, h3 {
   font-size: 11.5px;
 }
 
-.dashboard-kicker,
-.panel-kicker {
-  display: none;
-}
-
 .dashboard-heading-side {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
+  gap: 7px;
+  padding: 5px 12px;
+  border: 1px solid rgba(34, 197, 94, 0.25);
   border-radius: 999px;
-  background: var(--panel);
+  background: rgba(34, 197, 94, 0.08);
   color: var(--green);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 600;
 }
 
-.ems-bento {
+/* PEAK.Flex Bento Grid */
+.peak-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.peak-mid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 12px;
+  margin-bottom: 12px;
   align-items: stretch;
 }
 
-.ems-left-col {
-  grid-column: span 6;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-content: start;
-}
-
-.ems-left-col > .span-2 {
-  grid-column: 1 / -1;
-}
-
-.ems-right-col {
-  grid-column: span 6;
+.peak-flow-col {
+  grid-column: span 7;
   display: flex;
   flex-direction: column;
 }
 
-.ems-bottom-row {
+.peak-side-col {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.peak-flow-col:only-child {
   grid-column: 1 / -1;
+}
+
+.peak-bottom {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
 }
 
-/* Cards & Surfaces */
+/* Cards & Subtle Colored Radial Glows */
 .surface,
 .panel,
 article {
   min-width: 0;
-  padding: 14px 16px;
+  padding: 15px 17px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
 }
 
+.summary-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#meterSummary {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(99, 102, 241, 0.14), transparent 72%),
+    var(--panel);
+}
+
+#devicesSummaryPanel {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 72%),
+    var(--panel);
+}
+
+#priceSummaryPanel {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(34, 197, 94, 0.13), transparent 72%),
+    var(--panel);
+}
+
+#solarSection {
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(245, 158, 11, 0.13), transparent 72%),
+    var(--panel);
+}
+
+#energyInsights {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  background:
+    radial-gradient(ellipse 80% 70% at 15% 0%, rgba(99, 102, 241, 0.12), transparent 65%),
+    var(--panel);
+}
+
+.panel-flow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 60%, rgba(245, 158, 11, 0.08), transparent 70%),
+    var(--panel);
+}
+
 .surface h2,
 .panel-heading h2 {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
@@ -584,7 +646,7 @@ article {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
   gap: 10px;
 }
 
@@ -599,7 +661,7 @@ article {
 }
 
 article:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-color: var(--line-strong);
   box-shadow: var(--shadow-hover);
 }
 
@@ -613,9 +675,9 @@ article p {
 article .value {
   margin-top: auto;
   color: var(--ink);
-  font-size: clamp(19px, 1.7vw, 23px);
+  font-size: clamp(20px, 1.8vw, 24px);
   font-weight: 750;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -625,43 +687,30 @@ article small {
   font-size: 10.5px;
 }
 
-/* KPI Summary Cards */
-.summary-panel {
-  position: relative;
-  overflow: hidden;
-}
-
+/* Summary KPI Header & Tiles */
 .summary-panel h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .summary-panel h3::after {
-  content: "LIVE";
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--green-soft);
-  color: var(--green);
+  content: "●";
+  color: var(--blue);
   font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 0.08em;
 }
 
-#priceSummaryPanel h3::after {
-  content: "TARIFF";
-  background: var(--amber-soft);
-  color: var(--amber);
-}
+#meterSummary h3::after { color: var(--indigo); }
+#priceSummaryPanel h3::after { color: var(--green); }
 
 .summary-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .summary-metric {
@@ -669,16 +718,22 @@ article small {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  padding: 10px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--panel-2);
+  background: rgba(255, 255, 255, 0.025);
   color: var(--ink);
   text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+:root[data-theme=light] .summary-metric {
+  background: var(--panel-2);
 }
 
 .summary-metric:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-color: var(--line-strong);
+  background: var(--panel-hover);
   text-decoration: none;
 }
 
@@ -686,80 +741,49 @@ article small {
   display: block;
   color: var(--muted);
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 550;
 }
 
 .tile-value {
   display: block;
-  margin-top: 5px;
-  color: var(--accent);
-  font-size: clamp(18px, 1.6vw, 22px);
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: clamp(21px, 1.9vw, 26px);
   font-weight: 750;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-#priceSummaryPanel .tile-value {
-  color: var(--green);
-}
-
 .tile-unit {
-  font-size: 0.6em;
-  font-weight: 600;
+  font-size: 0.56em;
+  font-weight: 550;
   letter-spacing: 0;
   color: var(--muted);
 }
 
 .summary-note {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10.5px;
-}
-
-/* Solar & Insights Banner */
-#solarSection {
-  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
-  background:
-    radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.08), transparent 55%),
-    var(--panel);
-}
-
-#solarSection .grid {
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-}
-
-#energyInsights {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 4px;
-  border-color: color-mix(in srgb, var(--green) 38%, var(--line));
-  background: linear-gradient(90deg, var(--green-soft), var(--panel) 60%);
+  font-size: 11px;
 }
 
 #energyInsights p {
   margin: 0;
-  color: var(--ink);
+  color: var(--muted);
   font-size: 11.5px;
 }
 
-/* Right Column: Energy Network / Flow */
-.panel-flow {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(circle at 50% 52%, rgba(34, 211, 238, 0.09), transparent 62%),
-    var(--panel);
-}
-
+/* Flow & Bottom Charts */
 #flowChart {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 220px;
+  min-height: 200px;
 }
 
 .flow-surface {
@@ -776,18 +800,17 @@ article small {
   min-width: 480px;
 }
 
-/* Bottom 3-Column Charts (Compact Uniform Height) */
 .panel-chart,
 .price-panel {
   display: flex;
   flex-direction: column;
-  min-height: 235px;
+  min-height: 230px;
 }
 
 #hourChart,
 #costChart {
   flex: 1;
-  max-height: 185px;
+  max-height: 180px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -889,8 +912,8 @@ article small {
 .stats-column-fill {
   width: 58%;
   max-width: 2.3rem;
-  border-radius: 5px 5px 0 0;
-  background: linear-gradient(180deg, var(--accent) 0%, var(--purple) 100%);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--amber) 0%, #ea580c 100%);
 }
 
 .stats-column strong {
@@ -902,7 +925,7 @@ progress {
   width: 100%;
   height: 7px;
   border-radius: 999px;
-  accent-color: var(--accent);
+  accent-color: var(--amber);
 }
 
 /* Inputs & Selects */
@@ -912,7 +935,7 @@ input {
   max-width: 100%;
   padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--panel-2);
   color: var(--ink);
   font-size: 12px;
@@ -1041,7 +1064,7 @@ td:first-child {
 }
 
 .device-group-reading {
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1114,7 +1137,7 @@ td:first-child {
 }
 
 .room-power .value {
-  color: var(--accent);
+  color: var(--ink);
   font-size: 25px;
   line-height: 1.1;
   font-weight: 750;
@@ -1275,8 +1298,8 @@ td:first-child {
 
 #costExport {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--accent), var(--blue));
-  color: #060911;
+  background: var(--accent);
+  color: #09090b;
   font-weight: 700;
 }
 
@@ -1291,7 +1314,7 @@ td:first-child {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 20px;
+  margin-top: 22px;
   padding: 14px 2px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -1322,14 +1345,14 @@ td:first-child {
 
 /* Responsive Breakpoints */
 @media (max-width: 1100px) {
-  .ems-left-col,
-  .ems-right-col {
+  .peak-flow-col,
+  .peak-side-col {
     grid-column: 1 / -1;
   }
-  .ems-bottom-row {
+  .peak-bottom {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ems-bottom-row > :last-child {
+  .peak-bottom > :last-child {
     grid-column: 1 / -1;
   }
 }
@@ -1351,10 +1374,7 @@ td:first-child {
     width: 100%;
     justify-content: space-between;
   }
-  .ems-left-col {
-    grid-template-columns: 1fr;
-  }
-  .ems-bottom-row {
+  .peak-bottom {
     grid-template-columns: 1fr;
   }
   .page-content {
@@ -1392,7 +1412,7 @@ td:first-child {
   }
 }
 </style>
-<script defer src="dashboard.js?v=0.7.0-modern.4"></script>
+<script defer src="dashboard.js?v=0.7.0-modern.5"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -1435,35 +1455,47 @@ td:first-child {
           <h2 data-text="overview"></h2>
           <p data-text="headerSubtitle"></p>
         </div>
-        <div class="dashboard-heading-side"><span>● EMS LIVE</span></div>
+        <div class="dashboard-heading-side"><span>● Live</span></div>
       </div>
 
-      <div class="ems-bento">
-        <div class="ems-left-col">
-          <section id="meterSummary" class="surface summary-panel span-2" hidden>
-            <h3 data-text="houseMeter"></h3>
-            <div id="meterMetrics" class="summary-metrics"></div>
-            <small id="meterStatus" class="summary-note" hidden></small>
-          </section>
+      <div class="peak-kpis">
+        <section id="meterSummary" class="surface summary-panel" hidden>
+          <h3 data-text="houseMeter"></h3>
+          <div id="meterMetrics" class="summary-metrics"></div>
+          <small id="meterStatus" class="summary-note" hidden></small>
+        </section>
 
-          <section class="surface summary-panel span-2">
-            <h3 data-text="measuredDevices"></h3>
-            <div id="deviceMetrics" class="summary-metrics"></div>
-          </section>
+        <section id="devicesSummaryPanel" class="surface summary-panel">
+          <h3 data-text="measuredDevices"></h3>
+          <div id="deviceMetrics" class="summary-metrics"></div>
+        </section>
 
-          <section id="priceSummaryPanel" class="surface summary-panel span-2">
-            <h3 data-text="prices"></h3>
-            <div id="priceMetrics" class="summary-metrics"></div>
-            <small id="priceValidity" class="summary-note"></small>
-            <small id="summaryTariffStatus" class="summary-note" hidden></small>
-            <small id="marketSourceStatus" class="summary-note" hidden></small>
-            <details id="tariffBreakdown" hidden>
-              <summary><span data-text="tariffBreakdown"></span> <small>(ct/kWh)</small></summary>
-              <dl id="tariffBreakdownMetrics" class="tariff-breakdown"></dl>
-            </details>
-          </section>
+        <section id="priceSummaryPanel" class="surface summary-panel">
+          <h3 data-text="prices"></h3>
+          <div id="priceMetrics" class="summary-metrics"></div>
+          <small id="priceValidity" class="summary-note"></small>
+          <small id="summaryTariffStatus" class="summary-note" hidden></small>
+          <small id="marketSourceStatus" class="summary-note" hidden></small>
+          <details id="tariffBreakdown" hidden>
+            <summary><span data-text="tariffBreakdown"></span> <small>(ct/kWh)</small></summary>
+            <dl id="tariffBreakdownMetrics" class="tariff-breakdown"></dl>
+          </details>
+        </section>
+      </div>
 
-          <section id="solarSection" class="surface panel solar-panel span-2" hidden>
+      <div class="peak-mid">
+        <div class="peak-flow-col">
+          <section class="surface panel panel-flow">
+            <div class="panel-heading">
+              <h2 data-text="energyFlow"></h2>
+              <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
+            </div>
+            <div id="flowChart"></div>
+          </section>
+        </div>
+
+        <div class="peak-side-col">
+          <section id="solarSection" class="surface panel" hidden>
             <div class="panel-heading">
               <h2 data-text="solarHeading"></h2>
               <span class="panel-sub">PV &amp; Storage</span>
@@ -1471,60 +1503,47 @@ td:first-child {
             <div id="solarCards" class="grid"></div>
           </section>
 
-          <div id="energyInsights" class="surface panel insight-panel span-2" hidden>
+          <div id="energyInsights" class="surface panel" hidden>
             <div class="panel-heading">
               <h2 data-text="insightsTitle"></h2>
-              <span class="panel-sub">Analysis</span>
+              <span class="panel-sub">Live Status</span>
             </div>
             <p id="insightsComparison"></p>
             <p id="insightsPrice"></p>
             <p id="insightsTwoHours"></p>
           </div>
         </div>
+      </div>
 
-        <div class="ems-right-col">
-          <section class="surface panel panel-flow">
-            <div class="panel-heading">
-              <div>
-                <h2 data-text="energyFlow"></h2>
-                <span class="panel-sub">Live energy topology</span>
-              </div>
-              <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
-            </div>
-            <div id="flowChart"></div>
-          </section>
-        </div>
+      <div class="peak-bottom">
+        <section class="surface panel panel-chart">
+          <div class="panel-heading">
+            <h2 data-text="hourlyUsage"></h2>
+            <span class="panel-sub">Today</span>
+          </div>
+          <div id="hourChart"></div>
+        </section>
 
-        <div class="ems-bottom-row">
-          <section class="surface panel panel-chart">
-            <div class="panel-heading">
-              <h2 data-text="hourlyUsage"></h2>
-              <span class="panel-sub">Today</span>
-            </div>
-            <div id="hourChart"></div>
-          </section>
+        <section class="surface panel panel-chart">
+          <div class="panel-heading">
+            <h2 data-text="weeklyCosts"></h2>
+            <span class="panel-sub">7 Days</span>
+          </div>
+          <div id="costChart"></div>
+        </section>
 
-          <section class="surface panel panel-chart">
-            <div class="panel-heading">
-              <h2 data-text="weeklyCosts"></h2>
-              <span class="panel-sub">7 Days</span>
-            </div>
-            <div id="costChart"></div>
-          </section>
-
-          <section class="surface panel price-panel">
-            <div class="panel-heading">
-              <h2 data-text="priceHistory"></h2>
-              <span class="panel-sub">ct/kWh</span>
-            </div>
-            <p class="note price-legend">
-              <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
-              <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
-            </p>
-            <canvas id="priceChart" width="900" height="220" role="img"></canvas>
-            <p id="priceHistoryStatus" class="note"></p>
-          </section>
-        </div>
+        <section class="surface panel price-panel">
+          <div class="panel-heading">
+            <h2 data-text="priceHistory"></h2>
+            <span class="panel-sub">ct/kWh</span>
+          </div>
+          <p class="note price-legend">
+            <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
+            <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
+          </p>
+          <canvas id="priceChart" width="900" height="220" role="img"></canvas>
+          <p id="priceHistoryStatus" class="note"></p>
+        </section>
       </div>
     </section>
 
