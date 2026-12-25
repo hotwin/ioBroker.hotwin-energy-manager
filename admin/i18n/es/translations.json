@@ -84,5 +84,7 @@
   "autoDetectionNote": "Desmarca una marca para ocultar sus dispositivos y dejar de contabilizarlos, aunque estén asignados manualmente o mediante la enumeración de medidores de electricidad. Las demás marcas, la enumeración de ioBroker y el historial no cambian.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "Personas en el hogar",
+  "householdPersonsHelp": "Se utiliza para la comparación del hogar en el panel (de 1 a 20 personas)."
 }

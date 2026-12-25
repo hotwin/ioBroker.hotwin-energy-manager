@@ -84,5 +84,7 @@
   "autoDetectionNote": "Schakel een merk uit om de apparaten ervan te verbergen en niet meer mee te tellen, ook als ze handmatig of via de elektriciteitsmeterlijst zijn toegewezen. Andere merken, de ioBroker-lijst en de meetgeschiedenis blijven ongewijzigd.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "Personen in huishouden",
+  "householdPersonsHelp": "Gebruikt voor de huishoudvergelijking in het dashboard (1 tot 20 personen)."
 }

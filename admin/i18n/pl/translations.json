@@ -84,5 +84,7 @@
   "autoDetectionNote": "Odznacz markę, aby ukryć jej urządzenia i przestać je uwzględniać, nawet jeśli przypisano je ręcznie lub przez listę mierników energii. Pozostałe marki, lista w ioBrokerze i historia pozostają bez zmian.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "Osoby w gospodarstwie domowym",
+  "householdPersonsHelp": "Używane do porównania gospodarstw domowych w panelu (od 1 do 20 osób)."
 }

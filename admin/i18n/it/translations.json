@@ -84,5 +84,7 @@
   "autoDetectionNote": "Deseleziona una marca per nasconderne i dispositivi ed escluderli dal conteggio, anche se sono assegnati manualmente o tramite l’enumerazione dei misuratori elettrici. Le altre marche, l’enumerazione di ioBroker e lo storico restano invariati.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "Persone nel nucleo familiare",
+  "householdPersonsHelp": "Utilizzato per il confronto domestico nella dashboard (da 1 a 20 persone)."
 }

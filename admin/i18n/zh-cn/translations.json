@@ -84,5 +84,7 @@
   "autoDetectionNote": "取消勾选品牌可隐藏该品牌的设备并停止计入，即使设备是手动分配或通过电表枚举分配的。其他品牌、ioBroker 枚举和已有历史记录不受影响。",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "家庭人数",
+  "householdPersonsHelp": "用于在仪表板中进行家庭用电对比（1 至 20 人）。"
 }

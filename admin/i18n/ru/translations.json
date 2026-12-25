@@ -84,5 +84,7 @@
   "autoDetectionNote": "Отключите марку, чтобы скрыть её устройства и исключить их из расчётов, даже если они назначены вручную или через перечисление электросчётчиков. Другие марки, перечисление ioBroker и история не изменятся.",
   "meterStudioOpen": "Open modern meter settings",
   "meterConnectionsTab": "Links & names",
-  "YYYY-MM-DD": "YYYY-MM-DD"
+  "YYYY-MM-DD": "YYYY-MM-DD",
+  "householdPersons": "Человек в доме",
+  "householdPersonsHelp": "Используется для сравнения домохозяйств на панели (от 1 до 20 человек)."
 }
