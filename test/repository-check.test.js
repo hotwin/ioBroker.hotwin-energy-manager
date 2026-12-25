@@ -57,6 +57,37 @@ test('postpublish does not defer historical errors and requires npm latest to ma
 
 const versionMismatch = "[W2002] Version of package.json (0.6.2) doesn't match latest version on NPM (0.6.1)";
 
+const historicalReleaseFailure = '[E3032] "test-and-release.yml" run triggered by tag "v0.6.2" for current release 0.6.2 failed [run #456](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/50895856574).';
+const githubNpmMismatch = '[W8005] Latest GitHub release tag (v0.6.2) does not match latest npm version (0.6.1).';
+
+test('defers only the known failed v0.6.2 tag run and tag/npm mismatch during safe validation phases', () => {
+    const observed = { ...report, errors: [historicalReleaseFailure], warnings: [githubNpmMismatch] };
+    for (const context of [
+        { phase: 'preview' },
+        { phase: 'prepublish', tagVerified: true },
+    ]) {
+        const result = reviewReport(observed, { ...candidate, ...context });
+        assert.deepEqual(result.unresolved, []);
+        assert.deepEqual(result.deferred, [historicalReleaseFailure, githubNpmMismatch]);
+    }
+
+    const wrongRun = historicalReleaseFailure.replace('run #456', 'run #999');
+    const changedFailure = reviewReport({ ...report, errors: [wrongRun] }, { ...candidate, phase: 'preview' });
+    assert.deepEqual(changedFailure.unresolved, [wrongRun]);
+
+    for (const context of [
+        { phase: 'prepublish', tagVerified: false },
+        { phase: 'strict', tagVerified: true },
+    ]) {
+        const result = reviewReport(observed, { ...candidate, ...context });
+        const expected = context.phase === 'prepublish'
+            ? [historicalReleaseFailure, githubNpmMismatch, 'Release tag must match the candidate and the npm version must be unpublished.']
+            : [historicalReleaseFailure, githubNpmMismatch];
+        assert.deepEqual(result.unresolved, expected);
+    }
+});
+
+
 test('W2002 is deferred only for the exact unpublished migration before publication', () => {
     const observed = { ...report, warnings: [versionMismatch] };
     for (const phase of ['preview', 'prepublish']) {
@@ -75,6 +106,12 @@ test('W2002 is deferred only for the exact unpublished migration before publicat
     ]) {
         assert.ok(reviewReport(observed, { ...candidate, ...context }).unresolved.includes(versionMismatch));
     }
+    const newerRegistryMismatch = versionMismatch.replace('0.6.1', '0.6.3');
+    const newerRegistry = { ...candidate, registry: { latest: '0.6.3', candidateMissing: true } };
+    const staleCandidate = reviewReport({ ...report, warnings: [newerRegistryMismatch] }, newerRegistry);
+    assert.deepEqual(staleCandidate.unresolved, [newerRegistryMismatch]);
+    assert.deepEqual(staleCandidate.deferred, []);
+
     const unrelated = versionMismatch.replace('0.6.1', '0.6.0');
     assert.deepEqual(reviewReport({ ...report, warnings: [unrelated] }, candidate).unresolved, [unrelated]);
     const wrongSha = reviewReport({ ...observed, lastCommitSha: '1'.repeat(40) }, candidate);
