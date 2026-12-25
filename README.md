@@ -133,6 +133,10 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.6.3
+
+Release package including all verified 0.6.2 fixes, updated transitive runtime dependencies (`axios`, `cross-spawn`), and a downloadable GitHub release archive.
+
 ### 0.6.2
 
 Stable release candidate based on the verified 0.6.2-beta.3 implementation. This entry documents the intended stable package; publication and official ioBroker repository admission are tracked separately.

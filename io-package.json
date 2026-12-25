@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.2",
+        "version": "0.6.3",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -46,6 +46,19 @@
             "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
         },
         "news": {
+            "0.6.3": {
+                "de": "Release-Kandidat mit allen 0.6.2-Korrekturen, aktualisierten Laufzeitabhängigkeiten und bereinigtem GitHub-Release-Paket.",
+                "en": "Release candidate including all 0.6.2 fixes, updated runtime dependencies, and a clean GitHub release package.",
+                "es": "Versión candidata con todas las correcciones de 0.6.2, dependencias de ejecución actualizadas y un paquete de lanzamiento limpio en GitHub.",
+                "fr": "Version candidate incluant tous les correctifs 0.6.2, des dépendances d’exécution mises à jour et un paquet GitHub propre.",
+                "it": "Versione candidata con tutte le correzioni della 0.6.2, dipendenze runtime aggiornate e pacchetto di rilascio GitHub pulito.",
+                "nl": "Releasekandidaat met alle 0.6.2-oplossingen, bijgewerkte runtime-afhankelijkheden en een schoon GitHub-releasepakket.",
+                "pl": "Wersja kandydująca zawierająca wszystkie poprawki z 0.6.2, zaktualizowane zależności uruchomieniowe i czysty pakiet wydania na GitHub.",
+                "pt": "Versão candidata com todas as correções da 0.6.2, dependências de runtime atualizadas e pacote de lançamento limpo no GitHub.",
+                "ru": "Релиз-кандидат со всеми исправлениями 0.6.2, обновлёнными зависимостями времени выполнения и чистым пакетом релиза на GitHub.",
+                "uk": "Реліз-кандидат з усіма виправленнями 0.6.2, оновленими залежностями виконання та чистим пакетом релізу на GitHub.",
+                "zh-cn": "包含所有 0.6.2 修复、更新的运行时依赖项以及完整 GitHub 发布包的候选版本。"
+            },
             "0.6.2": {
                 "de": "Korrekturen bei Verbrauchsberechnung, Zählerzuordnung, Tarifgrenzen und Verlaufsdaten sowie optimierte Messwertverarbeitung und Dashboard-Aktualisierung.",
                 "en": "Fixes for consumption calculations, meter assignment, tariff boundaries and history data, plus optimized measurement processing and dashboard updates.",
