@@ -3,65 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0f13">
+<meta name="theme-color" content="#1c1f24">
 <title>Energy Manager</title>
 <style>
 :root {
   color-scheme: light;
-  --bg: #f5f5f7;
-  --header: rgba(255, 255, 255, 0.8);
-  --panel: rgba(255, 255, 255, 0.92);
-  --panel-2: #f9fafb;
-  --panel-hover: #f1f5f9;
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
-  --line: rgba(0, 0, 0, 0.08);
-  --line-strong: rgba(0, 0, 0, 0.16);
-  --accent: #0d9488;
-  --accent-2: #0f766e;
-  --accent-soft: rgba(13, 148, 136, 0.11);
-  --accent-glow: rgba(13, 148, 136, 0.18);
-  --blue: #0071e3;
-  --blue-soft: rgba(0, 113, 227, 0.1);
-  --green: #16a34a;
-  --amber: #d97706;
-  --red: #dc2626;
-  --chart-blue: #0071e3;
-  --chart-green: #16a34a;
-  --bar-fill: linear-gradient(180deg, #14b8a6, #0d9488);
-  --radius: 18px;
-  --radius-sm: 12px;
-  --shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.07);
+  --bg: #f0f2f5;
+  --topbar: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f7f8fa;
+  --panel-hover: #eef1f5;
+  --ink: #1f2328;
+  --muted: #656d76;
+  --line: rgba(31, 35, 40, 0.1);
+  --line-strong: rgba(31, 35, 40, 0.2);
+  --accent: #03a9f4;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(3, 169, 244, 0.12);
+  --accent-glow: rgba(3, 169, 244, 0.2);
+  --pv: #d98a1c;
+  --blue: #4f86c6;
+  --blue-soft: rgba(79, 134, 198, 0.14);
+  --green: #49a89d;
+  --teal: #0b8ea0;
+  --crimson: #8f213d;
+  --amber: #d98a1c;
+  --red: #e5534b;
+  --chart-blue: #4f86c6;
+  --chart-green: #49a89d;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #0d0f13;
-  --header: rgba(13, 15, 19, 0.88);
-  --panel: #13161c;
-  --panel-2: #191d25;
-  --panel-hover: #202530;
-  --ink: #f3f4f6;
-  --muted: #8b92a1;
+  --bg: #1c1f24;
+  --topbar: #20242a;
+  --panel: #282c34;
+  --panel-2: #21252c;
+  --panel-hover: #2f343e;
+  --ink: #eef0f4;
+  --muted: #9ca3af;
   --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --accent: #5e6ad2;
-  --accent-2: #818cf8;
-  --accent-soft: rgba(94, 106, 210, 0.16);
-  --accent-glow: rgba(94, 106, 210, 0.24);
-  --blue: #60a5fa;
-  --blue-soft: rgba(96, 165, 250, 0.14);
-  --green: #34d399;
-  --amber: #fbbf24;
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --accent: #ffffff;
+  --accent-2: #4fc3f7;
+  --accent-soft: rgba(79, 195, 247, 0.14);
+  --accent-glow: rgba(79, 195, 247, 0.2);
+  --pv: #d98a1c;
+  --blue: #4f86c6;
+  --blue-soft: rgba(79, 134, 198, 0.16);
+  --green: #49a89d;
+  --teal: #0b8ea0;
+  --crimson: #8f213d;
+  --amber: #d98a1c;
   --red: #f87171;
-  --chart-blue: #60a5fa;
-  --chart-green: #34d399;
-  --bar-fill: linear-gradient(180deg, #818cf8, #5e6ad2);
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
-  --shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 12px 30px rgba(0, 0, 0, 0.45);
+  --chart-blue: #4f86c6;
+  --chart-green: #49a89d;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 * { box-sizing: border-box; }
@@ -70,33 +70,31 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 13.5px/1.45 Roboto, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 button, input, select { font: inherit; }
 a { color: var(--accent-2); text-decoration: none; transition: color 0.15s ease; }
-a:hover { color: var(--accent); text-decoration: underline; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* App Shell & Sticky Top Navigation */
+/* App Shell & HA Energy Top Tab Bar */
 .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
 
 .top-header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--header);
+  background: var(--topbar);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 
 .top-header-inner {
-  width: min(100%, 1520px);
+  width: min(100%, 1680px);
   margin: 0 auto;
-  padding: 0 clamp(14px, 2.5vw, 32px);
+  padding: 0 clamp(14px, 2vw, 24px);
 }
 
 .topbar {
@@ -104,161 +102,138 @@ a:hover { color: var(--accent); text-decoration: underline; }
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  min-height: 60px;
-  padding: 8px 0;
+  min-height: 52px;
+  padding: 6px 0;
 }
 
-.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 8px;
+  background: var(--panel-2);
   border: 1px solid var(--line);
 }
-.brand-icon img { width: 22px; height: 22px; object-fit: contain; }
+.brand-icon img { width: 20px; height: 20px; object-fit: contain; }
 .brand-copy { min-width: 0; }
 .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.brand-copy h1 { margin: 0; font-size: 16.5px; font-weight: 750; letter-spacing: -0.02em; color: var(--ink); }
+.brand-copy h1 { margin: 0; font-size: 16px; font-weight: 550; letter-spacing: -0.01em; color: var(--ink); }
 .brand-badge {
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-2);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
-.topbar-subtitle { margin: 0; color: var(--muted); font-size: 11.5px; }
+.topbar-subtitle { margin: 0; color: var(--muted); font-size: 11px; }
 
-.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
-  padding: 4px 12px;
+  min-height: 30px;
+  padding: 3px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--panel);
-  font-size: 12px;
+  background: var(--panel-2);
+  font-size: 11.5px;
 }
-#status { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--ink); font-size: 12px; font-weight: 600; }
-#status::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+#status { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-size: 11.5px; font-weight: 500; }
+#status::before { content: ""; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
 #status[data-state=ready]::before { background: var(--green); }
 #status[data-state=stale]::before { background: var(--amber); }
 #status[data-state=error]::before { background: var(--red); }
-#versionLink { padding-left: 9px; border-left: 1px solid var(--line); color: var(--accent-2); font-size: 11px; font-weight: 650; }
+#versionLink { padding-left: 8px; border-left: 1px solid var(--line); color: var(--accent-2); font-size: 11px; font-weight: 600; }
 
 .language-choice {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--panel-2);
 }
 .language-choice button {
-  min-width: 32px;
-  padding: 4px 8px;
+  min-width: 30px;
+  padding: 4px 7px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 650;
   cursor: pointer;
 }
 .language-choice button:hover { color: var(--ink); }
-.language-choice button[aria-pressed=true] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.language-choice button[aria-pressed=true] { background: var(--panel); color: var(--ink); }
 
 .github-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 5px 12px;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
+  border-radius: 8px;
+  background: var(--panel-2);
   color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 550;
   cursor: pointer;
 }
-.github-button:hover { border-color: var(--accent); background: var(--panel-2); text-decoration: none; }
+.github-button:hover { border-color: var(--accent-2); text-decoration: none; }
 
-/* Top Navigation Bar */
+/* HA Top Tabs */
 .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); }
-#navigation { display: flex; align-items: center; gap: 4px; padding: 6px 0; overflow-x: auto; scrollbar-width: none; }
+#navigation { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 #navigation::-webkit-scrollbar, #subnavigation::-webkit-scrollbar { display: none; }
 #navigation a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   flex: 0 0 auto;
-  min-height: 34px;
-  padding: 0 13px;
-  border-radius: var(--radius-sm);
+  padding: 12px 13px 10px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 600;
-  transition: background 0.15s ease, color 0.15s ease;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
-#navigation a::before { display: inline-grid; place-items: center; font-size: 14px; opacity: 0.78; }
-#navigation a[data-group=overview]::before { content: "◫"; }
-#navigation a[data-group=navConsumption]::before { content: "▥"; }
-#navigation a[data-group=navDevices]::before { content: "⌂"; }
-#navigation a[data-group=navPrices]::before { content: "€"; }
-#navigation a:hover { color: var(--ink); background: var(--panel-2); text-decoration: none; }
-#navigation a[aria-current] { background: var(--accent-soft); color: var(--accent-2); }
-#navigation a[aria-current]::before { color: var(--accent-2); opacity: 1; }
+#navigation a::before { display: none; }
+#navigation a:hover { color: var(--ink); text-decoration: none; }
+#navigation a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
 
 #subnavigation { display: flex; align-items: center; gap: 6px; padding: 6px 0; overflow-x: auto; scrollbar-width: none; }
-#subnavigation a { flex: 0 0 auto; padding: 4px 11px; border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 600; }
-#subnavigation a:hover { background: var(--panel-2); color: var(--ink); text-decoration: none; }
+#subnavigation a { flex: 0 0 auto; padding: 4px 10px; border-radius: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+#subnavigation a:hover { background: var(--panel-hover); color: var(--ink); text-decoration: none; }
 #subnavigation a[aria-current] { background: var(--accent-soft); color: var(--accent-2); }
 
 /* Main Workspace */
 .workspace { flex: 1; width: 100%; }
-.page-content { width: min(100%, 1520px); margin: 0 auto; padding: 22px clamp(14px, 2.5vw, 32px) 40px; }
+.page-content { width: min(100%, 1680px); margin: 0 auto; padding: 16px clamp(14px, 2vw, 24px) 32px; }
 .page-content > section[data-page] { animation: page-in 0.16s ease both; }
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-section[data-page] > h2 { margin: 0 0 8px; font-size: clamp(20px, 2vw, 25px); font-weight: 750; letter-spacing: -0.025em; }
+section[data-page] > h2 { margin: 0 0 8px; font-size: 20px; font-weight: 500; }
 section[data-page] > h2 + .note { margin-top: 0; }
 p, h1, h2, h3 { overflow-wrap: anywhere; }
-.note { margin: 8px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.note { margin: 6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 
-/* Overview 3-Row Layout */
-.kpi-row {
+/* HA Energy 3x2 Dashboard Grid */
+.ha-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.mid-grid {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
   margin-bottom: 16px;
 }
 
-.bottom-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr;
-  gap: 16px;
-  align-items: stretch;
-  margin-bottom: 16px;
-}
-
-/* Cards & Surfaces */
 .surface,
 .panel,
 article {
@@ -273,9 +248,9 @@ article {
 .surface h2,
 .panel-heading h2 {
   margin: 0 0 12px;
-  font-size: 15.5px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-size: 16.5px;
+  font-weight: 450;
+  color: var(--ink);
 }
 
 .panel-heading {
@@ -287,31 +262,55 @@ article {
 }
 .panel-heading h2 { margin: 0; }
 .panel-sub {
-  font-size: 11px;
-  font-weight: 650;
   padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
 }
-.panel-heading label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.panel-heading label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11.5px; }
+.surface h3 { margin: 0 0 12px; font-size: 14px; font-weight: 500; }
+
+/* Summen-Style KPI Card */
+.ha-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.summary-panel {
+  display: grid;
+  gap: 8px;
+}
 
 .summary-panel h3 {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: 0 0 13px;
+  gap: 8px;
+  margin: 0;
   color: var(--muted);
   font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
+
+.summary-panel h3::before {
+  content: "";
+  width: 22px;
+  height: 11px;
+  border-radius: 4px;
+  background: var(--blue);
+}
+#meterSummary h3::before { background: var(--pv); }
+#priceSummaryPanel h3::before { background: var(--teal); }
 
 .summary-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .summary-metric {
@@ -319,84 +318,78 @@ article {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  padding: 12px 14px;
+  padding: 9px 11px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-2);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.15s ease;
 }
-.summary-metric:hover { border-color: var(--accent); text-decoration: none; }
+.summary-metric:hover { border-color: var(--accent-2); text-decoration: none; }
 
-.tile-label { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+.tile-label { display: block; color: var(--muted); font-size: 11px; }
 .tile-value {
   display: block;
-  margin-top: 4px;
-  font-size: clamp(20px, 1.9vw, 25px);
-  font-weight: 750;
-  letter-spacing: -0.025em;
+  margin-top: 3px;
+  font-size: 19px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.tile-unit { font-size: 0.56em; font-weight: 600; letter-spacing: 0; color: var(--muted); }
-.summary-note { display: block; margin-top: 10px; color: var(--muted); font-size: 11.5px; }
+.tile-unit { font-size: 0.6em; font-weight: 500; color: var(--muted); }
+.summary-note { display: block; color: var(--muted); font-size: 11px; }
 
-/* Energy Flow, Hourly, Costs & Price Chart */
-#flowChart { min-height: 185px; }
+/* Flow, Charts & Lists */
+#flowChart { min-height: 190px; }
 .flow-surface {
   overflow: auto;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-2);
 }
-.flow-surface canvas { display: block; width: 100%; min-width: 500px; }
+.flow-surface canvas { display: block; width: 100%; min-width: 480px; }
 
 #hourChart, #costChart {
-  max-height: 215px;
+  max-height: 225px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-.price-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 10px; }
+.price-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px; }
 .price-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.price-key { width: 15px; height: 4px; border-radius: 2px; }
+.price-key { width: 14px; height: 3px; border-radius: 2px; }
 .price-key-spot { background: var(--chart-blue); }
 .price-key-gross { background: var(--chart-green); }
-#priceChart { display: block; width: 100%; max-height: 210px; }
+#priceChart { display: block; width: 100%; max-height: 215px; }
 
-#solarSection { margin-bottom: 16px; }
-#solarSection .grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+#solarSection .grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 
 #energyInsights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px;
-  border-left: 3px solid var(--accent);
 }
 #energyInsights .panel-heading { grid-column: 1 / -1; margin-bottom: 2px; }
-#energyInsights p { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--panel-2); color: var(--ink); font-size: 12px; }
+#energyInsights p { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); color: var(--ink); font-size: 12px; }
 
 /* General Grid & Cards for sub-pages */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 12px; }
 article {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 15px 16px;
+  gap: 4px;
+  padding: 14px 16px;
   background: var(--panel-2);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-article:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); }
-article p { margin: 0; color: var(--muted); font-size: 11px; font-weight: 600; }
+article:hover { border-color: var(--accent-2); }
+article p { margin: 0; color: var(--muted); font-size: 11px; font-weight: 500; }
 article .value {
   margin-top: auto;
   color: var(--ink);
-  font-size: clamp(20px, 1.9vw, 25px);
-  font-weight: 750;
-  letter-spacing: -0.025em;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -409,32 +402,32 @@ article small { color: var(--muted); font-size: 11px; }
 /* Bar Charts & Progress */
 .stats-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .stats-header h2 { margin: 0; }
-.stats-header label, .contract-fields label { display: grid; gap: 6px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.stats-header label, .contract-fields label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 600; }
 .stats-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.5rem, 1fr); gap: 8px; overflow-x: auto; padding: 6px 0 10px; margin: 0; list-style: none; }
 .stats-column { display: grid; grid-template-rows: auto 8.5rem auto; gap: 6px; text-align: center; font-size: 11px; color: var(--muted); }
 .stats-track { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--line); }
-.stats-column-fill { width: 60%; max-width: 2.5rem; border-radius: 6px 6px 2px 2px; background: var(--bar-fill); }
+.stats-column-fill { width: 60%; max-width: 2.5rem; border-radius: 4px 4px 0 0; background: var(--teal); }
 .stats-column strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-progress { width: 100%; height: 8px; border-radius: 999px; accent-color: var(--accent); }
+progress { width: 100%; height: 8px; border-radius: 4px; accent-color: var(--teal); }
 
 /* Inputs & Selects */
 select, input {
-  min-height: 36px;
+  min-height: 34px;
   max-width: 100%;
-  padding: 6px 11px;
+  padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   background: var(--panel-2);
   color: var(--ink);
   font-size: 12.5px;
 }
-select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); outline: none; }
+select:focus, input:focus { border-color: var(--accent-2); outline: none; }
 
 /* Tables */
 .scroll { overflow: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-th { padding: 11px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
+th { padding: 10px 12px; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: var(--panel-hover); }
 td:not(:first-child) { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -445,37 +438,37 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 .device-group { min-width: 0; }
 .device-group > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 12px; align-items: start; gap: 8px 12px; cursor: pointer; list-style: none; }
 .device-group > summary::-webkit-details-marker { display: none; }
-.device-group > summary::after { content: ""; grid-area: 1 / 3; width: 7px; height: 7px; margin-top: 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.16s ease; }
+.device-group > summary::after { content: ""; grid-area: 1 / 3; width: 7px; height: 7px; margin-top: 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .device-group[open] { grid-column: 1 / -1; }
 .device-group[open] > summary { margin-bottom: 12px; }
 .device-group[open] > summary::after { transform: rotate(225deg); }
-.device-group-title { display: grid; gap: 3px; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.device-group-title { display: grid; gap: 3px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .device-group-title small, .device-details, .device-group-status { color: var(--muted); font-size: 11px; }
-.device-group-reading { color: var(--accent-2); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.device-group-reading { color: var(--accent-2); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .device-group-status { grid-column: 1 / -1; margin: 0; }
 .device-name { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
 .device-details { flex-basis: 100%; }
-.device-details summary, #tariffBreakdown summary, .flow-detail summary { cursor: pointer; color: var(--accent-2); font-weight: 650; }
+.device-details summary, #tariffBreakdown summary, .flow-detail summary { cursor: pointer; color: var(--accent-2); font-weight: 600; }
 .room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 14px; align-items: stretch; }
 .room-card { display: flex; flex-direction: column; min-width: 0; padding: 18px; }
 .room-heading { display: flex; align-items: center; gap: 11px; }
 .room-heading h3 { margin: 0; font-size: 15px; }
 .room-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-2); font-size: 19px; }
 .room-power { display: grid; gap: 4px; margin: 14px 0; }
-.room-power .value { color: var(--ink); font-size: 26px; line-height: 1.1; font-weight: 750; }
+.room-power .value { color: var(--ink); font-size: 25px; line-height: 1.1; font-weight: 650; }
 .room-power > span { color: var(--muted); font-size: 11px; }
 .room-card > details, .room-device-count { margin: auto 0 0; padding-top: 11px; border-top: 1px solid var(--line); }
-.room-card summary { cursor: pointer; color: var(--accent-2); font-weight: 650; }
+.room-card summary { cursor: pointer; color: var(--accent-2); font-weight: 600; }
 .room-device-list { margin: 9px 0 0; padding: 0; list-style: none; }
 .room-device-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 8px 0; font-size: 12px; }
 .room-device-list li + li { border-top: 1px solid var(--line); }
 .room-device-list small { display: block; color: var(--muted); }
-.meter-split { display: grid; gap: 5px; min-width: 135px; width: min(100%, 260px); padding: 9px 11px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--panel-2); }
+.meter-split { display: grid; gap: 5px; min-width: 135px; width: min(100%, 260px); padding: 9px 11px; border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: var(--radius-sm); background: var(--panel-2); }
 .meter-split-line { display: grid; gap: 2px; }
 .meter-split-line small, .meter-split-warning { color: var(--muted); font-size: 10px; }
 .meter-split-line strong { font-variant-numeric: tabular-nums; }
 .meter-split-net { padding-top: 5px; border-top: 1px solid var(--line); }
-.meter-link-badge { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-size: 10px; font-weight: 700; }
+.meter-link-badge { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-size: 10px; font-weight: 650; }
 
 /* History, Tariff & Budget */
 .history-row { display: grid; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) minmax(0, 5.8em); gap: 8px; align-items: center; padding: 5px 0; }
@@ -483,14 +476,14 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 .history-row small:last-child { text-align: end; }
 .contract-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 12px 0; }
 .contract-fields input, .contract-fields select { width: 100%; min-width: 0; }
-#tariffBreakdown { margin-top: 10px; }
+#tariffBreakdown { margin-top: 4px; }
 .tariff-breakdown { margin: 8px 0 0; }
 .tariff-breakdown > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 6px 0; }
 .tariff-breakdown dd { margin: 0; font-variant-numeric: tabular-nums; }
-.tariff-breakdown-total { border-top: 1px solid var(--line); margin-top: 4px; font-weight: 750; }
-.budget-exceeded { color: var(--red); font-weight: 750; }
+.tariff-breakdown-total { border-top: 1px solid var(--line); margin-top: 4px; font-weight: 650; }
+.budget-exceeded { color: var(--red); font-weight: 650; }
 #costBudgetStatus { padding: 11px 13px; border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--line); }
-#costExport { border-color: transparent; background: var(--accent); color: #fff; font-weight: 700; }
+#costExport { border-color: transparent; background: var(--teal); color: #fff; font-weight: 600; }
 #costExport:hover { opacity: 0.92; }
 
 /* Footer & Updates */
@@ -501,7 +494,7 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 24px;
-  padding: 16px 2px;
+  padding: 14px 2px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -513,16 +506,16 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 #updates .surface { margin-top: 14px; }
 
 /* Responsive Breakpoints */
-@media (max-width: 1000px) {
-  .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
+@media (max-width: 1150px) {
+  .ha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {
   .top-header { position: relative; }
-  .topbar { flex-wrap: wrap; min-height: 52px; }
+  .topbar { flex-wrap: wrap; min-height: 50px; }
   .topbar-subtitle { display: none; }
   .status-pill { order: 3; width: 100%; justify-content: space-between; }
-  .chart-grid { grid-template-columns: 1fr; }
+  .ha-grid, .chart-grid { grid-template-columns: 1fr; }
   .page-content { padding: 14px 12px 28px; }
 }
 
@@ -537,7 +530,7 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
 </style>
-<script defer src="dashboard.js?v=0.7.0-clean.1"></script>
+<script defer src="dashboard.js?v=0.7.0-ha.1"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -545,7 +538,7 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   <div class="top-header-inner">
     <div class="topbar">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="22" height="22"></span>
+        <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="20" height="20"></span>
         <div class="brand-copy">
           <div class="brand-title-row">
             <h1>Energy Manager</h1>
@@ -575,41 +568,9 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 <div class="workspace">
   <main class="page-content">
     <section id="overview" data-page class="dashboard-page">
-      <div class="kpi-row">
-        <section id="meterSummary" class="surface summary-panel" hidden>
-          <h3 data-text="houseMeter"></h3>
-          <div id="meterMetrics" class="summary-metrics"></div>
-          <small id="meterStatus" class="summary-note" hidden></small>
-        </section>
-
-        <section class="surface summary-panel">
-          <h3 data-text="measuredDevices"></h3>
-          <div id="deviceMetrics" class="summary-metrics"></div>
-        </section>
-
-        <section class="surface summary-panel">
-          <h3 data-text="prices"></h3>
-          <div id="priceMetrics" class="summary-metrics"></div>
-          <small id="priceValidity" class="summary-note"></small>
-          <small id="summaryTariffStatus" class="summary-note" hidden></small>
-          <small id="marketSourceStatus" class="summary-note" hidden></small>
-          <details id="tariffBreakdown" hidden>
-            <summary><span data-text="tariffBreakdown"></span> <small>(ct/kWh)</small></summary>
-            <dl id="tariffBreakdownMetrics" class="tariff-breakdown"></dl>
-          </details>
-        </section>
-      </div>
-
-      <section id="solarSection" class="surface panel" hidden>
-        <div class="panel-heading">
-          <h2 data-text="solarHeading"></h2>
-          <span class="panel-sub">PV &amp; Storage</span>
-        </div>
-        <div id="solarCards" class="grid"></div>
-      </section>
-
-      <div class="mid-grid">
-        <section class="surface panel panel-flow">
+      <div class="ha-grid">
+        <!-- 1. Energieverteilung / Energiefluss -->
+        <section class="surface panel">
           <div class="panel-heading">
             <h2 data-text="energyFlow"></h2>
             <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
@@ -617,25 +578,39 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
           <div id="flowChart"></div>
         </section>
 
-        <section class="surface panel panel-chart">
+        <!-- 2. Summen (Hauszähler, Geräte, Strompreise) -->
+        <section class="surface panel ha-summary-card">
           <div class="panel-heading">
-            <h2 data-text="hourlyUsage"></h2>
-            <span class="panel-sub">Today</span>
+            <h2 data-text="overview"></h2>
+            <span class="panel-sub">Live</span>
           </div>
-          <div id="hourChart"></div>
-        </section>
-      </div>
 
-      <div class="bottom-grid">
-        <section class="surface panel panel-chart">
-          <div class="panel-heading">
-            <h2 data-text="weeklyCosts"></h2>
-            <span class="panel-sub">7 Days</span>
-          </div>
-          <div id="costChart"></div>
+          <section id="meterSummary" class="summary-panel" hidden>
+            <h3 data-text="houseMeter"></h3>
+            <div id="meterMetrics" class="summary-metrics"></div>
+            <small id="meterStatus" class="summary-note" hidden></small>
+          </section>
+
+          <section class="summary-panel">
+            <h3 data-text="measuredDevices"></h3>
+            <div id="deviceMetrics" class="summary-metrics"></div>
+          </section>
+
+          <section id="priceSummaryPanel" class="summary-panel">
+            <h3 data-text="prices"></h3>
+            <div id="priceMetrics" class="summary-metrics"></div>
+            <small id="priceValidity" class="summary-note"></small>
+            <small id="summaryTariffStatus" class="summary-note" hidden></small>
+            <small id="marketSourceStatus" class="summary-note" hidden></small>
+            <details id="tariffBreakdown" hidden>
+              <summary><span data-text="tariffBreakdown"></span> <small>(ct/kWh)</small></summary>
+              <dl id="tariffBreakdownMetrics" class="tariff-breakdown"></dl>
+            </details>
+          </section>
         </section>
 
-        <section class="surface panel price-panel">
+        <!-- 3. Strompreisverlauf -->
+        <section class="surface panel">
           <div class="panel-heading">
             <h2 data-text="priceHistory"></h2>
             <span class="panel-sub">ct/kWh</span>
@@ -647,12 +622,39 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
           <canvas id="priceChart" width="900" height="220" role="img"></canvas>
           <p id="priceHistoryStatus" class="note"></p>
         </section>
+
+        <!-- 4. Stundenverbrauch -->
+        <section class="surface panel">
+          <div class="panel-heading">
+            <h2 data-text="hourlyUsage"></h2>
+            <span class="panel-sub">kWh</span>
+          </div>
+          <div id="hourChart"></div>
+        </section>
+
+        <!-- 5. Tageskosten · letzte 7 Tage -->
+        <section class="surface panel">
+          <div class="panel-heading">
+            <h2 data-text="weeklyCosts"></h2>
+            <span class="panel-sub">€</span>
+          </div>
+          <div id="costChart"></div>
+        </section>
+
+        <!-- 6. Solar & Speicher / Insights -->
+        <section id="solarSection" class="surface panel" hidden>
+          <div class="panel-heading">
+            <h2 data-text="solarHeading"></h2>
+            <span class="panel-sub">PV</span>
+          </div>
+          <div id="solarCards" class="grid"></div>
+        </section>
       </div>
 
       <div id="energyInsights" class="surface panel" hidden>
         <div class="panel-heading">
           <h2 data-text="insightsTitle"></h2>
-          <span class="panel-sub">Live Status</span>
+          <span class="panel-sub">Info</span>
         </div>
         <p id="insightsComparison"></p>
         <p id="insightsPrice"></p>
