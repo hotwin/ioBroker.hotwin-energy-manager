@@ -83,7 +83,9 @@ const translations = {
         overlapUnavailable: 'Cannot split these readings yet', overlapInvalid: 'Check the meter links',
         overlapPartialRoom: 'Partial reading · overlapping meters cannot be split yet',
         overlapCostHint: 'Individual meters show their own readings, which can overlap. Room and household totals do not add linked meters twice.',
-        energyFlow: 'Energy flow', capturedEnergy: 'Recorded energy', yesterday: 'Yesterday',
+        energyFlow: 'Energy flow', flow: 'Energy flow',
+        expandFlow: 'Enlarge ↗', backToOverview: '← Overview',
+        capturedEnergy: 'Recorded energy', yesterday: 'Yesterday',
         hourlyUsage: 'Hourly consumption', weeklyCosts: 'Daily costs · last 7 days',
         priceHistory: 'Electricity price history',
         priceSpotLegend: 'Spot price', priceGrossLegend: 'Gross energy rate',
@@ -213,7 +215,9 @@ const translations = {
         overlapUnavailable: 'Messwerte noch nicht aufteilbar', overlapInvalid: 'Messstellen-Zuordnung prüfen',
         overlapPartialRoom: 'Teilwert · überlappende Messwerte noch nicht aufteilbar',
         overlapCostHint: 'Einzelgeräte zeigen ihre eigenen Messwerte. Diese können sich überlappen; Raum- und Gesamtsummen zählen verknüpfte Messstellen nicht doppelt.',
-        energyFlow: 'Energiefluss', capturedEnergy: 'Erfasste Energie', yesterday: 'Gestern',
+        energyFlow: 'Energiefluss', flow: 'Energiefluss',
+        expandFlow: 'Vergrößern ↗', backToOverview: '← Übersicht',
+        capturedEnergy: 'Erfasste Energie', yesterday: 'Gestern',
         hourlyUsage: 'Stundenverbrauch', weeklyCosts: 'Tageskosten · letzte 7 Tage',
         priceHistory: 'Strompreisverlauf',
         priceSpotLegend: 'Börsenpreis', priceGrossLegend: 'Brutto-Arbeitspreis',
@@ -272,7 +276,7 @@ const dashboardGroups = [
     { label: 'navDevices', pages: ['devices', 'rooms'] },
     { label: 'navPrices', pages: ['prices', 'costs', 'contract'] },
 ];
-const pages = [...dashboardGroups.flatMap(group => group.pages), 'updates'];
+const pages = [...dashboardGroups.flatMap(group => group.pages), 'flow', 'updates'];
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
@@ -319,7 +323,7 @@ function selectPage() {
     const active = pages.includes(hash) ? hash : 'overview';
     const group = dashboardGroups.find(item => item.pages.includes(active));
     const hasSubnav = (group?.pages.length || 0) > 1;
-    for (const page of pages) el(page).hidden = page !== active;
+    for (const page of pages) if (el(page)) el(page).hidden = page !== active;
     for (const link of el('navigation').children) {
         if (link.dataset.group === group?.label) link.setAttribute('aria-current', hasSubnav ? 'true' : 'page');
         else link.removeAttribute('aria-current');
@@ -361,6 +365,10 @@ function translate() {
     const flowPeriod = el('flowPeriod').value || 'today';
     el('flowPeriod').replaceChildren(...flowPeriods.map(key => new Option(words[key], key)));
     el('flowPeriod').value = flowPeriod;
+    if (el('flowPagePeriod')) {
+        el('flowPagePeriod').replaceChildren(...flowPeriods.map(key => new Option(words[key], key)));
+        el('flowPagePeriod').value = flowPeriod;
+    }
     selectPage();
     render();
 }
@@ -463,8 +471,8 @@ function renderStats() {
 }
 
 
-function renderFlow(from, through) {
-    const target = el('flowChart');
+function renderFlow(from, through, targetId = 'flowChart', large = false) {
+    const target = el(targetId);
     const liveDevices = new Map((snapshot?.devices || []).map(device => [device.aliasKey || device.id, device]));
     const rooms = new Map();
     for (const [day, records] of Object.entries(snapshot?.deviceDays || {})) {
@@ -497,14 +505,20 @@ function renderFlow(from, through) {
 
     const describe = item => item.name + ' · ' + format(item.kWh, 'kWh', 3) + ' · ' + format(item.kWh / total * 100, '%', 1);
     const canvas = node('canvas');
-    canvas.width = 900;
-    canvas.height = Math.max(180, 44 + groups.reduce((sum, room) => sum + room.devices.length * 30, 0));
+    const rowStep = large ? 38 : 30;
+    const gapStep = large ? 20 : 16;
+    canvas.width = large ? 1200 : 900;
+    canvas.height = Math.max(large ? 280 : 180, 44 + groups.reduce((sum, room) => sum + room.devices.length * rowStep, 0));
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
     const deviceCount = groups.reduce((sum, room) => sum + room.devices.length, 0);
-    const scale = (canvas.height - 54 - deviceCount * 16) / total;
-    ctx.font = '13px system-ui';
+    const scale = (canvas.height - 54 - deviceCount * gapStep) / total;
+    ctx.font = large ? '15px system-ui' : '13px system-ui';
     ctx.textBaseline = 'middle';
+    const roomX = large ? 400 : 300;
+    const deviceX = large ? 760 : 575;
+    const roomTextMax = large ? 330 : 245;
+    const deviceTextMax = large ? 408 : 296;
     const ribbon = (x1, y1, x2, y2, height, color) => {
         const mid = (x1 + x2) / 2;
         ctx.beginPath();
@@ -518,9 +532,10 @@ function renderFlow(from, through) {
     };
     const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple'].map(chartColor);
     ctx.fillStyle = chartColor('--ink');
-    ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, 245);
+    ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, roomTextMax);
     ctx.fillRect(15, 40, 10, total * scale);
     const detail = node('details', null, 'flow-detail');
+    if (large) detail.open = true;
     const list = node('ul');
     detail.append(node('summary', words.flowDetail), list);
     let sourceY = 40;
@@ -530,9 +545,9 @@ function renderFlow(from, through) {
         const height = room.kWh * scale;
         const color = palette[index % palette.length];
         const roomLabelY = roomY + height / 2 + 6;
-        ribbon(25, sourceY, 300, roomY, height, color + '40');
+        ribbon(25, sourceY, roomX, roomY, height, color + '40');
         ctx.fillStyle = color;
-        ctx.fillRect(300, roomY, 10, height);
+        ctx.fillRect(roomX, roomY, 10, height);
         const item = node('li', describe(room));
         const children = node('ul');
         item.append(children);
@@ -540,21 +555,25 @@ function renderFlow(from, through) {
         let nextRoomY = roomY;
         for (const device of room.devices) {
             const width = device.kWh * scale;
-            ribbon(310, nextRoomY, 575, deviceY, width, color + '55');
+            ribbon(roomX + 10, nextRoomY, deviceX, deviceY, width, color + '55');
             ctx.fillStyle = color;
-            ctx.fillRect(575, deviceY, 10, width);
+            ctx.fillRect(deviceX, deviceY, 10, width);
             ctx.fillStyle = chartColor('--ink');
-            ctx.fillText(describe(device), 594, deviceY + 8, 296);
+            ctx.fillText(describe(device), deviceX + 19, deviceY + 8, deviceTextMax);
             children.append(node('li', describe(device)));
             nextRoomY += width;
-            deviceY += 16 + width;
+            deviceY += gapStep + width;
         }
         ctx.fillStyle = chartColor('--ink');
-        ctx.fillText(describe(room), 320, Math.min(canvas.height - 10, roomLabelY), 245);
+        ctx.fillText(describe(room), roomX + 20, Math.min(canvas.height - 10, roomLabelY), roomTextMax);
         sourceY += height;
         roomY = deviceY;
     });
     const wrapper = node('div', null, 'flow-surface');
+    if (!large) {
+        wrapper.title = words.expandFlow;
+        wrapper.addEventListener('click', () => { location.hash = '#flow'; });
+    }
     wrapper.append(canvas);
     target.replaceChildren(wrapper, detail, node('p', words.flowCoverage, 'note'));
 }
@@ -650,7 +669,9 @@ function hourlyPoints(hourDay, now) {
 function renderOverviewCharts() {
     const now = Date.now();
     const period = el('flowPeriod').value;
-    renderFlow(...periodBounds(period, now));
+    const bounds = periodBounds(period, now);
+    renderFlow(...bounds, 'flowChart', false);
+    renderFlow(...bounds, 'flowChartFull', true);
     const hourDay = periodBounds(period === 'yesterday' ? 'yesterday' : 'today', now)[1];
     const hours = hourlyPoints(hourDay, now);
     const [weekStart] = periodBounds('seven', now);
@@ -1173,7 +1194,14 @@ function render() {
     renderOverviewCharts();
 }
 
-el('flowPeriod').addEventListener('change', renderOverviewCharts);
+el('flowPeriod').addEventListener('change', () => {
+    el('flowPagePeriod').value = el('flowPeriod').value;
+    renderOverviewCharts();
+});
+el('flowPagePeriod').addEventListener('change', () => {
+    el('flowPeriod').value = el('flowPagePeriod').value;
+    renderOverviewCharts();
+});
 
 const given = params.get('instance') ?? [...params.keys()].find(key => /^\d+$/.test(key));
 let selectedInstance = /^\d+$/.test(given) ? given : '0';
