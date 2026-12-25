@@ -31,6 +31,10 @@
   --red: #e5534b;
   --chart-blue: #4f86c6;
   --chart-green: #49a89d;
+  --chart-amber: #d99b26;
+  --chart-purple: #8b6bc9;
+  --chart-coral: #d96b52;
+  --chart-indigo: #5b6bd5;
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -61,6 +65,10 @@
   --red: #f87171;
   --chart-blue: #4f86c6;
   --chart-green: #49a89d;
+  --chart-amber: #d99b26;
+  --chart-purple: #8b6bc9;
+  --chart-coral: #d96b52;
+  --chart-indigo: #5b6bd5;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
@@ -358,7 +366,7 @@ article {
 }
 .flow-link:hover { border-color: var(--accent, var(--chart-blue)); }
 .flow-full .flow-surface { padding: 16px; }
-.flow-full .flow-surface canvas { min-width: 900px; }
+.flow-full .flow-surface canvas { width: 100%; min-width: 0; height: auto; }
 .flow-surface {
   overflow: auto;
   padding: 10px;

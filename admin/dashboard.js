@@ -505,20 +505,20 @@ function renderFlow(from, through, targetId = 'flowChart', large = false) {
 
     const describe = item => item.name + ' · ' + format(item.kWh, 'kWh', 3) + ' · ' + format(item.kWh / total * 100, '%', 1);
     const canvas = node('canvas');
-    const rowStep = large ? 38 : 30;
-    const gapStep = large ? 20 : 16;
+    const rowStep = large ? 42 : 32;
+    const gapStep = large ? 26 : 18;
     canvas.width = large ? 1200 : 900;
-    canvas.height = Math.max(large ? 280 : 180, 44 + groups.reduce((sum, room) => sum + room.devices.length * rowStep, 0));
+    canvas.height = Math.max(large ? 300 : 190, 48 + groups.reduce((sum, room) => sum + room.devices.length * rowStep, 0));
     canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
     const deviceCount = groups.reduce((sum, room) => sum + room.devices.length, 0);
-    const scale = (canvas.height - 54 - deviceCount * gapStep) / total;
-    ctx.font = large ? '15px system-ui' : '13px system-ui';
+    const scale = (canvas.height - 56 - deviceCount * gapStep) / total;
+    ctx.font = large ? '500 15px system-ui' : '13px system-ui';
     ctx.textBaseline = 'middle';
-    const roomX = large ? 400 : 300;
-    const deviceX = large ? 760 : 575;
-    const roomTextMax = large ? 330 : 245;
-    const deviceTextMax = large ? 408 : 296;
+    const roomX = large ? 360 : 280;
+    const deviceX = large ? 720 : 540;
+    const roomTextMax = large ? 330 : 235;
+    const deviceTextMax = large ? 450 : 330;
     const ribbon = (x1, y1, x2, y2, height, color) => {
         const mid = (x1 + x2) / 2;
         ctx.beginPath();
@@ -530,7 +530,12 @@ function renderFlow(from, through, targetId = 'flowChart', large = false) {
         ctx.fillStyle = color;
         ctx.fill();
     };
-    const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple'].map(chartColor);
+    const fallbackPalette = ['#49a89d', '#4f86c6', '#d99b26', '#8b6bc9', '#d96b52', '#5b6bd5'];
+    const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple', '--chart-coral', '--chart-indigo']
+        .map((name, index) => {
+            const value = chartColor(name);
+            return /^#[0-9a-f]{6}$/i.test(value) ? value : fallbackPalette[index];
+        });
     ctx.fillStyle = chartColor('--ink');
     ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, roomTextMax);
     ctx.fillRect(15, 40, 10, total * scale);
