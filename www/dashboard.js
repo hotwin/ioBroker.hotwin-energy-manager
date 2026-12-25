@@ -931,7 +931,14 @@ function renderHouseholdComparison(costs) {
     select.value = ['1', '2', '3', '4', '5'].includes(activeChoice) ? activeChoice : '2';
     const persons = !saved && configured ? configured : Number(select.value);
     const refKWh = persons <= 5 ? (benchmarks[persons - 1] || 2400) : benchmarks[4] + (persons - 5) * 800;
-    const annual = costs?.annualEnergyForecast;
+    const dailyEnergy = costs?.sample?.days >= 7 && Number.isFinite(costs?.sample?.kWh)
+        ? costs.sample.kWh / costs.sample.days
+        : null;
+    const annual = dailyEnergy !== null
+        ? dailyEnergy * (costs?.yearDays || 365)
+        : (Number.isFinite(costs?.monthEnergyForecast) && costs?.monthDays > 0
+            ? costs.monthEnergyForecast / costs.monthDays * (costs?.yearDays || 365)
+            : null);
     const hasAnnual = Number.isFinite(annual) && annual >= 0;
     const diffKWh = hasAnnual ? annual - refKWh : null;
     const diffPct = hasAnnual ? (diffKWh / refKWh) * 100 : null;
