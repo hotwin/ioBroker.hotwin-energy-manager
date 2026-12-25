@@ -734,6 +734,15 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
       </div>
       <div class="surface overview-chart">
         <div class="stats-header">
+          <h2 data-text="householdTitle"></h2>
+          <label><span data-text="householdSizeLabel"></span><select id="householdSize"></select></label>
+        </div>
+        <p class="note" data-text="householdHint"></p>
+        <div class="grid" id="householdCards"></div>
+        <p class="note" id="householdStatus" role="status"></p>
+      </div>
+      <div class="surface overview-chart">
+        <div class="stats-header">
           <h2 data-text="deviceComparison"></h2>
           <label><span data-text="period"></span> <select id="costDevicePeriod"></select></label>
         </div>

@@ -39,6 +39,16 @@ const translations = {
         budgetNoForecast: "There is not enough data to check the budget against a monthly forecast.",
         altVariable: "Alternative variable costs on priced energy",
         altDifference: "Alternative savings (+) / extra cost (−)",
+        householdTitle: "Household comparison",
+        householdSizeLabel: "Household size",
+        householdOptions: ['1 person', '2 persons', '3 persons', '4 persons', '5+ persons'],
+        householdYourYear: "Estimated annual usage",
+        householdBenchmark: "Reference benchmark",
+        householdDiff: "Difference vs. benchmark",
+        householdHint: "Typical annual electricity consumption benchmarks (approx. 1,500 / 2,400 / 3,200 / 4,000 / 4,800 kWh/year without electric heating or EV). Stored locally in this browser.",
+        householdBelow: (pct, kwh) => `${pct} below the reference benchmark (${kwh} less per year).`,
+        householdAbove: (pct, kwh) => `${pct} above the reference benchmark (${kwh} more per year).`,
+        householdNoForecast: "There is not enough data yet for an annual energy comparison.",
         headerSubtitle: 'Energy monitoring & electricity costs',
         houseMeter: 'Main electricity meter', measuredDevices: 'Monitored devices',
         unassignedPower: 'Unassigned power', meterUnconfigured: 'Select a cumulative Wh or kWh state in the instance settings.',
@@ -158,6 +168,16 @@ const translations = {
         budgetNoForecast: "Für den Budgetvergleich liegen noch nicht genug Daten für eine Monatsprognose vor.",
         altVariable: "Alternative variable Kosten für bewertete Energie",
         altDifference: "Alternative Ersparnis (+) / Mehrkosten (−)",
+        householdTitle: "Haushaltsvergleich",
+        householdSizeLabel: "Haushaltsgröße",
+        householdOptions: ['1 Person', '2 Personen', '3 Personen', '4 Personen', '5+ Personen'],
+        householdYourYear: "Geschätzter Jahresverbrauch",
+        householdBenchmark: "Richtwert Haushalt",
+        householdDiff: "Abweichung zum Richtwert",
+        householdHint: "Typische Jahres-Richtwerte (ca. 1.500 / 2.400 / 3.200 / 4.000 / 4.800 kWh/Jahr ohne Wärmepumpe oder E-Auto). Auswahl wird nur lokal im Browser gespeichert.",
+        householdBelow: (pct, kwh) => `${pct} unter dem Richtwert (${kwh} weniger pro Jahr).`,
+        householdAbove: (pct, kwh) => `${pct} über dem Richtwert (${kwh} mehr pro Jahr).`,
+        householdNoForecast: "Für den Haushaltsvergleich liegen noch nicht genug Tage für eine Jahresprognose vor.",
         headerSubtitle: 'Stromverbrauch, Energie und Kosten im Blick',
         houseMeter: 'Hausstromzähler', measuredDevices: 'Erfasste Geräte',
         unassignedPower: 'Nicht zugeordnete Leistung', meterUnconfigured: 'Wähle in den Instanzeinstellungen einen fortlaufenden Zählerstand in Wh oder kWh.',
@@ -900,6 +920,35 @@ for (const id of ['paybackCost', 'paybackSavings']) {
     el(id).addEventListener('input', renderPayback);
 }
 
+function renderHouseholdComparison(costs) {
+    const benchmarks = [1500, 2400, 3200, 4000, 4800];
+    const select = el('householdSize');
+    const current = select.value || '2';
+    select.replaceChildren(...words.householdOptions.map((label, idx) => new Option(label, String(idx + 1))));
+    select.value = ['1', '2', '3', '4', '5'].includes(current) ? current : '2';
+    const refKWh = benchmarks[Number(select.value) - 1] || 2400;
+    const annual = costs?.annualEnergyForecast;
+    const hasAnnual = Number.isFinite(annual) && annual >= 0;
+    const diffKWh = hasAnnual ? annual - refKWh : null;
+    const diffPct = hasAnnual ? (diffKWh / refKWh) * 100 : null;
+    const status = el('householdStatus');
+    if (!hasAnnual) {
+        status.className = 'note';
+        status.textContent = words.householdNoForecast;
+    } else if (diffKWh <= 0) {
+        status.className = 'note';
+        status.textContent = words.householdBelow(format(Math.abs(diffPct), '%', 1), format(Math.abs(diffKWh), 'kWh', 0));
+    } else {
+        status.className = 'note budget-exceeded';
+        status.textContent = words.householdAbove(format(diffPct, '%', 1), format(diffKWh, 'kWh', 0));
+    }
+    cards('householdCards', [
+        [words.householdYourYear, format(annual, 'kWh', 0)],
+        [words.householdBenchmark, format(refKWh, 'kWh', 0)],
+        [words.householdDiff, hasAnnual ? (diffPct > 0 ? '+' : '') + format(diffPct, '%', 1) : '–'],
+    ]);
+}
+
 function renderCostBudget(costs) {
     const budget = costInput('costBudgetInput');
     const alternative = costInput('compareRate');
@@ -1004,6 +1053,7 @@ function renderCosts() {
     renderHistoryBars('costSevenBars', seven.map(item => [item.day, item.costEUR]), '€', words.missingPrice);
     renderHistoryBars('energySevenBars', seven.map(item => [item.day + (estimated(item.day) ? ' *' : ''), item.kWh]), 'kWh', words.missingMeasurement);
     renderCostBudget(costs);
+    renderHouseholdComparison(costs);
     renderCostDevices();
     el('costExport').disabled = !snapshot || !Object.keys(snapshot.daily || {}).length;
 }
@@ -1013,7 +1063,16 @@ function restoreCostInputs() {
         el(id).value = '';
         try { el(id).value = localStorage.getItem('hotwin-energy-manager.' + selectedInstance + '.' + id) || ''; } catch { /* optional storage */ }
     }
+    try {
+        const savedSize = localStorage.getItem('hotwin-energy-manager.' + selectedInstance + '.householdSize');
+        if (savedSize) el('householdSize').value = savedSize;
+    } catch { /* optional storage */ }
 }
+
+el('householdSize').addEventListener('change', () => {
+    try { localStorage.setItem('hotwin-energy-manager.' + selectedInstance + '.householdSize', el('householdSize').value); } catch { /* optional storage */ }
+    renderHouseholdComparison(snapshot?.costs);
+});
 
 for (const id of ['costBudgetInput', 'compareRate']) {
     el(id).addEventListener('input', () => {
