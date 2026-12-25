@@ -951,6 +951,26 @@ function renderHouseholdComparison(costs) {
         [words.householdBenchmark, format(refKWh, 'kWh', 0)],
         [words.householdDiff, hasAnnual ? (diffPct > 0 ? '+' : '') + format(diffPct, '%', 1) : '–'],
     ]);
+    const badge = el('householdOverviewBadge');
+    if (badge) badge.textContent = words.householdOptions[Math.min(5, persons) - 1] || (persons + ' ' + words.householdSizeLabel);
+    const overviewCards = el('householdOverviewCards');
+    if (overviewCards) {
+        overviewCards.replaceChildren(...[
+            [words.householdYourYear, format(annual, 'kWh', 0)],
+            [words.householdBenchmark, format(refKWh, 'kWh', 0)],
+            [words.householdDiff, hasAnnual ? (diffPct > 0 ? '+' : '') + format(diffPct, '%', 1) : '–'],
+        ].map(([label, val]) => {
+            const tile = node('a', null, 'summary-metric');
+            tile.href = '#costs';
+            tile.append(node('span', label, 'tile-label'), node('span', val, 'tile-value'));
+            return tile;
+        }));
+    }
+    const overviewStatus = el('householdOverviewStatus');
+    if (overviewStatus) {
+        overviewStatus.className = status.className;
+        overviewStatus.textContent = status.textContent;
+    }
 }
 
 function renderCostBudget(costs) {

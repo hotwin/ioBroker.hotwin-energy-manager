@@ -645,7 +645,17 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
           <div id="costChart"></div>
         </section>
 
-        <!-- 6. Solar & Speicher / Insights -->
+        <!-- 6. Haushaltsvergleich -->
+        <section id="householdOverview" class="surface panel">
+          <div class="panel-heading">
+            <h2 data-text="householdTitle"></h2>
+            <span class="panel-sub" id="householdOverviewBadge"></span>
+          </div>
+          <div id="householdOverviewCards" class="summary-metrics"></div>
+          <p class="note" id="householdOverviewStatus"></p>
+        </section>
+
+        <!-- 7. Solar & Speicher / Insights -->
         <section id="solarSection" class="surface panel" hidden>
           <div class="panel-heading">
             <h2 data-text="solarHeading"></h2>
