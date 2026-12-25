@@ -654,6 +654,14 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
             <small id="meterStatus" class="summary-note" hidden></small>
           </section>
 
+          <section class="surface panel panel-chart">
+            <div class="panel-heading">
+              <h2 data-text="hourlyUsage"></h2>
+              <span class="panel-sub">Today</span>
+            </div>
+            <div id="hourChart"></div>
+          </section>
+
           <section id="solarSection" class="surface panel" hidden>
             <div class="panel-heading">
               <h2 data-text="solarHeading"></h2>
@@ -667,33 +675,25 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
       <div class="solar-bottom-grid">
         <section class="surface panel panel-chart">
           <div class="panel-heading">
-            <h2 data-text="hourlyUsage"></h2>
-            <span class="panel-sub">Today</span>
-          </div>
-          <div id="hourChart"></div>
-        </section>
-
-        <section class="surface panel panel-chart">
-          <div class="panel-heading">
             <h2 data-text="weeklyCosts"></h2>
             <span class="panel-sub">7 Days</span>
           </div>
           <div id="costChart"></div>
         </section>
-      </div>
 
-      <section class="surface panel price-panel">
-        <div class="panel-heading">
-          <h2 data-text="priceHistory"></h2>
-          <span class="panel-sub">ct/kWh</span>
-        </div>
-        <p class="note price-legend">
-          <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
-          <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
-        </p>
-        <canvas id="priceChart" width="900" height="220" role="img"></canvas>
-        <p id="priceHistoryStatus" class="note"></p>
-      </section>
+        <section class="surface panel price-panel">
+          <div class="panel-heading">
+            <h2 data-text="priceHistory"></h2>
+            <span class="panel-sub">ct/kWh</span>
+          </div>
+          <p class="note price-legend">
+            <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
+            <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
+          </p>
+          <canvas id="priceChart" width="900" height="220" role="img"></canvas>
+          <p id="priceHistoryStatus" class="note"></p>
+        </section>
+      </div>
 
       <div id="energyInsights" class="surface panel" hidden>
         <div class="panel-heading">
