@@ -228,8 +228,78 @@
             .app-header .header-actions { width: 100%; justify-content: space-between; }
         }
         .brand-icon img { width: 92%; height: 92%; object-fit: contain; }
+    
+        /* Energy Manager 0.7.0 · unified application design */
+        :root {
+            --ink:#eaf2fb; --muted:#9fb1c5; --teal:#42d7c3; --line:rgba(151,180,205,.17);
+            --paper:rgba(24,39,56,.94); --canvas:#0b1420;
+            --chart-blue:#79b9ff; --chart-green:#50d9b2; --chart-amber:#f5c078; --chart-purple:#d7a0ed;
+            color-scheme:dark;
+        }
+        :root[data-theme="light"] {
+            --ink:#172b3b; --muted:#607487; --teal:#087f78; --line:rgba(107,132,151,.22);
+            --paper:rgba(255,255,255,.94); --canvas:#edf3f6;
+            --chart-blue:#477fc4; --chart-green:#16866c; --chart-amber:#a76c20; --chart-purple:#86549b;
+            color-scheme:light;
+        }
+        body { color:var(--ink); background:
+            radial-gradient(ellipse at 92% 0%,rgba(53,212,192,.12),transparent 34%),
+            radial-gradient(ellipse at 0% 35%,rgba(67,140,245,.08),transparent 32%),var(--canvas);
+            font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+        main { max-width:1600px; padding:clamp(12px,2.4vw,34px); }
+        .app-header { position:relative; overflow:hidden; color:#f4fbff; border:1px solid rgba(255,255,255,.1);
+            background:radial-gradient(ellipse at 88% 12%,rgba(53,212,192,.26),transparent 36%),
+            linear-gradient(125deg,#102337,#123f50 58%,#08766e); border-radius:22px; padding:22px 26px;
+            box-shadow:0 18px 42px rgba(16,44,63,.18); }
+        .app-header .brand-subtitle,.app-header #status { color:#bdd4df; }
+        .app-header #versionLink { color:#bceee7; }
+        .brand-icon { background:rgba(255,255,255,.94); box-shadow:0 5px 16px rgba(0,0,0,.16); }
+        .dashboard-menu { padding:8px; background:var(--paper); border:1px solid var(--line); border-radius:16px;
+            box-shadow:0 8px 26px rgba(15,35,55,.06); backdrop-filter:blur(14px); }
+        .dashboard-menu nav a { min-height:42px; border-radius:10px; transition:background .16s,color .16s,transform .16s; }
+        .dashboard-menu nav a:hover { transform:translateY(-1px); }
+        .dashboard-menu nav a[aria-current] { color:var(--ink); background:color-mix(in srgb,var(--teal) 16%,var(--paper));
+            box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--teal) 30%,transparent); }
+        article,.surface { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:17px;
+            padding:clamp(14px,1.8vw,22px); box-shadow:0 10px 28px rgba(15,35,55,.055); backdrop-filter:blur(12px); }
+        section[data-page] > h2 { font-size:clamp(21px,2vw,27px); letter-spacing:-.035em; margin:4px 0 15px; }
+        .summary-grid,.grid,.chart-grid { gap:14px; }
+        .summary-panel { position:relative; overflow:hidden; }
+        .summary-panel h3 { font-size:15px; letter-spacing:.01em; color:var(--muted); text-transform:uppercase; }
+        .summary-metrics { gap:9px; }
+        .summary-metric { background:color-mix(in srgb,var(--teal) 7%,var(--paper)); border:1px solid var(--line);
+            border-radius:12px; padding:11px 12px; }
+        .tile-label { font-size:12px; }
+        .tile-value { font-size:clamp(17px,1.5vw,23px); font-weight:750; letter-spacing:-.035em; }
+        .value { font-size:clamp(24px,2.3vw,32px); letter-spacing:-.04em; }
+        .room-card,.device-group { border-radius:15px; }
+        .room-icon { color:var(--teal); background:color-mix(in srgb,var(--teal) 15%,var(--paper)); }
+        .room-card summary { color:var(--teal); }
+        th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em;
+            background:color-mix(in srgb,var(--teal) 7%,var(--paper)); }
+        th,td { border-color:var(--line); }
+        select,.contract-fields input,.contract-fields select,input[type="number"] {
+            border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:var(--paper); color:var(--ink); }
+        button,.github-button { border-radius:10px; }
+        .github-button { border-color:var(--line); background:color-mix(in srgb,var(--teal) 8%,var(--paper)); color:var(--ink); }
+        .github-button:hover { border-color:var(--teal); color:var(--teal); }
+        .note,#status,.project-footer { color:var(--muted); }
+        .project-footer { border-color:var(--line); }
+        :root[data-theme="dark"] body { background:
+            radial-gradient(ellipse at 92% 0%,rgba(53,212,192,.12),transparent 34%),
+            radial-gradient(ellipse at 0% 35%,rgba(67,140,245,.08),transparent 32%),var(--canvas); }
+        :root[data-theme="dark"] .summary-metric,:root[data-theme="dark"] th { background:rgba(255,255,255,.035); }
+        :root[data-theme="dark"] .room-icon { color:var(--teal); background:rgba(53,212,192,.13); }
+        :root[data-theme="dark"] select,:root[data-theme="dark"] input { border-color:var(--line); background:#172638; color:var(--ink); }
+        :root[data-theme="dark"] article,:root[data-theme="dark"] .surface,:root[data-theme="dark"] .dashboard-menu { box-shadow:0 10px 28px rgba(0,0,0,.16); }
+        @media(max-width:600px) {
+            .app-header { border-radius:17px; padding:15px; }
+            .dashboard-menu { border-radius:13px; }
+            .summary-panel { flex-basis:100%; }
+        }
+
     </style>
-    <script defer src="dashboard.js?v=0.6.2-beta.1-room-history"></script>
+    <script defer src="dashboard.js?v=0.7.0-modern.1"></script>
 </head>
 <body>
 <main>
