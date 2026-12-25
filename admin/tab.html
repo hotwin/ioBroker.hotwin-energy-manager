@@ -3,71 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#f7f8fb">
 <title>Energy Manager</title>
 <style>
 :root {
   color-scheme: light;
-  --bg: #f4f4f6;
+  --bg: #eef1f6;
+  --shell: #f7f8fb;
   --panel: #ffffff;
-  --panel-2: #fafafa;
-  --panel-hover: #f4f4f5;
-  --ink: #18181b;
-  --muted: #71717a;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --accent: #ea580c;
-  --accent-2: #c2410c;
-  --accent-soft: rgba(234, 88, 12, 0.12);
-  --accent-glow: rgba(234, 88, 12, 0.18);
-  --indigo: #4f46e5;
-  --blue: #2563eb;
-  --blue-soft: rgba(37, 99, 235, 0.12);
+  --panel-2: #f4f6fa;
+  --panel-hover: #eef2f7;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+  --accent: #f59e0b;
+  --accent-2: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-glow: rgba(245, 158, 11, 0.22);
+  --blue: #0284c7;
+  --blue-soft: #e0f2fe;
   --green: #16a34a;
-  --green-soft: rgba(22, 163, 74, 0.12);
+  --green-soft: #dcfce7;
   --amber: #d97706;
-  --amber-soft: rgba(217, 119, 6, 0.12);
+  --amber-soft: #fef3c7;
   --red: #dc2626;
-  --red-soft: rgba(220, 38, 38, 0.12);
-  --tick-off: rgba(24, 24, 27, 0.12);
-  --chart-blue: #2563eb;
+  --red-soft: #fee2e2;
+  --chart-blue: #0284c7;
   --chart-green: #16a34a;
-  --header-bg: rgba(255, 255, 255, 0.9);
-  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.04);
-  --shadow-hover: 0 4px 16px rgba(24, 24, 27, 0.08);
-  --radius: 14px;
-  --radius-sm: 10px;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.03);
+  --shadow-hover: 0 6px 18px rgba(15, 23, 42, 0.07), 0 14px 32px rgba(15, 23, 42, 0.04);
+  --radius: 18px;
+  --radius-sm: 12px;
 }
 
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #09090b;
-  --panel: #111115;
-  --panel-2: #16161b;
-  --panel-hover: #1c1c22;
-  --ink: #fafafa;
-  --muted: #8a8f98;
+  --bg: #0c1018;
+  --shell: #111722;
+  --panel: #161d2b;
+  --panel-2: #1c2536;
+  --panel-hover: #222d42;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
-  --accent: #f59e0b;
-  --accent-2: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --accent-glow: rgba(245, 158, 11, 0.2);
-  --indigo: #6366f1;
-  --blue: #3b82f6;
-  --blue-soft: rgba(59, 130, 246, 0.14);
-  --green: #22c55e;
-  --green-soft: rgba(34, 197, 94, 0.13);
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.14);
-  --red: #ef4444;
-  --red-soft: rgba(239, 68, 68, 0.14);
-  --tick-off: rgba(255, 255, 255, 0.12);
-  --chart-blue: #3b82f6;
-  --chart-green: #22c55e;
-  --header-bg: rgba(9, 9, 11, 0.9);
-  --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
-  --shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 8px 28px rgba(0, 0, 0, 0.55);
+  --accent: #fb923c;
+  --accent-2: #f59e0b;
+  --accent-soft: rgba(251, 146, 60, 0.15);
+  --accent-glow: rgba(251, 146, 60, 0.22);
+  --blue: #38bdf8;
+  --blue-soft: rgba(56, 189, 248, 0.15);
+  --green: #4ade80;
+  --green-soft: rgba(74, 222, 128, 0.14);
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, 0.15);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.15);
+  --chart-blue: #38bdf8;
+  --chart-green: #4ade80;
+  --header-bg: rgba(22, 29, 43, 0.9);
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(251, 146, 60, 0.28);
 }
 
 * { box-sizing: border-box; }
@@ -76,597 +74,420 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 13px/1.48 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 button, input, select { font: inherit; }
-a { color: var(--accent); text-decoration: none; transition: color 0.15s ease; }
-a:hover { color: var(--accent-2); text-decoration: underline; }
+a { color: var(--accent-2); text-decoration: none; transition: color 0.15s ease; }
+a:hover { color: var(--accent); text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
 /* App Shell & Sticky Top Navigation */
-.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--shell);
+}
+
 .top-header {
   position: sticky;
   top: 0;
   z-index: 30;
   background: var(--header-bg);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
+
 .top-header-inner {
-  width: min(100%, 1680px);
+  width: min(100%, 1540px);
   margin: 0 auto;
-  padding: 0 clamp(14px, 2.2vw, 28px);
+  padding: 0 clamp(14px, 2.5vw, 32px);
 }
+
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 52px;
-  padding: 7px 0;
+  gap: 14px;
+  min-height: 62px;
+  padding: 8px 0;
 }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .brand-icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(245, 158, 11, 0.18));
-  border: 1px solid rgba(245, 158, 11, 0.28);
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fb923c, #f59e0b);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
 }
-.brand-icon img { width: 21px; height: 21px; object-fit: contain; }
+.brand-icon img { width: 22px; height: 22px; object-fit: contain; }
 .brand-copy { min-width: 0; }
 .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.brand-copy h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
+.brand-copy h1 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.025em; color: var(--ink); }
 .brand-badge {
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(239, 68, 68, 0.14);
-  color: #f87171;
-  font-size: 9.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-:root[data-theme=light] .brand-badge { color: #dc2626; }
-.topbar-subtitle { margin: 0; color: var(--muted); font-size: 11px; }
-.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.topbar-subtitle { margin: 0; color: var(--muted); font-size: 11.5px; }
+
+.header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
-  padding: 4px 11px;
+  min-height: 34px;
+  padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--panel);
-  font-size: 11px;
+  font-size: 12px;
 }
-#status { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-size: 11px; font-weight: 550; }
-#status::before { content: ""; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
-#status[data-state=ready]::before { background: var(--green); box-shadow: 0 0 8px var(--green); }
+#status { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--ink); font-size: 12px; font-weight: 600; }
+#status::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+#status[data-state=ready]::before { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
 #status[data-state=stale]::before { background: var(--amber); }
 #status[data-state=error]::before { background: var(--red); }
-#versionLink { padding-left: 8px; border-left: 1px solid var(--line); color: var(--accent); font-size: 11px; font-weight: 650; }
+#versionLink { padding-left: 9px; border-left: 1px solid var(--line); color: var(--accent-2); font-size: 11px; font-weight: 650; }
+
 .language-choice {
   display: inline-flex;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
+  border-radius: 10px;
+  background: var(--panel-2);
 }
 .language-choice button {
-  min-width: 30px;
-  padding: 4px 7px;
+  min-width: 32px;
+  padding: 4px 9px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
 .language-choice button:hover { color: var(--ink); }
-.language-choice button[aria-pressed=true] { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-strong); }
+.language-choice button[aria-pressed=true] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
 .github-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 30px;
-  padding: 4px 10px;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-.github-button:hover { border-color: var(--line-strong); background: var(--panel-2); text-decoration: none; }
+.github-button:hover { border-color: var(--accent); background: var(--panel-2); text-decoration: none; }
 
 /* Top Navigation Bar */
 .nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); }
-#navigation { display: flex; align-items: center; gap: 4px; padding: 5px 0; overflow-x: auto; scrollbar-width: none; }
+#navigation { display: flex; align-items: center; gap: 6px; padding: 6px 0; overflow-x: auto; scrollbar-width: none; }
 #navigation::-webkit-scrollbar, #subnavigation::-webkit-scrollbar { display: none; }
 #navigation a {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   flex: 0 0 auto;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
-#navigation a::before { display: inline-grid; place-items: center; font-size: 13px; opacity: 0.75; }
+#navigation a::before { display: inline-grid; place-items: center; font-size: 14px; opacity: 0.78; }
 #navigation a[data-group=overview]::before { content: "◫"; }
 #navigation a[data-group=navConsumption]::before { content: "▥"; }
 #navigation a[data-group=navDevices]::before { content: "⌂"; }
 #navigation a[data-group=navPrices]::before { content: "€"; }
 #navigation a:hover { color: var(--ink); background: var(--panel-2); text-decoration: none; }
-#navigation a[aria-current] {
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(245, 158, 11, 0.06));
-  border-color: rgba(239, 68, 68, 0.25);
-  color: var(--ink);
-}
-#navigation a[aria-current]::before { color: #f87171; opacity: 1; }
-:root[data-theme=light] #navigation a[aria-current]::before { color: #dc2626; }
-#subnavigation { display: flex; align-items: center; gap: 6px; padding: 5px 0; overflow-x: auto; scrollbar-width: none; }
-#subnavigation a { flex: 0 0 auto; padding: 5px 11px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+#navigation a[aria-current] { background: var(--accent-soft); color: var(--accent-2); }
+#navigation a[aria-current]::before { color: var(--accent-2); opacity: 1; }
+
+#subnavigation { display: flex; align-items: center; gap: 6px; padding: 6px 0; overflow-x: auto; scrollbar-width: none; }
+#subnavigation a { flex: 0 0 auto; padding: 5px 12px; border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 600; }
 #subnavigation a:hover { background: var(--panel-2); color: var(--ink); text-decoration: none; }
-#subnavigation a[aria-current] { background: var(--panel-2); border-color: var(--line-strong); color: var(--ink); }
+#subnavigation a[aria-current] { background: var(--accent-soft); color: var(--accent-2); }
 
 /* Main Workspace */
 .workspace { flex: 1; width: 100%; }
-.page-content { width: min(100%, 1680px); margin: 0 auto; padding: 16px clamp(14px, 2.2vw, 28px) 32px; }
-.page-content > section[data-page] { animation: page-in 0.16s ease both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-section[data-page] > h2 { margin: 0 0 6px; font-size: clamp(20px, 2vw, 24px); font-weight: 750; letter-spacing: -0.025em; }
+.page-content { width: min(100%, 1540px); margin: 0 auto; padding: 20px clamp(14px, 2.5vw, 32px) 40px; }
+.page-content > section[data-page] { animation: page-in 0.18s ease both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+section[data-page] > h2 { margin: 0 0 8px; font-size: clamp(20px, 2vw, 26px); font-weight: 750; letter-spacing: -0.025em; }
 section[data-page] > h2 + .note { margin-top: 0; }
 p, h1, h2, h3 { overflow-wrap: anywhere; }
-.note { margin: 6px 0 12px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.note { margin: 8px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.55; }
 
-/* Overview Heading */
-.dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
-.dashboard-heading h2 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -0.025em; }
-.dashboard-heading p { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; }
-.dashboard-heading-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.peak-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 600;
-}
-.peak-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-.peak-pill-blue .peak-pill-dot { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
-.peak-pill-amber .peak-pill-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-
-/* PEAK.Flex 5-Card Segmented Arc Gauge Row */
-.peak-gauges {
+/* SolarSync Bento Layout */
+.solar-top-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
 }
 
-.summary-panel {
-  display: contents;
-}
-
-.summary-panel > h3,
-.summary-panel > .summary-note,
-.summary-panel > #tariffBreakdown {
-  display: none;
-}
-
-.summary-metrics {
-  display: contents;
-}
-
-.summary-metric {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-width: 0;
-  min-height: 220px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--ink);
-  text-decoration: none;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: border-color 0.16s ease, transform 0.16s ease;
-}
-
-.summary-metric:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-2px);
-  text-decoration: none;
-}
-
-/* Individual Colored Radial Glows per Gauge Card (just like PEAK.Flex!) */
-.summary-metric[data-tone="indigo"] {
-  --gauge-color: #6366f1;
-  background: radial-gradient(ellipse 95% 75% at 50% 85%, rgba(99, 102, 241, 0.14), transparent 72%), var(--panel);
-}
-.summary-metric[data-tone="amber"] {
-  --gauge-color: #f59e0b;
-  background: radial-gradient(ellipse 95% 75% at 50% 85%, rgba(245, 158, 11, 0.14), transparent 72%), var(--panel);
-}
-.summary-metric[data-tone="blue"] {
-  --gauge-color: #3b82f6;
-  background: radial-gradient(ellipse 95% 75% at 50% 85%, rgba(59, 130, 246, 0.14), transparent 72%), var(--panel);
-}
-.summary-metric[data-tone="cyan"] {
-  --gauge-color: #38bdf8;
-  background: radial-gradient(ellipse 95% 75% at 50% 85%, rgba(56, 189, 248, 0.13), transparent 72%), var(--panel);
-}
-.summary-metric[data-tone="green"] {
-  --gauge-color: #22c55e;
-  background: radial-gradient(ellipse 95% 75% at 50% 85%, rgba(34, 197, 94, 0.14), transparent 72%), var(--panel);
-}
-
-.tile-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.tile-label::after {
-  content: "⋮";
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1;
-}
-
-.gauge-wrap {
-  position: relative;
+.solar-right-stack {
   display: grid;
-  place-items: center;
-  margin: 8px auto 4px;
-  width: 170px;
-  height: 120px;
-}
-
-.gauge-svg {
-  width: 170px;
-  height: 120px;
-  overflow: visible;
-}
-
-.gauge-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: 26px;
-  text-align: center;
-  pointer-events: none;
-}
-
-.tile-value {
-  display: block;
-  color: var(--ink);
-  font-size: clamp(22px, 2vw, 27px);
-  font-weight: 750;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-
-.tile-unit {
-  font-size: 0.5em;
-  font-weight: 550;
-  letter-spacing: 0;
-  color: var(--muted);
-  margin-left: 2px;
-}
-
-.gauge-foot {
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Middle Row: Flow (Left 7 cols) + Solar & Tick Bars (Right 5 cols) */
-.peak-mid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
-  align-items: stretch;
-}
-
-.peak-flow-col {
-  grid-column: span 7;
-  display: flex;
-  flex-direction: column;
-}
-
-.peak-flow-col:only-child {
-  grid-column: 1 / -1;
-}
-
-.peak-side-col {
-  grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  align-content: start;
 }
 
 .surface,
 .panel,
 article {
   min-width: 0;
-  padding: 15px 17px;
+  padding: 18px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
 }
 
-.panel-flow {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(ellipse 75% 60% at 50% 60%, rgba(245, 158, 11, 0.08), transparent 70%),
-    var(--panel);
-}
-
 .surface h2,
 .panel-heading h2 {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .panel-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 10px;
+  gap: 12px;
+  margin: 0 0 14px;
 }
-
 .panel-heading h2 { margin: 0; }
-.panel-sub { color: var(--muted); font-size: 11px; font-weight: 500; }
-.panel-heading label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 600; }
-.surface h3 { margin: 0 0 10px; font-size: 13px; font-weight: 650; }
+.panel-sub { color: var(--muted); font-size: 11.5px; font-weight: 550; }
+.panel-heading label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.surface h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
 
-/* Segmented Tick-Bar Cards (Solar / Storage) */
-#solarSection {
-  background:
-    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(245, 158, 11, 0.1), transparent 70%),
-    var(--panel);
+/* Vibrant Orange Eco/Tariff Banner Card (like SolarSync Eco Mode) */
+#priceSummaryPanel {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  background: linear-gradient(135deg, #f97316 0%, #f59e0b 60%, #fbbf24 100%);
+  color: #fff;
+}
+#priceSummaryPanel::after {
+  content: "";
+  position: absolute;
+  right: -32px;
+  top: -32px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+#priceSummaryPanel h3 {
+  color: #fff;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+#priceSummaryPanel .summary-metric {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+#priceSummaryPanel .tile-label,
+#priceSummaryPanel .tile-unit,
+#priceSummaryPanel .summary-note,
+#priceSummaryPanel #tariffBreakdown summary {
+  color: rgba(255, 255, 255, 0.92);
+}
+#priceSummaryPanel .tile-value {
+  color: #fff;
 }
 
-#solarSection .grid {
+.summary-panel h3 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.summary-metrics {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 10px;
 }
 
-.tickbar-card {
-  padding: 12px 14px;
+.summary-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.summary-metric:hover { border-color: var(--accent); transform: translateY(-1px); text-decoration: none; }
+
+.tile-label { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+.tile-value {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tile-unit { font-size: 0.58em; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.summary-note { display: block; margin-top: 9px; color: var(--muted); font-size: 11px; }
+
+/* Energy Flow Card */
+.panel-flow { min-height: 290px; }
+#flowChart { min-height: 200px; }
+.flow-surface {
+  overflow: auto;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-2);
 }
+.flow-surface canvas { display: block; width: 100%; min-width: 520px; }
 
-.tickbar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.tickbar-scale {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 9.5px;
-  margin-bottom: 4px;
-}
-
-.tickbar-svg {
-  display: block;
-  width: 100%;
-  height: 22px;
-}
-
-/* Bottom "Steuerimpulse" / Analysis & Charts Row */
-.peak-bottom {
+/* Bottom Grid */
+.solar-bottom-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
 }
 
-.panel-chart,
-.price-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 225px;
-}
-
-#hourChart,
-#costChart {
-  flex: 1;
-  max-height: 175px;
+.panel-chart { min-height: 240px; }
+#hourChart, #costChart {
+  max-height: 210px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-#flowChart {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 200px;
-}
-
-.flow-surface {
-  overflow: auto;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
-}
-
-.flow-surface canvas { display: block; width: 100%; min-width: 480px; }
-
-.price-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px; }
+.price-panel { margin-bottom: 16px; }
+.price-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 10px; }
 .price-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.price-key { width: 14px; height: 3px; border-radius: 2px; }
+.price-key { width: 15px; height: 4px; border-radius: 2px; }
 .price-key-spot { background: var(--chart-blue); }
 .price-key-gross { background: var(--chart-green); }
-#priceChart { display: block; width: 100%; height: 150px; max-height: 165px; }
+#priceChart { display: block; width: 100%; max-height: 220px; }
 
-/* Insights ("Steuerimpulse" style) */
+#solarSection {
+  border-color: color-mix(in srgb, var(--green) 30%, var(--line));
+  background: linear-gradient(135deg, var(--panel) 0%, color-mix(in srgb, var(--green-soft) 35%, var(--panel)) 100%);
+}
+#solarSection .grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+
 #energyInsights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 10px;
-  background:
-    radial-gradient(ellipse 70% 80% at 10% 50%, rgba(99, 102, 241, 0.11), transparent 60%),
-    radial-gradient(ellipse 70% 80% at 90% 50%, rgba(34, 197, 94, 0.08), transparent 60%),
-    var(--panel);
+  border-left: 4px solid var(--accent);
 }
+#energyInsights .panel-heading { grid-column: 1 / -1; margin-bottom: 2px; }
+#energyInsights p { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--panel-2); color: var(--ink); font-size: 12px; }
 
-#energyInsights .panel-heading {
-  grid-column: 1 / -1;
-  margin-bottom: 2px;
-}
-
-#energyInsights p {
-  margin: 0;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
-  color: var(--ink);
-  font-size: 11.5px;
-}
-
-/* Price Validity & Tariff Info Strip */
-.tariff-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-/* General Grid & Cards for sub-pages */
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+/* Cards & Grids for sub-pages */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 12px; }
 article {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 13px 15px;
+  gap: 5px;
+  padding: 15px 16px;
   background: var(--panel-2);
   border-radius: var(--radius-sm);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-article:hover { border-color: var(--line-strong); box-shadow: var(--shadow-hover); }
-article p { margin: 0; color: var(--muted); font-size: 10.5px; font-weight: 600; }
+article:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); }
+article p { margin: 0; color: var(--muted); font-size: 11px; font-weight: 600; }
 article .value {
   margin-top: auto;
   color: var(--ink);
-  font-size: clamp(20px, 1.8vw, 24px);
+  font-size: clamp(20px, 1.9vw, 26px);
   font-weight: 750;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-article small { color: var(--muted); font-size: 10.5px; }
+article small { color: var(--muted); font-size: 11px; }
 
-.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; margin-top: 12px; }
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin-top: 16px; }
 .chart-grid > .surface { min-width: 0; }
-.overview-chart { margin-top: 12px; }
+.overview-chart { margin-top: 16px; }
 
 /* Bar Charts & Progress */
-.stats-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.stats-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .stats-header h2 { margin: 0; }
-.stats-header label, .contract-fields label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 600; }
-.stats-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.2rem, 1fr); gap: 8px; overflow-x: auto; padding: 6px 0 8px; margin: 0; list-style: none; }
-.stats-column { display: grid; grid-template-rows: auto 8rem auto; gap: 5px; text-align: center; font-size: 11px; color: var(--muted); }
+.stats-header label, .contract-fields label { display: grid; gap: 6px; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.stats-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(4.5rem, 1fr); gap: 8px; overflow-x: auto; padding: 6px 0 10px; margin: 0; list-style: none; }
+.stats-column { display: grid; grid-template-rows: auto 8.5rem auto; gap: 6px; text-align: center; font-size: 11px; color: var(--muted); }
 .stats-track { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--line); }
-.stats-column-fill { width: 58%; max-width: 2.3rem; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--amber) 0%, #ea580c 100%); }
+.stats-column-fill { width: 60%; max-width: 2.5rem; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #fb923c 0%, #f59e0b 100%); }
 .stats-column strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-progress { width: 100%; height: 7px; border-radius: 999px; accent-color: var(--amber); }
+progress { width: 100%; height: 8px; border-radius: 999px; accent-color: var(--accent); }
 
 /* Inputs & Selects */
 select, input {
-  min-height: 34px;
+  min-height: 36px;
   max-width: 100%;
-  padding: 5px 10px;
+  padding: 6px 11px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--panel-2);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); outline: none; }
 
 /* Tables */
 .scroll { overflow: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
-th { padding: 10px 12px; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+th { padding: 11px 14px; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: var(--panel-hover); }
 td:not(:first-child) { font-variant-numeric: tabular-nums; white-space: nowrap; }
 td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 
 /* Device Groups & Room Cards */
-#deviceGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+#deviceGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; align-items: start; }
 .device-group { min-width: 0; }
 .device-group > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto 12px; align-items: start; gap: 8px 12px; cursor: pointer; list-style: none; }
 .device-group > summary::-webkit-details-marker { display: none; }
@@ -676,23 +497,23 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 .device-group[open] > summary::after { transform: rotate(225deg); }
 .device-group-title { display: grid; gap: 3px; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
 .device-group-title small, .device-details, .device-group-status { color: var(--muted); font-size: 11px; }
-.device-group-reading { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.device-group-reading { color: var(--accent-2); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .device-group-status { grid-column: 1 / -1; margin: 0; }
 .device-name { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
 .device-details { flex-basis: 100%; }
-.device-details summary, #tariffBreakdown summary, .flow-detail summary { cursor: pointer; color: var(--accent); font-weight: 650; }
-.room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; align-items: stretch; }
-.room-card { display: flex; flex-direction: column; min-width: 0; padding: 16px; }
+.device-details summary, #tariffBreakdown summary, .flow-detail summary { cursor: pointer; color: var(--accent-2); font-weight: 650; }
+.room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 14px; align-items: stretch; }
+.room-card { display: flex; flex-direction: column; min-width: 0; padding: 18px; }
 .room-heading { display: flex; align-items: center; gap: 11px; }
-.room-heading h3 { margin: 0; font-size: 14px; }
-.room-icon { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 18px; }
-.room-power { display: grid; gap: 4px; margin: 12px 0; }
-.room-power .value { color: var(--ink); font-size: 25px; line-height: 1.1; font-weight: 750; }
+.room-heading h3 { margin: 0; font-size: 15px; }
+.room-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-2); font-size: 19px; }
+.room-power { display: grid; gap: 4px; margin: 14px 0; }
+.room-power .value { color: var(--ink); font-size: 26px; line-height: 1.1; font-weight: 750; }
 .room-power > span { color: var(--muted); font-size: 11px; }
-.room-card > details, .room-device-count { margin: auto 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
-.room-card summary { cursor: pointer; color: var(--accent); font-weight: 650; }
-.room-device-list { margin: 8px 0 0; padding: 0; list-style: none; }
-.room-device-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 7px 0; font-size: 12px; }
+.room-card > details, .room-device-count { margin: auto 0 0; padding-top: 11px; border-top: 1px solid var(--line); }
+.room-card summary { cursor: pointer; color: var(--accent-2); font-weight: 650; }
+.room-device-list { margin: 9px 0 0; padding: 0; list-style: none; }
+.room-device-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 8px 0; font-size: 12px; }
 .room-device-list li + li { border-top: 1px solid var(--line); }
 .room-device-list small { display: block; color: var(--muted); }
 .meter-split { display: grid; gap: 5px; min-width: 135px; width: min(100%, 260px); padding: 9px 11px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); background: var(--panel-2); }
@@ -703,19 +524,19 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 .meter-link-badge { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); font-size: 10px; font-weight: 700; }
 
 /* History, Tariff & Budget */
-.history-row { display: grid; grid-template-columns: minmax(0, 6.8em) minmax(0, 1fr) minmax(0, 5.5em); gap: 8px; align-items: center; padding: 4px 0; }
-.history-row small { color: var(--muted); overflow-wrap: anywhere; font-size: 11px; }
+.history-row { display: grid; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) minmax(0, 5.8em); gap: 8px; align-items: center; padding: 5px 0; }
+.history-row small { color: var(--muted); overflow-wrap: anywhere; font-size: 11.5px; }
 .history-row small:last-child { text-align: end; }
-.contract-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin: 10px 0; }
+.contract-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin: 12px 0; }
 .contract-fields input, .contract-fields select { width: 100%; min-width: 0; }
-#tariffBreakdown { margin-top: 8px; }
-.tariff-breakdown { margin: 6px 0 0; }
-.tariff-breakdown > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 5px 0; }
+#tariffBreakdown { margin-top: 10px; }
+.tariff-breakdown { margin: 8px 0 0; }
+.tariff-breakdown > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 6px 0; }
 .tariff-breakdown dd { margin: 0; font-variant-numeric: tabular-nums; }
-.tariff-breakdown-total { border-top: 1px solid var(--line); margin-top: 4px; font-weight: 750; }
+.tariff-breakdown-total { border-top: 1px solid rgba(255, 255, 255, 0.35); margin-top: 4px; font-weight: 750; }
 .budget-exceeded { color: var(--red); font-weight: 750; }
-#costBudgetStatus { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--line); }
-#costExport { border-color: transparent; background: var(--accent); color: #09090b; font-weight: 700; }
+#costBudgetStatus { padding: 11px 13px; border-radius: var(--radius-sm); background: var(--panel-2); border: 1px solid var(--line); }
+#costExport { border-color: transparent; background: linear-gradient(135deg, #f97316, #f59e0b); color: #fff; font-weight: 700; }
 #costExport:hover { opacity: 0.92; }
 
 /* Footer & Updates */
@@ -725,37 +546,34 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 22px;
-  padding: 14px 2px;
+  margin-top: 24px;
+  padding: 16px 2px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .project-footer p { margin: 0; }
 .project-links { display: flex; gap: 14px; flex-wrap: wrap; }
 .project-links a { color: var(--muted); }
 .project-links a:hover { color: var(--ink); }
-#updates .surface { margin-top: 12px; }
+#updates .surface { margin-top: 14px; }
 
 /* Responsive Breakpoints */
-@media (max-width: 1100px) {
-  .peak-flow-col, .peak-side-col { grid-column: 1 / -1; }
-  .peak-bottom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .peak-bottom > :last-child { grid-column: 1 / -1; }
+@media (max-width: 1050px) {
+  .solar-top-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {
   .top-header { position: relative; }
-  .topbar { flex-wrap: wrap; min-height: 50px; }
-  .topbar-subtitle, .dashboard-heading-side { display: none; }
+  .topbar { flex-wrap: wrap; min-height: 52px; }
+  .topbar-subtitle { display: none; }
   .status-pill { order: 3; width: 100%; justify-content: space-between; }
-  .peak-bottom { grid-template-columns: 1fr; }
-  .page-content { padding: 12px 12px 24px; }
+  .solar-bottom-grid, .chart-grid { grid-template-columns: 1fr; }
+  .page-content { padding: 14px 12px 28px; }
 }
 
 @media (max-width: 560px) {
-  .chart-grid { grid-template-columns: 1fr; }
-  .surface, .panel { padding: 12px; }
+  .surface, .panel { padding: 14px; }
   .stats-header { align-items: flex-start; flex-direction: column; }
   .stats-header label, .stats-header select { width: 100%; }
   .project-footer { align-items: flex-start; flex-direction: column; }
@@ -765,7 +583,7 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
 </style>
-<script defer src="dashboard.js?v=0.7.0-modern.6"></script>
+<script defer src="dashboard.js?v=0.7.0-solarsync.1"></script>
 </head>
 <body>
 <div class="app-shell">
@@ -773,7 +591,7 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   <div class="top-header-inner">
     <div class="topbar">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="21" height="21"></span>
+        <span class="brand-icon" aria-hidden="true"><img src="energy-manager.png" alt="" width="22" height="22"></span>
         <div class="brand-copy">
           <div class="brand-title-row">
             <h1>Energy Manager</h1>
@@ -803,47 +621,39 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
 <div class="workspace">
   <main class="page-content">
     <section id="overview" data-page class="dashboard-page">
-      <div class="dashboard-heading">
-        <div>
-          <h2 data-text="overview"></h2>
-          <p data-text="headerSubtitle"></p>
-        </div>
-        <div class="dashboard-heading-side">
-          <span class="peak-pill"><i class="peak-pill-dot" aria-hidden="true"></i>Live EMS</span>
-          <span class="peak-pill peak-pill-blue"><i class="peak-pill-dot" aria-hidden="true"></i>ioBroker</span>
-        </div>
-      </div>
-
-      <div class="peak-gauges">
-        <section id="meterSummary" class="summary-panel" hidden>
-          <h3 data-text="houseMeter"></h3>
-          <div id="meterMetrics" class="summary-metrics"></div>
-          <small id="meterStatus" class="summary-note" hidden></small>
+      <div class="solar-top-grid">
+        <section class="surface panel panel-flow">
+          <div class="panel-heading">
+            <h2 data-text="energyFlow"></h2>
+            <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
+          </div>
+          <div id="flowChart"></div>
         </section>
 
-        <section id="devicesSummaryPanel" class="summary-panel">
-          <h3 data-text="measuredDevices"></h3>
-          <div id="deviceMetrics" class="summary-metrics"></div>
-        </section>
-
-        <section id="priceSummaryPanel" class="summary-panel">
-          <h3 data-text="prices"></h3>
-          <div id="priceMetrics" class="summary-metrics"></div>
-        </section>
-      </div>
-
-      <div class="peak-mid">
-        <div class="peak-flow-col">
-          <section class="surface panel panel-flow">
-            <div class="panel-heading">
-              <h2 data-text="energyFlow"></h2>
-              <label><span data-text="period"></span> <select id="flowPeriod"></select></label>
-            </div>
-            <div id="flowChart"></div>
+        <div class="solar-right-stack">
+          <section id="priceSummaryPanel" class="surface summary-panel">
+            <h3 data-text="prices"></h3>
+            <div id="priceMetrics" class="summary-metrics"></div>
+            <small id="priceValidity" class="summary-note"></small>
+            <small id="summaryTariffStatus" class="summary-note" hidden></small>
+            <small id="marketSourceStatus" class="summary-note" hidden></small>
+            <details id="tariffBreakdown" hidden>
+              <summary><span data-text="tariffBreakdown"></span> <small>(ct/kWh)</small></summary>
+              <dl id="tariffBreakdownMetrics" class="tariff-breakdown"></dl>
+            </details>
           </section>
-        </div>
 
-        <div class="peak-side-col" id="peakSideCol">
+          <section id="devicesSummaryPanel" class="surface summary-panel">
+            <h3 data-text="measuredDevices"></h3>
+            <div id="deviceMetrics" class="summary-metrics"></div>
+          </section>
+
+          <section id="meterSummary" class="surface summary-panel" hidden>
+            <h3 data-text="houseMeter"></h3>
+            <div id="meterMetrics" class="summary-metrics"></div>
+            <small id="meterStatus" class="summary-note" hidden></small>
+          </section>
+
           <section id="solarSection" class="surface panel" hidden>
             <div class="panel-heading">
               <h2 data-text="solarHeading"></h2>
@@ -851,18 +661,18 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
             </div>
             <div id="solarCards" class="grid"></div>
           </section>
-
-          <section class="surface panel panel-chart">
-            <div class="panel-heading">
-              <h2 data-text="hourlyUsage"></h2>
-              <span class="panel-sub">Today</span>
-            </div>
-            <div id="hourChart"></div>
-          </section>
         </div>
       </div>
 
-      <div class="peak-bottom">
+      <div class="solar-bottom-grid">
+        <section class="surface panel panel-chart">
+          <div class="panel-heading">
+            <h2 data-text="hourlyUsage"></h2>
+            <span class="panel-sub">Today</span>
+          </div>
+          <div id="hourChart"></div>
+        </section>
+
         <section class="surface panel panel-chart">
           <div class="panel-heading">
             <h2 data-text="weeklyCosts"></h2>
@@ -870,20 +680,20 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
           </div>
           <div id="costChart"></div>
         </section>
-
-        <section class="surface panel price-panel" style="grid-column: span 2;">
-          <div class="panel-heading">
-            <h2 data-text="priceHistory"></h2>
-            <span class="panel-sub">ct/kWh</span>
-          </div>
-          <p class="note price-legend">
-            <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
-            <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
-          </p>
-          <canvas id="priceChart" width="900" height="220" role="img"></canvas>
-          <p id="priceHistoryStatus" class="note"></p>
-        </section>
       </div>
+
+      <section class="surface panel price-panel">
+        <div class="panel-heading">
+          <h2 data-text="priceHistory"></h2>
+          <span class="panel-sub">ct/kWh</span>
+        </div>
+        <p class="note price-legend">
+          <span><i class="price-key price-key-spot" aria-hidden="true"></i><span data-text="priceSpotLegend"></span></span>
+          <span><i class="price-key price-key-gross" aria-hidden="true"></i><span data-text="priceGrossLegend"></span></span>
+        </p>
+        <canvas id="priceChart" width="900" height="220" role="img"></canvas>
+        <p id="priceHistoryStatus" class="note"></p>
+      </section>
 
       <div id="energyInsights" class="surface panel" hidden>
         <div class="panel-heading">
@@ -893,16 +703,6 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
         <p id="insightsComparison"></p>
         <p id="insightsPrice"></p>
         <p id="insightsTwoHours"></p>
-      </div>
-
-      <div class="tariff-strip">
-        <small id="priceValidity"></small>
-        <small id="summaryTariffStatus" hidden></small>
-        <small id="marketSourceStatus" hidden></small>
-        <details id="tariffBreakdown" hidden>
-          <summary><span data-text="tariffBreakdown"></span> <small>(ct/kWh)</small></summary>
-          <dl id="tariffBreakdownMetrics" class="tariff-breakdown"></dl>
-        </details>
       </div>
     </section>
 
@@ -1022,94 +822,5 @@ td:first-child { min-width: 130px; overflow-wrap: anywhere; }
   </main>
 </div>
 </div>
-<script>
-(() => {
-  const TONES = ['indigo', 'amber', 'blue', 'cyan', 'green'];
-  const TOTAL_TICKS = 34;
-
-  function parseNumeric(text) {
-    if (!text) return null;
-    const match = String(text).replace(/\./g, '').replace(',', '.').match(/-?\d+(\.\d+)?/);
-    return match ? parseFloat(match[0]) : null;
-  }
-
-  function buildArcSvg(ratio) {
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 170 120');
-    svg.setAttribute('class', 'gauge-svg');
-    svg.setAttribute('aria-hidden', 'true');
-    const cx = 85, cy = 88, r1 = 60, r2 = 72;
-    const startDeg = -210, endDeg = 30;
-    const activeCount = Math.round(Math.max(0, Math.min(1, ratio)) * TOTAL_TICKS);
-
-    for (let i = 0; i < TOTAL_TICKS; i++) {
-      const deg = startDeg + (endDeg - startDeg) * (i / (TOTAL_TICKS - 1));
-      const rad = (deg * Math.PI) / 180;
-      const x1 = cx + r1 * Math.cos(rad);
-      const y1 = cy + r1 * Math.sin(rad);
-      const x2 = cx + r2 * Math.cos(rad);
-      const y2 = cy + r2 * Math.sin(rad);
-      const line = document.createElementNS(svgNS, 'line');
-      line.setAttribute('x1', x1.toFixed(1));
-      line.setAttribute('y1', y1.toFixed(1));
-      line.setAttribute('x2', x2.toFixed(1));
-      line.setAttribute('y2', y2.toFixed(1));
-      line.setAttribute('stroke-width', '2.5');
-      line.setAttribute('stroke-linecap', 'round');
-      line.setAttribute('stroke', i < activeCount ? 'var(--gauge-color, var(--accent))' : 'var(--tick-off)');
-      svg.appendChild(line);
-    }
-    return svg;
-  }
-
-  function enhanceGauges() {
-    const tiles = [...document.querySelectorAll('.peak-gauges .summary-metric')];
-    tiles.forEach((tile, idx) => {
-      if (tile.querySelector('.gauge-wrap')) return;
-      const label = tile.querySelector('.tile-label');
-      const value = tile.querySelector('.tile-value');
-      if (!label || !value) return;
-
-      tile.dataset.tone = TONES[idx % TONES.length];
-      const num = parseNumeric(value.textContent);
-      let ratio = 0;
-      if (num !== null) {
-        const txt = value.textContent;
-        if (txt.includes('%')) ratio = Math.min(1, Math.max(0, num / 100));
-        else if (txt.includes('ct')) ratio = Math.min(1, Math.max(0.1, num / 50));
-        else if (txt.includes('€')) ratio = Math.min(1, Math.max(0.12, num / 20));
-        else if (txt.includes('kWh')) ratio = Math.min(1, Math.max(0.12, num / 30));
-        else if (txt.includes('kW')) ratio = Math.min(1, Math.max(0.12, num / 10));
-        else ratio = Math.min(1, Math.max(0.12, num / 3000));
-      }
-
-      const wrap = document.createElement('div');
-      wrap.className = 'gauge-wrap';
-      const center = document.createElement('div');
-      center.className = 'gauge-center';
-      center.appendChild(value);
-      wrap.append(buildArcSvg(ratio), center);
-
-      const foot = document.createElement('div');
-      foot.className = 'gauge-foot';
-      foot.textContent = num !== null ? '● Live' : 'Warte auf Messwerte';
-
-      tile.append(wrap, foot);
-    });
-  }
-
-  const observer = new MutationObserver(() => enhanceGauges());
-  for (const id of ['meterMetrics', 'deviceMetrics', 'priceMetrics']) {
-    const target = document.getElementById(id);
-    if (target) observer.observe(target, { childList: true });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enhanceGauges);
-  } else {
-    enhanceGauges();
-  }
-})();
-</script>
 </body>
 </html>
