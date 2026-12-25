@@ -52,3 +52,35 @@ test('blank optional energy limits differ from explicit zero limits (field repor
     assert.ok(Math.abs(rate(0, 0, 29.57) - 17.6715) < 1e-10);
     assert.ok(rate(null, null, -10) < rate(0, null, -10));
 });
+
+test('tariffHistory resolves dated contract changes and detects overlapping ranges', () => {
+    const config = {
+        tariffConfigured: true,
+        markupCt: 5, networkCt: 10, electricityTaxCt: 0, concessionCt: 0, leviesCt: 0,
+        vatPercent: 20, baseMonthly: 10, meterAnnual: 24, advanceMonthly: 40,
+        tariffHistory: [
+            { start: '2026-01-01', end: '2026-06-30', markupCt: 2, baseMonthly: 8, advanceMonthly: 30 },
+            { start: '2026-07-01', markupCt: 5, baseMonthly: 10, advanceMonthly: 40 },
+        ],
+    };
+    const firstHalf = calculateTariff(config, 10, '2026-03-15');
+    assert.equal(firstHalf.contract.status, 'available');
+    assert.ok(Math.abs(firstHalf.tariffCt - 26.4) < 1e-10);
+    assert.ok(Math.abs(firstHalf.contract.fixedMonthlyGross - 12) < 1e-10);
+    assert.equal(firstHalf.contract.advanceMonthly, 30);
+
+    const secondHalf = calculateTariff(config, 10, '2026-07-01');
+    assert.ok(Math.abs(secondHalf.tariffCt - 30) < 1e-10);
+    assert.equal(secondHalf.contract.advanceMonthly, 40);
+
+    const overlapping = calculateTariff({
+        ...config,
+        tariffHistory: [
+            { start: '2026-01-01', end: '2026-07-15', baseMonthly: 8 },
+            { start: '2026-07-01', baseMonthly: 10 },
+        ],
+    }, 10, '2026-07-05');
+    assert.equal(overlapping.contract.status, 'incomplete');
+    assert.equal(overlapping.contract.overlap, true);
+    assert.equal(overlapping.tariffCt, null);
+});

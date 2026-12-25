@@ -344,7 +344,7 @@ class EnergyManager extends utils.Adapter {
         this.ledger = ledger;
         const today = ledger.days[ledger.day];
         const show = (value, unit) => Number.isFinite(value) ? value.toFixed(2) + ' ' + unit : '–';
-        const costs = costManager(ledger, contract, now);
+        const costs = costManager(ledger, contract, now, this.config);
         const insights = energyInsights(ledger, prices, now);
         await publishPeriods(this, ledger);
         const monthlyArchive = await publishMonthlyArchive(this, ledger);
