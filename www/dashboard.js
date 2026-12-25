@@ -70,6 +70,7 @@ const translations = {
         solarPower: 'Solar generation', feedInPower: 'Grid feed-in', batterySoc: 'Battery state of charge',
         insightsPriceMissing: 'No upcoming interval with a calculated gross rate in the next 24 hours.',
         insightsTrend: { high: 'Unusually high', low: 'Unusually low', usual: 'Within the usual range' },
+        insightsDriver: (name, diff) => `Top driver: ${name} (+${diff})`,
         insightsCompare: (day, usage, average, count, trend) =>
             `${trend}. Recorded on ${day}: ${usage}. Average of ${count} prior days with readings: ${average}.`,
         insightsRate: (from, to, rate) => `Lowest available gross rate in the next 24 hours: ${rate} (${from} to ${to}).`,
@@ -199,6 +200,7 @@ const translations = {
         solarPower: 'PV-Erzeugung', feedInPower: 'Netzeinspeisung', batterySoc: 'Batterieladestand',
         insightsPriceMissing: 'Für die nächsten 24 Stunden ist kein kommendes Intervall mit berechnetem Brutto-Arbeitspreis verfügbar.',
         insightsTrend: { high: 'Ungewöhnlich hoch', low: 'Ungewöhnlich niedrig', usual: 'Im üblichen Bereich' },
+        insightsDriver: (name, diff) => `Haupttreiber: ${name} (+${diff})`,
         insightsCompare: (day, usage, average, count, trend) =>
             `${trend}. Am ${day} erfasst: ${usage}. Durchschnitt aus ${count} Vortagen mit Messwerten: ${average}.`,
         insightsRate: (from, to, rate) => `Günstigster verfügbarer Brutto-Arbeitspreis der nächsten 24 Stunden: ${rate} (${from} bis ${to}).`,
@@ -812,9 +814,12 @@ function renderInsights(insights, now) {
     el('energyInsights').hidden = !insights;
     if (!insights) return;
     const { comparison, cheapest } = insights;
-    el('insightsComparison').textContent = comparison
-        ? words.insightsCompare(comparison.yesterday, format(comparison.kWh, 'kWh'),
-            format(comparison.average, 'kWh'), comparison.days, words.insightsTrend[comparison.trend])
+    const activeComparison = insights.weekdayComparison || comparison;
+    const topDriver = activeComparison?.trend === 'high' && insights.topConsumers?.[0];
+    el('insightsComparison').textContent = activeComparison
+        ? words.insightsCompare(activeComparison.yesterday, format(activeComparison.kWh, 'kWh'),
+            format(activeComparison.average, 'kWh'), activeComparison.days, words.insightsTrend[activeComparison.trend]) +
+            (topDriver ? ' · ' + words.insightsDriver(topDriver.name, format(topDriver.difference, 'kWh')) : '')
         : words.insightsWaiting;
     el('insightsPrice').textContent = cheapest && cheapest.from > now
         ? words.insightsRate(dateTime(cheapest.from), dateTime(cheapest.to), format(cheapest.rate, 'ct/kWh'))
