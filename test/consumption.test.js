@@ -485,3 +485,26 @@ test('cached active meters skip cursor-only writes and still persist fresh readi
     const afterRestart = accumulate(written[3], read(t + 150000, 'replacement'), t + 150000, 40);
     assert.equal(afterRestart.days[afterRestart.day].kWh, 0);
 });
+
+test('writeLedger throttles active consumption writes and flushes on day change or force', async () => {
+    const t = Date.parse('2026-12-15T22:55:00Z'); // 23:55 Berlin
+    const read = (energyKWh, ts) => [{ id: 'm', meterId: 'native', energyKWh, energyTs: ts }];
+    const written = [];
+    const adapter = { setStateAsync: async (id, value) => { written.push(accumulate.parseLedger(value)); } };
+
+    const first = accumulate(null, read(10, t), t, 30);
+    assert.equal(await accumulate.writeLedger(adapter, null, first, { minIntervalMs: 300000 }), true);
+    assert.equal(written.length, 1);
+
+    const activeWithinWindow = accumulate(first, read(10.5, t + 60000), t + 60000, 30);
+    assert.equal(await accumulate.writeLedger(adapter, first, activeWithinWindow, { minIntervalMs: 300000 }), false);
+    assert.equal(written.length, 1);
+
+    const forcedFlush = await accumulate.writeLedger(adapter, first, activeWithinWindow, { force: true });
+    assert.equal(forcedFlush, true);
+    assert.equal(written.length, 2);
+
+    const nextDay = accumulate(activeWithinWindow, read(11.0, t + 360000), t + 360000, 30); // 00:01 Berlin next day
+    assert.equal(await accumulate.writeLedger(adapter, activeWithinWindow, nextDay, { minIntervalMs: 300000 }), true);
+    assert.equal(written.length, 3);
+});

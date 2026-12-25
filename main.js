@@ -78,6 +78,10 @@ class EnergyManager extends utils.Adapter {
     async onConfigMessage(message) {
         if (!message?.callback) return;
         const reply = result => this.sendTo(message.from, message.command, result, message.callback);
+        if (message.command === 'getSnapshot') {
+            reply(this.latestSnapshot || null);
+            return;
+        }
         if (message.command === 'listLinkableMeters') reply(this.linkableMeters || []);
         if (message.command === 'listMeterIdentity') reply(this.meterIdentity || []);
         if (message.command === 'listIncludedPowerIds') reply(this.includedPowerIds || []);
@@ -114,6 +118,7 @@ class EnergyManager extends utils.Adapter {
         // Leave the original state untouched and mark the instance disconnected.
         await this.clearStatus();
         this.ledger = accumulate.parseLedger((await this.getStateAsync('consumption'))?.val);
+        this.persistedLedger = this.ledger;
         for (const id of ['devices', 'rooms']) {
             await this.setObjectNotExistsAsync(id, { type: 'folder', common: { name: id }, native: {} });
         }
@@ -146,6 +151,9 @@ class EnergyManager extends utils.Adapter {
         this.pollSchedule.stop();
         this.priceRequest?.abort();
         await this.pending;
+        if (this.ledger) {
+            await accumulate.writeLedger(this, this.persistedLedger, this.ledger, { force: true }).catch(() => {});
+        }
         await this.dailyHistoryTask;
         await this.liveHistoryTask;
         this.measurements.begin();
@@ -330,7 +338,9 @@ class EnergyManager extends utils.Adapter {
         }
         const cutoff = now - 7 * 86400000;
         ledger.priceHistory = Object.fromEntries([...priceHistory].filter(([, item]) => item.end_timestamp > cutoff));
-        await accumulate.writeLedger(this, this.ledger, ledger);
+        if (await accumulate.writeLedger(this, this.persistedLedger, ledger, { minIntervalMs: 5 * 60 * 1000 })) {
+            this.persistedLedger = ledger;
+        }
         this.ledger = ledger;
         const today = ledger.days[ledger.day];
         const show = (value, unit) => Number.isFinite(value) ? value.toFixed(2) + ' ' + unit : '–';
@@ -365,6 +375,7 @@ class EnergyManager extends utils.Adapter {
             prices: prices.filter(item => item.end_timestamp > now), insights, costs,
             monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
             priceHistory: Object.values(ledger.priceHistory), contract, rooms: dashboardRooms };
+        this.latestSnapshot = snapshot;
         await Promise.all([
             this.snapshots.write(this, snapshot),
             ...Object.entries(display).map(([id, value]) => this.setStateChangedAsync(id, value, true)),

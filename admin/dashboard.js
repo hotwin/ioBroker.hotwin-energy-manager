@@ -1326,6 +1326,11 @@ function acceptLive(state) {
 
 function read() {
     const requested = stateId;
+    const instance = 'hotwin-energy-manager.' + selectedInstance;
+    socket.emit('sendTo', instance, 'getSnapshot', null, result => {
+        if (!connected || stateId !== requested) return;
+        if (Number.isFinite(result?.ts)) accept({ val: result });
+    });
     socket.emit('getState', requested, (error, state) => {
         if (!connected || stateId !== requested) return;
         if (error) {
