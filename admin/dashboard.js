@@ -519,26 +519,31 @@ function renderFlow(from, through, targetId = 'flowChart', large = false) {
     const deviceX = large ? 720 : 540;
     const roomTextMax = large ? 330 : 235;
     const deviceTextMax = large ? 450 : 330;
-    const ribbon = (x1, y1, x2, y2, height, color) => {
+    const ribbon = (x1, y1, x2, y2, height, fromColor, toColor) => {
         const mid = (x1 + x2) / 2;
+        const grad = ctx.createLinearGradient(x1, 0, x2, 0);
+        grad.addColorStop(0, fromColor);
+        grad.addColorStop(1, toColor);
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.bezierCurveTo(mid, y1, mid, y2, x2, y2);
         ctx.lineTo(x2, y2 + height);
         ctx.bezierCurveTo(mid, y2 + height, mid, y1 + height, x1, y1 + height);
         ctx.closePath();
-        ctx.fillStyle = color;
+        ctx.fillStyle = grad;
         ctx.fill();
     };
-    const fallbackPalette = ['#49a89d', '#4f86c6', '#d99b26', '#8b6bc9', '#d96b52', '#5b6bd5'];
+    const fallbackPalette = ['#00acc1', '#5c7cfa', '#f59f00', '#9c36b5', '#ff6b6b', '#20c997', '#f06595', '#748ffc'];
     const palette = ['--chart-green', '--chart-blue', '--chart-amber', '--chart-purple', '--chart-coral', '--chart-indigo']
         .map((name, index) => {
             const value = chartColor(name);
             return /^#[0-9a-f]{6}$/i.test(value) ? value : fallbackPalette[index];
-        });
+        }).concat(fallbackPalette.slice(6));
+    const sourceColor = palette[0];
     ctx.fillStyle = chartColor('--ink');
     ctx.fillText(words.capturedEnergy + ' · ' + format(total, 'kWh', 3), 12, 15, roomTextMax);
-    ctx.fillRect(15, 40, 10, total * scale);
+    ctx.fillStyle = sourceColor;
+    ctx.fillRect(15, 40, 10, Math.max(4, total * scale));
     const detail = node('details', null, 'flow-detail');
     if (large) detail.open = true;
     const list = node('ul');
@@ -546,13 +551,14 @@ function renderFlow(from, through, targetId = 'flowChart', large = false) {
     let sourceY = 40;
     let roomY = 40;
     let deviceY = 40;
+    let deviceColorIndex = 0;
     groups.forEach((room, index) => {
         const height = room.kWh * scale;
         const color = palette[index % palette.length];
-        const roomLabelY = roomY + height / 2 + 6;
-        ribbon(25, sourceY, roomX, roomY, height, color + '40');
+        const roomLabelY = roomY + Math.max(4, height) / 2;
+        ribbon(25, sourceY, roomX, roomY, height, sourceColor + '55', color + '66');
         ctx.fillStyle = color;
-        ctx.fillRect(roomX, roomY, 10, height);
+        ctx.fillRect(roomX, roomY, 10, Math.max(4, height));
         const item = node('li', describe(room));
         const children = node('ul');
         item.append(children);
@@ -560,17 +566,19 @@ function renderFlow(from, through, targetId = 'flowChart', large = false) {
         let nextRoomY = roomY;
         for (const device of room.devices) {
             const width = device.kWh * scale;
-            ribbon(roomX + 10, nextRoomY, deviceX, deviceY, width, color + '55');
-            ctx.fillStyle = color;
-            ctx.fillRect(deviceX, deviceY, 10, width);
+            const deviceColor = palette[(deviceColorIndex++ + 1) % palette.length];
+            const barHeight = Math.max(3, width);
+            ribbon(roomX + 10, nextRoomY, deviceX, deviceY, width, color + '55', deviceColor + '70');
+            ctx.fillStyle = deviceColor;
+            ctx.fillRect(deviceX, deviceY, 10, barHeight);
             ctx.fillStyle = chartColor('--ink');
-            ctx.fillText(describe(device), deviceX + 19, deviceY + 8, deviceTextMax);
+            ctx.fillText(describe(device), deviceX + 18, deviceY + barHeight / 2, deviceTextMax);
             children.append(node('li', describe(device)));
             nextRoomY += width;
-            deviceY += gapStep + width;
+            deviceY += gapStep + barHeight;
         }
         ctx.fillStyle = chartColor('--ink');
-        ctx.fillText(describe(room), roomX + 20, Math.min(canvas.height - 10, roomLabelY), roomTextMax);
+        ctx.fillText(describe(room), roomX + 18, Math.min(canvas.height - 12, roomLabelY), roomTextMax);
         sourceY += height;
         roomY = deviceY;
     });
