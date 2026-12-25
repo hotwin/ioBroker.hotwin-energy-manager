@@ -80,7 +80,10 @@ test('defers only the known failed v0.6.2 tag run and tag/npm mismatch during sa
         { phase: 'strict', tagVerified: true },
     ]) {
         const result = reviewReport(observed, { ...candidate, ...context });
-        assert.deepEqual(result.unresolved, [historicalReleaseFailure, githubNpmMismatch]);
+        const expected = context.phase === 'prepublish'
+            ? [historicalReleaseFailure, githubNpmMismatch, 'Release tag must match the candidate and the npm version must be unpublished.']
+            : [historicalReleaseFailure, githubNpmMismatch];
+        assert.deepEqual(result.unresolved, expected);
     }
 });
 
