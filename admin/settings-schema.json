@@ -636,6 +636,19 @@
                     "lg": 6,
                     "xl": 6
                 },
+                "householdPersons": {
+                    "type": "number",
+                    "label": "householdPersons",
+                    "help": "householdPersonsHelp",
+                    "min": 1,
+                    "max": 20,
+                    "default": 2,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 6,
+                    "xl": 6
+                },
                 "solarSettingsHeading": {
                     "type": "header",
                     "text": "solarSettingsHeading",

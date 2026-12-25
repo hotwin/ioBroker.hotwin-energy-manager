@@ -923,10 +923,14 @@ for (const id of ['paybackCost', 'paybackSavings']) {
 function renderHouseholdComparison(costs) {
     const benchmarks = [1500, 2400, 3200, 4000, 4800];
     const select = el('householdSize');
-    const current = select.value || '2';
+    const configured = Number.isInteger(snapshot?.householdPersons) && snapshot.householdPersons >= 1 ? snapshot.householdPersons : null;
+    let saved = null;
+    try { saved = localStorage.getItem('hotwin-energy-manager.' + selectedInstance + '.householdSize'); } catch { /* optional storage */ }
+    const activeChoice = saved || (configured ? String(Math.min(5, configured)) : '2');
     select.replaceChildren(...words.householdOptions.map((label, idx) => new Option(label, String(idx + 1))));
-    select.value = ['1', '2', '3', '4', '5'].includes(current) ? current : '2';
-    const refKWh = benchmarks[Number(select.value) - 1] || 2400;
+    select.value = ['1', '2', '3', '4', '5'].includes(activeChoice) ? activeChoice : '2';
+    const persons = !saved && configured ? configured : Number(select.value);
+    const refKWh = persons <= 5 ? (benchmarks[persons - 1] || 2400) : benchmarks[4] + (persons - 5) * 800;
     const annual = costs?.annualEnergyForecast;
     const hasAnnual = Number.isFinite(annual) && annual >= 0;
     const diffKWh = hasAnnual ? annual - refKWh : null;

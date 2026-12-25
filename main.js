@@ -358,8 +358,10 @@ class EnergyManager extends utils.Adapter {
             ...(rooms.get(name) || { name, devices: 0, powerW: 0 }),
             todayEnergy: roomTotals.get(name)?.energy ?? null,
         }));
+        const rawPersons = Number(this.config.householdPersons);
+        const householdPersons = Number.isInteger(rawPersons) && rawPersons >= 1 && rawPersons <= 20 ? rawPersons : null;
         const snapshot = { ts: now, version, devices: accumulate.withMeterDiagnostics(devices, ledger),
-            houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice,
+            houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice, householdPersons,
             prices: prices.filter(item => item.end_timestamp > now), insights, costs,
             monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,
             priceHistory: Object.values(ledger.priceHistory), contract, rooms: dashboardRooms };

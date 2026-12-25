@@ -142,6 +142,7 @@
         "housePowerId": "",
         "houseEnergyId": "",
         "compareHousePower": false,
+        "householdPersons": 2,
         "autoShelly": true,
         "autoTuya": false,
         "autoZigbee": false,
