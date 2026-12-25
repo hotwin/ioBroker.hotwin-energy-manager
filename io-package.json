@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.6.3",
+        "version": "0.6.4",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -46,31 +46,18 @@
             "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
         },
         "news": {
-            "0.6.3": {
-                "de": "Release-Kandidat mit allen 0.6.2-Korrekturen, aktualisierten Laufzeitabhängigkeiten und bereinigtem GitHub-Release-Paket.",
-                "en": "Release candidate including all 0.6.2 fixes, updated runtime dependencies, and a clean GitHub release package.",
-                "es": "Versión candidata con todas las correcciones de 0.6.2, dependencias de ejecución actualizadas y un paquete de lanzamiento limpio en GitHub.",
-                "fr": "Version candidate incluant tous les correctifs 0.6.2, des dépendances d’exécution mises à jour et un paquet GitHub propre.",
-                "it": "Versione candidata con tutte le correzioni della 0.6.2, dipendenze runtime aggiornate e pacchetto di rilascio GitHub pulito.",
-                "nl": "Releasekandidaat met alle 0.6.2-oplossingen, bijgewerkte runtime-afhankelijkheden en een schoon GitHub-releasepakket.",
-                "pl": "Wersja kandydująca zawierająca wszystkie poprawki z 0.6.2, zaktualizowane zależności uruchomieniowe i czysty pakiet wydania na GitHub.",
-                "pt": "Versão candidata com todas as correções da 0.6.2, dependências de runtime atualizadas e pacote de lançamento limpo no GitHub.",
-                "ru": "Релиз-кандидат со всеми исправлениями 0.6.2, обновлёнными зависимостями времени выполнения и чистым пакетом релиза на GitHub.",
-                "uk": "Реліз-кандидат з усіма виправленнями 0.6.2, оновленими залежностями виконання та чистим пакетом релізу на GitHub.",
-                "zh-cn": "包含所有 0.6.2 修复、更新的运行时依赖项以及完整 GitHub 发布包的候选版本。"
-            },
-            "0.6.2": {
-                "de": "Korrekturen bei Verbrauchsberechnung, Zählerzuordnung, Tarifgrenzen und Verlaufsdaten sowie optimierte Messwertverarbeitung und Dashboard-Aktualisierung.",
-                "en": "Fixes for consumption calculations, meter assignment, tariff boundaries and history data, plus optimized measurement processing and dashboard updates.",
-                "es": "Correcciones en los cálculos de consumo, la asignación de contadores, los límites tarifarios y el historial, además de mejoras en el procesamiento de mediciones y la actualización del panel.",
-                "fr": "Corrections des calculs de consommation, de l’affectation des compteurs, des limites tarifaires et de l’historique, ainsi qu’une optimisation du traitement des mesures et du tableau de bord.",
-                "it": "Correzioni nei calcoli dei consumi, nell’assegnazione dei contatori, nei limiti tariffari e nello storico, oltre a ottimizzazioni dell’elaborazione delle misurazioni e dell’aggiornamento della dashboard.",
-                "nl": "Oplossingen voor verbruiksberekeningen, meter-toewijzing, tariefgrenzen en historische gegevens, plus verbeterde meetwaardeverwerking en dashboardupdates.",
-                "pl": "Poprawki obliczania zużycia, przypisywania liczników, granic taryfowych i danych historycznych oraz optymalizacja przetwarzania pomiarów i aktualizacji pulpitu.",
-                "pt": "Correções nos cálculos de consumo, na atribuição de contadores, nos limites tarifários e no histórico, além da otimização do processamento de medições e das atualizações do painel.",
-                "ru": "Исправления расчётов потребления, назначения счётчиков, тарифных границ и исторических данных, а также оптимизация обработки измерений и обновления панели.",
-                "uk": "Виправлення розрахунків споживання, призначення лічильників, тарифних меж та історичних даних, а також оптимізація обробки вимірювань і оновлення панелі.",
-                "zh-cn": "修复用电量计算、电表分配、电价边界和历史数据问题，并优化测量处理与仪表板更新。"
+            "0.6.4": {
+                "de": "Korrekturen bei Verbrauchsberechnung, Zählerzuordnung, Tarifgrenzen und Verlaufsdaten, aktualisierte Laufzeitabhängigkeiten und bereinigtes Release-Paket.",
+                "en": "Fixes for consumption calculations, meter assignment, tariff boundaries and history data, updated runtime dependencies, and clean release package.",
+                "es": "Correcciones en cálculos de consumo, asignación de contadores, límites tarifarios e historial, dependencias actualizadas y paquete de lanzamiento limpio.",
+                "fr": "Corrections des calculs de consommation, de l’affectation des compteurs, des limites tarifaires et de l’historique, dépendances mises à jour et paquet propre.",
+                "it": "Correzioni ai calcoli dei consumi, assegnazione contatori, limiti tariffari e storico, dipendenze aggiornate e pacchetto di rilascio pulito.",
+                "nl": "Oplossingen voor verbruiksberekeningen, meter-toewijzing, tariefgrenzen en historie, bijgewerkte afhankelijkheden en schoon releasepakket.",
+                "pl": "Poprawki obliczania zużycia, przypisywania liczników, granic taryfowych i danych historycznych, zaktualizowane zależności i czysty pakiet wydania.",
+                "pt": "Correções nos cálculos de consumo, atribuição de contadores, limites tarifários e histórico, dependências atualizadas e pacote de lançamento limpo.",
+                "ru": "Исправления расчётов потребления, назначения счётчиков, тарифных границ и истории, обновлённые зависимости и чистый пакет релиза.",
+                "uk": "Виправлення розрахунків споживання, призначення лічильників, тарифних меж та історії, оновлені залежності й чистий пакет релізу.",
+                "zh-cn": "修复用电量计算、电表分配、电价边界与历史数据，更新运行时依赖并提供干净的发布包。"
             },
             "0.6.1": {
                 "de": "Wählbare Verlaufsspeicherung, Zeitraumvergleiche und Korrekturen für Messwertabonnements, doppelte Aliase sowie Tages- und Tarifwechsel.",
