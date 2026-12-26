@@ -37,6 +37,9 @@ const pendingReview = [
 // Node 26/macOS matrix job was cancelled. Defer only this exact historical run while
 // validating the already-tagged, still-unpublished migration candidate; never waive a new failure.
 const knownHistoricalReleaseFailure = '[E3032] "test-and-release.yml" run triggered by tag "v0.6.2" for current release 0.6.2 failed [run #456](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/50895856574).';
+// The v0.6.4 tag workflow failed in postpublish due to npm CDN lag right after publish;
+// defer only this exact historical E3035 while validating a newer unpublished stable candidate.
+const knownHistoricalLatestFailure = '[E3035] "test-and-release.yml" run triggered by tag "v0.6.4" for npm latest release 0.6.4 failed [run #481](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/51809634910).';
 
 const stableVersion = version => typeof version === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version);
 const compareStableVersions = (left, right) => {
@@ -85,6 +88,7 @@ function reviewReport(report, { sha, packageName, adapterName, version, phase, r
         if (advisory.includes(finding)) return true;
         if (phase === 'preview' && finding === missingTag(version)) return true;
         if (migration && historicalFailureMayBeDeferred && finding === knownHistoricalReleaseFailure) return true;
+        if (bootstrap && historicalFailureMayBeDeferred && finding === knownHistoricalLatestFailure) return true;
         // A matching GitHub tag can predate npm publication in this migration; defer only
         // the exact tag/latest mismatch while the candidate is demonstrably unpublished.
         if (bootstrap && historicalFailureMayBeDeferred && finding === unpublishedTagMismatch) return true;
