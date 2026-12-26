@@ -286,7 +286,6 @@ tests.integration(path.join(__dirname, '..'), {
                 }
                 await harness.enableSendTo();
                 const snapshot = async () => JSON.parse((await harness.states.getStateAsync(instance + '.snapshot')).val);
-                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     const draft = await new Promise(resolve => {
