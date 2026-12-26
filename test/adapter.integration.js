@@ -326,7 +326,6 @@ tests.integration(path.join(__dirname, '..'), {
                 await harness.objects.setObjectAsync(enumId, {
                     type: 'enum', common: { name: 'Strommessung', members: ids }, native: {},
                 });
-                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     const stored = await harness.states.getStateAsync('hotwin-energy-manager.0.snapshot');
@@ -368,7 +367,6 @@ tests.integration(path.join(__dirname, '..'), {
                     }
                 }
                 await states.setStateAsync(instance + '.consumption', { val: null, ack: true });
-                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     assert.deepEqual((await harness.getAdapterConfig()).native.meterOverlaps, links);
