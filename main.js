@@ -338,7 +338,7 @@ class EnergyManager extends utils.Adapter {
         }
         const cutoff = now - 7 * 86400000;
         ledger.priceHistory = Object.fromEntries([...priceHistory].filter(([, item]) => item.end_timestamp > cutoff));
-        if (await accumulate.writeLedger(this, this.persistedLedger, ledger, { minIntervalMs: 5 * 60 * 1000 })) {
+        if (await accumulate.writeLedger(this, this.persistedLedger, ledger)) {
             this.persistedLedger = ledger;
         }
         this.ledger = ledger;
