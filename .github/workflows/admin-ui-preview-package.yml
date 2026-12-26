@@ -38,7 +38,7 @@ jobs:
           sha256sum ./*.tgz > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Upload preview package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hotwin-energy-manager-0.7.0-dev.1-preview
           path: |
