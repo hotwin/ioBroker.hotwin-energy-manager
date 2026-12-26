@@ -133,6 +133,10 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.7.1
+
+- Require `js-controller >= 7.0.7` in `io-package.json`, remove legacy HTML admin settings in favor of `jsonConfig`, and polish the topbar and light-theme quick-access layout.
+
 ### 0.7.0
 
 - Add a native JSONConfig Admin interface that follows the ioBroker Admin light/dark theme alongside the modern Energy Manager dashboard.
