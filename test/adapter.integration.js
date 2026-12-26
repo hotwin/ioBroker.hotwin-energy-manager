@@ -286,6 +286,7 @@ tests.integration(path.join(__dirname, '..'), {
                 }
                 await harness.enableSendTo();
                 const snapshot = async () => JSON.parse((await harness.states.getStateAsync(instance + '.snapshot')).val);
+                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     const draft = await new Promise(resolve => {
@@ -326,6 +327,7 @@ tests.integration(path.join(__dirname, '..'), {
                 await harness.objects.setObjectAsync(enumId, {
                     type: 'enum', common: { name: 'Strommessung', members: ids }, native: {},
                 });
+                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     const stored = await harness.states.getStateAsync('hotwin-energy-manager.0.snapshot');
@@ -367,6 +369,7 @@ tests.integration(path.join(__dirname, '..'), {
                     }
                 }
                 await states.setStateAsync(instance + '.consumption', { val: null, ack: true });
+                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     assert.deepEqual((await harness.getAdapterConfig()).native.meterOverlaps, links);
@@ -442,6 +445,7 @@ tests.integration(path.join(__dirname, '..'), {
                     }
                     assert.fail(message);
                 }
+                let stopped = false;
                 try {
                     await harness.startAdapterAndWait(true);
                     const baseState = await readState('snapshot');
@@ -474,9 +478,10 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.equal((await readState('snapshot')).val, baseState.val);
                     assert.equal((await readState('totalPower')).val, 25);
                     await harness.stopAdapter();
+                    stopped = true;
                     assert.ok(Math.abs(total(JSON.parse((await readState('consumption')).val).days) - 0.125) < 1e-10);
                 } finally {
-                    await harness.stopAdapter().catch(() => {});
+                    if (!stopped) await harness.stopAdapter();
                 }
             });
         });
