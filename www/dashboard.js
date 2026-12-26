@@ -1468,20 +1468,18 @@ async function connect() {
 }
 
 // ioBroker Admin passes react=light or react=dark to custom tabs.
-const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const themeParam = new URLSearchParams(location.search);
 let adminTheme = themeParam.get('react') || themeParam.get('theme');
 function chartColor(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 function applyTheme() {
-    const dark = adminTheme ? /dark/i.test(adminTheme) : systemTheme.matches;
+    const dark = adminTheme ? /dark/i.test(adminTheme) : false;
     const next = dark ? 'dark' : 'light';
     const changed = document.documentElement.dataset.theme !== next;
     document.documentElement.dataset.theme = next;
     if (changed && snapshot) renderOverviewCharts();
 }
-systemTheme.addEventListener('change', applyTheme);
 window.addEventListener('message', event => {
     if (event.source !== window.parent || event.origin !== location.origin) return;
     if (event.data?.type === 'updateTheme' && typeof event.data.themeName === 'string') {
