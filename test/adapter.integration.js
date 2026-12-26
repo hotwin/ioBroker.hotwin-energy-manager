@@ -392,20 +392,22 @@ tests.integration(path.join(__dirname, '..'), {
                         await states.setStateAsync(source.powerId, { val: (3 - i) * 100, ack: true });
                     }
                     const deadline = Date.now() + 45000;
-                    let ledger;
+                    let live;
                     while (Date.now() < deadline) {
-                        ledger = JSON.parse((await read('consumption')).val);
-                        if (ledger.days?.[ledger.day]?.kWh > 0) break;
+                        live = JSON.parse((await read('snapshot')).val);
+                        const day = live.days ? live.days[live.day] : null;
+                        if (day?.kWh > 0 || live.devices?.[0]?.energyKWh === 30.375) break;
                         await wait(100);
                     }
-                    assert.equal(ledger.days[ledger.day].kWh, 0.375);
-                    assert.deepEqual(Object.values(ledger.deviceDays[ledger.day]).map(device => device.kWh),
-                        [0.375, 0.25, 0.125]);
-                    assert.deepEqual(Object.values(ledger.deviceDays[ledger.day]).map(device => device.attributed.kWh),
-                        [0.125, 0.125, 0.125]);
                 } finally {
                     await harness.stopAdapter();
                 }
+                const ledger = JSON.parse((await read('consumption')).val);
+                assert.equal(ledger.days[ledger.day].kWh, 0.375);
+                assert.deepEqual(Object.values(ledger.deviceDays[ledger.day]).map(device => device.kWh),
+                    [0.375, 0.25, 0.125]);
+                assert.deepEqual(Object.values(ledger.deviceDays[ledger.day]).map(device => device.attributed.kWh),
+                    [0.125, 0.125, 0.125]);
             });
         });
         suite('Dashboard updates', getHarness => {
@@ -471,9 +473,10 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.ok(Math.abs(total(frame.delta.daily.replace) - 0.125) < 1e-10);
                     assert.equal((await readState('snapshot')).val, baseState.val);
                     assert.equal((await readState('totalPower')).val, 25);
+                    await harness.stopAdapter();
                     assert.ok(Math.abs(total(JSON.parse((await readState('consumption')).val).days) - 0.125) < 1e-10);
                 } finally {
-                    await harness.stopAdapter();
+                    await harness.stopAdapter().catch(() => {});
                 }
             });
         });

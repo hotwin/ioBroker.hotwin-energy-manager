@@ -508,3 +508,109 @@ test('writeLedger throttles active consumption writes and flushes on day change 
     assert.equal(await accumulate.writeLedger(adapter, activeWithinWindow, nextDay, { minIntervalMs: 300000 }), true);
     assert.equal(written.length, 3);
 });
+
+test('EnergyManager.poll throttles consumption writes (300000 ms) and flushes on day change and unload', async () => {
+    const corePath = require.resolve('@iobroker/adapter-core');
+    const mainPath = require.resolve('../main');
+    const originalCore = require.cache[corePath];
+    const originalMain = require.cache[mainPath];
+    const { EventEmitter } = require('node:events');
+
+    class FakeAdapter extends EventEmitter {
+        constructor(opts) {
+            super();
+            this.name = opts.name;
+            this.namespace = opts.name + '.0';
+            this.config = {
+                autoShelly: false, autoTuya: false, autoZigbee: false,
+                marketPriceSource: 'state', marketPriceStateId: '',
+                storageInstance: '', sources: [{ id: 'm1', powerId: 'test.0.p', energyId: 'test.0.e' }],
+            };
+            this.log = { info() {}, warn() {}, error() {}, debug() {} };
+        }
+        setTimeout() { return null; }
+        clearTimeout() {}
+    }
+
+    require.cache[corePath] = { id: corePath, filename: corePath, loaded: true, exports: { Adapter: FakeAdapter } };
+    delete require.cache[mainPath];
+
+    let currentNow = Date.parse('2026-12-15T22:55:00Z'); // 23:55 Berlin
+    let meterEnergy = 10;
+    const RealDateNow = Date.now;
+    Date.now = () => currentNow;
+
+    try {
+        const createAdapter = require('../main');
+        const manager = createAdapter({});
+        const consumptionWrites = [];
+        const warnings = [];
+        manager.log = { info() {}, warn: msg => warnings.push(msg), error: msg => warnings.push(msg), debug() {} };
+        manager.historyObjects = new Map();
+        manager.config = {
+            autoShelly: false, autoTuya: false, autoZigbee: false,
+            marketPriceSource: 'state', marketPriceStateId: '',
+            storageInstance: '', sources: [{ id: 'm1', powerId: 'test.0.p', energyId: 'test.0.e' }],
+        };
+        manager.measurements.read = async id => (id === 'test.0.p'
+            ? { val: 500, ts: currentNow, ack: true }
+            : { val: meterEnergy, ts: currentNow, ack: true });
+        manager.getForeignStateAsync = async id => (id === 'test.0.p'
+            ? { val: 500, ts: currentNow, ack: true }
+            : { val: meterEnergy, ts: currentNow, ack: true });
+        manager.getForeignObjectAsync = async id => (id === 'test.0.p'
+            ? { _id: id, type: 'state', common: { name: 'Power', type: 'number', unit: 'W' } }
+            : { _id: id, type: 'state', common: { name: 'Energy', type: 'number', unit: 'kWh' } });
+        manager.getForeignObjectsAsync = async () => ({});
+        manager.getObjectViewAsync = async () => ({ rows: [] });
+        manager.setObjectNotExistsAsync = async () => {};
+        manager.extendObjectAsync = async () => {};
+        manager.subscribeForeignStatesAsync = async () => {};
+        manager.subscribeForeignObjectsAsync = async () => {};
+        manager.unsubscribeForeignStatesAsync = async () => {};
+        manager.unsubscribeForeignObjectsAsync = async () => {};
+        manager.getEnumAsync = async () => ({ result: [] });
+        manager.getStateAsync = async () => null;
+        manager.getStatesAsync = async () => ({});
+        manager.setStateChangedAsync = async () => {};
+        manager.setStateAsync = async (id, val) => {
+            if (id === 'consumption') consumptionWrites.push(accumulate.parseLedger(val));
+        };
+
+        await manager.poll();
+        assert.deepEqual(warnings, []);
+        assert.equal(consumptionWrites.length, 1);
+
+        // 1 minute later (within 300000 ms): ledger updates in memory, DB write is throttled
+        currentNow += 60_000;
+        meterEnergy = 10.5;
+        manager.measurements.update('test.0.e', { val: meterEnergy, ts: currentNow, ack: true });
+        await manager.poll();
+        assert.equal(consumptionWrites.length, 1);
+        assert.equal(manager.ledger.days['2026-12-15'].kWh, 0.5);
+
+        // Day change (00:01 Berlin, 2 minutes after previous write): forced flush on new day
+        currentNow = Date.parse('2026-12-15T23:01:00Z');
+        meterEnergy = 10.75;
+        manager.measurements.update('test.0.e', { val: meterEnergy, ts: currentNow, ack: true });
+        await manager.poll();
+        assert.equal(consumptionWrites.length, 2);
+
+        // Another active update within 300000 ms on the new day, followed by controlled unload
+        currentNow += 60_000;
+        meterEnergy = 11.0;
+        manager.measurements.update('test.0.e', { val: meterEnergy, ts: currentNow, ack: true });
+        await manager.poll();
+        assert.equal(consumptionWrites.length, 2);
+
+        await manager.unloadAdapter();
+        assert.equal(consumptionWrites.length, 3);
+        assert.ok(Math.abs(consumptionWrites[2].days['2026-12-16'].kWh - 0.3) < 1e-10);
+    } finally {
+        Date.now = RealDateNow;
+        if (originalCore) require.cache[corePath] = originalCore;
+        else delete require.cache[corePath];
+        if (originalMain) require.cache[mainPath] = originalMain;
+        else delete require.cache[mainPath];
+    }
+});
