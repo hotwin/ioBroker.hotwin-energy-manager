@@ -92,26 +92,25 @@ test('automatic Tuya and Zigbee inclusion both start disabled', () => {
  }
 });
 
-test('the preview uses native JSONConfig and retains the HTML fallback unchanged', () => {
+test('the preview uses native JSONConfig without legacy admin/index.html (W5047)', () => {
  assert.equal(io.common.adminUI.config, 'json');
  assert.equal(io.common.adminUI.tab, 'html');
  assert.equal(io.common.messagebox, true);
  const jsonConfig = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'jsonConfig.json'), 'utf8'));
  const settingsSchema = JSON.parse(fs.readFileSync(path.join(root, 'admin', 'settings-schema.json'), 'utf8'));
  assert.deepEqual(jsonConfig, settingsSchema);
- assert.ok(fs.existsSync(path.join(root, 'admin', 'index.html')));
- assert.ok(fs.existsSync(path.join(root, 'admin', 'instance-settings.js')));
+ assert.ok(!fs.existsSync(path.join(root, 'admin', 'index.html')));
+ assert.ok(!fs.existsSync(path.join(root, 'admin', 'instance-settings.js')));
+ assert.ok(!fs.existsSync(path.join(root, 'admin', 'instance-settings.css')));
  assert.ok(fs.existsSync(path.join(root, 'admin', 'tab.html')));
 });
 
-test('settings footer mirrors the dashboard support destinations', () => {
- const admin = fs.readFileSync(path.join(root,'admin','index.html'),'utf8');
+test('dashboard and web footer mirror the support destinations', () => {
  const dashboard = fs.readFileSync(path.join(root,'admin','tab.html'),'utf8');
  const links = html => Array.from(
   html.split('<footer class="project-footer">')[1].split('</footer>')[0].matchAll(/href="([^"]+)"/g),
   match => match[1]);
- assert.deepEqual(links(admin), links(dashboard));
- assert.deepEqual(links(admin), [
+ assert.deepEqual(links(dashboard), [
   'https://boettcher-services.duckdns.org/',
   'https://github.com/hotwin/ioBroker.hotwin-energy-manager',
   'https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues',
