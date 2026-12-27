@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.7.2",
+        "version": "0.7.3",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -97,6 +97,19 @@
                 "ru": "Настроен стандартный скрипт публикации ioBroker.",
                 "uk": "Налаштовано стандартний скрипт публікації ioBroker.",
                 "zh-cn": "配置了标准的 ioBroker 发布脚本。"
+            },
+            "0.7.3": {
+                "de": "Fehlende Übersetzungen für den Datenpunkt zur aWATTar-Preisverfügbarkeit ergänzt.",
+                "en": "Added missing translations for the aWATTar price availability state.",
+                "es": "Se añadieron las traducciones que faltaban para el estado de disponibilidad del precio de aWATTar.",
+                "fr": "Ajout des traductions manquantes pour l’état de disponibilité du prix aWATTar.",
+                "it": "Aggiunte le traduzioni mancanti per lo stato di disponibilità del prezzo aWATTar.",
+                "nl": "Ontbrekende vertalingen toegevoegd voor de status van de beschikbaarheid van de aWATTar-prijs.",
+                "pl": "Dodano brakujące tłumaczenia stanu dostępności ceny aWATTar.",
+                "pt": "Adicionadas as traduções em falta para o estado de disponibilidade do preço da aWATTar.",
+                "ru": "Добавлены недостающие переводы состояния доступности цены aWATTar.",
+                "uk": "Додано відсутні переклади стану доступності ціни aWATTar.",
+                "zh-cn": "补充了 aWATTar 价格可用状态缺失的翻译。"
             }
         },
         "adminTab": {
@@ -214,7 +227,16 @@
             "common": {
                 "name": {
                     "de": "Aktueller aWATTar-Preis verfügbar",
-                    "en": "Current aWATTar price available"
+                    "en": "Current aWATTar price available",
+                    "ru": "Доступна текущая цена aWATTar",
+                    "pt": "Preço atual da aWATTar disponível",
+                    "nl": "Huidige aWATTar-prijs beschikbaar",
+                    "fr": "Prix actuel aWATTar disponible",
+                    "it": "Prezzo attuale aWATTar disponibile",
+                    "es": "Precio actual de aWATTar disponible",
+                    "pl": "Dostępna aktualna cena aWATTar",
+                    "uk": "Доступна поточна ціна aWATTar",
+                    "zh-cn": "当前 aWATTar 价格可用"
                 },
                 "type": "boolean",
                 "role": "indicator",
