@@ -90,5 +90,14 @@
   "tariffHistory": "Tariff history (mid-year changes)",
   "tariffHistoryHelp": "Optional dated periods (YYYY-MM-DD) for mid-year tariff, base charge, or advance changes.",
   "tariffHistoryStart": "Valid from (YYYY-MM-DD)",
-  "tariffHistoryEnd": "Valid until (optional)"
+  "tariffHistoryEnd": "Valid until (optional)",
+  "overlapUnavailable": "Cannot split these readings yet",
+  "overlapUpstream": "Main socket",
+  "overlapIndividual": "Individual consumption",
+  "overlapContribution": "Remaining consumption",
+  "overlapStale": "Reading outdated",
+  "lastSuccessfulMeasurement": "Last successful measurement",
+  "overlapMeasurement": "Overlapping measurement",
+  "measurementIncomplete": "Measurement incomplete",
+  "deviceUnreachable": "Device unreachable"
 }

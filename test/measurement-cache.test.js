@@ -26,6 +26,8 @@ test('subscribed measurement events supersede initial reads and stale subscripti
     cache.invalidate('shelly.0.new.Power');
     assert.equal(await cache.getForeignObjectsAsync('shelly.*', 'state'), 2);
     assert.deepEqual(await cache.getForeignStateAsync(id), { val: 20 });
+    assert.equal(cache.getStateMeta(id)?.lastReadAt, undefined);
+    assert.equal(typeof cache.getStateMeta(id)?.lastEventAt, 'number');
     cache.update(id, { val: 30 });
     assert.deepEqual(await cache.getForeignStateAsync(id), { val: 30 });
     assert.equal(reads, 1);

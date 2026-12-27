@@ -90,5 +90,14 @@
   "tariffHistory": "Historia taryf",
   "tariffHistoryHelp": "Opcjonalne okresy z datą (YYYY-MM-DD) dla zmian taryfy lub opłaty stałej.",
   "tariffHistoryStart": "Obowiązuje od (YYYY-MM-DD)",
-  "tariffHistoryEnd": "Obowiązuje do (opcjonalnie)"
+  "tariffHistoryEnd": "Obowiązuje do (opcjonalnie)",
+  "overlapUnavailable": "Nie można jeszcze podzielić pomiarów",
+  "overlapUpstream": "Gniazdo główne",
+  "overlapIndividual": "Zużycie indywidualne",
+  "overlapContribution": "Pozostałe zużycie",
+  "overlapStale": "Nieaktualna wartość pomiaru",
+  "lastSuccessfulMeasurement": "Ostatni udany pomiar",
+  "overlapMeasurement": "Pomiar nakładający się",
+  "measurementIncomplete": "Pomiar niekompletny",
+  "deviceUnreachable": "Urządzenie nieosiągalne"
 }

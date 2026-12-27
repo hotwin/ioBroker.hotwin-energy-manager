@@ -101,7 +101,7 @@ test('reports the main meter reading separately from power and diagnoses a missi
         getForeignStateAsync: async id => states[id],
     };
     assert.deepEqual(await readDevices.readHouseMeter(adapter), {
-        powerW: 2890, powerTs: 30, energyStatus: 'unconfigured',
+        powerW: 2890, powerTs: 30, powerLc: null, powerCommTs: 30, energyStatus: 'unconfigured',
     });
     adapter.config.houseEnergyId = 'wrongId';
     assert.equal((await readDevices.readHouseMeter(adapter)).energyStatus, 'missing');
@@ -114,7 +114,7 @@ test('reports the main meter reading separately from power and diagnoses a missi
 });
 
 test('only compares fresh, distinct main and submeter power readings', async () => {
-    const now = 100000;
+    const now = Date.UTC(2026, 11, 27, 12, 0, 0);
     const meter = { powerW: 2890, powerTs: now - 5000 };
     const device = { powerId: 'device', powerW: 2570, powerTs: now - 10000 };
     const adapter = {
@@ -124,11 +124,11 @@ test('only compares fresh, distinct main and submeter power readings', async () 
     };
     const difference = (...devices) => readDevices.unassignedPower(adapter, meter, devices, now);
     assert.deepEqual(await difference(device, { ...device, exclude: true }), {
-        unassignedW: 320, unassignedUntil: now + 50000,
+        unassignedW: 320, unassignedUntil: now - 10000 + 15 * 60000,
     });
     for (const changed of [
-        { powerTs: now - 60000 }, { powerTs: now - 35001 }, { powerTs: now + 1 },
-        { powerW: null }, { powerW: 3000 }, { powerW: -1 }, { powerId: 'alias.main' },
+        { powerTs: now - 48 * 3600000 - 1 }, { powerTs: now - (15 * 60000 + 6000) }, { powerTs: now + 1 },
+        { reachable: false }, { powerW: null }, { powerW: 3000 }, { powerW: -1 }, { powerId: 'alias.main' },
     ]) {
         assert.equal(await difference({ ...device, ...changed }), null);
     }

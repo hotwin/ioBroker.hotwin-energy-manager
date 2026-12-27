@@ -90,5 +90,14 @@
   "tariffHistory": "Tariefhistorie",
   "tariffHistoryHelp": "Optionele gedateerde perioden (YYYY-MM-DD) voor tarief- of voorschotwijzigingen.",
   "tariffHistoryStart": "Geldig vanaf (YYYY-MM-DD)",
-  "tariffHistoryEnd": "Geldig tot (optioneel)"
+  "tariffHistoryEnd": "Geldig tot (optioneel)",
+  "overlapUnavailable": "Meetwaarden nog niet te verdelen",
+  "overlapUpstream": "Hoofdstopcontact",
+  "overlapIndividual": "Individueel verbruik",
+  "overlapContribution": "Restverbruik",
+  "overlapStale": "Meetwaarde verouderd",
+  "lastSuccessfulMeasurement": "Laatste geslaagde meting",
+  "overlapMeasurement": "Overlappende meting",
+  "measurementIncomplete": "Meting onvolledig",
+  "deviceUnreachable": "Apparaat niet bereikbaar"
 }

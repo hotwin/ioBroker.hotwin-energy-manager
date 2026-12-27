@@ -38,7 +38,7 @@ test('missing, stale or inconsistent grouped readings never substitute or add do
     const missing = measure([devices[0], devices[2]], rows);
     assert.equal(missing.totalPower, 300);
     assert.deepEqual(missing.devices.map(device => device.contributionW), [null, null]);
-    for (const patch of [{ powerTs: now - 31000 }, { powerW: 400 }]) {
+    for (const patch of [{ powerTs: now - (15 * 60000 + 1000) }, { powerW: 400 }]) {
         const measured = measure([devices[0], { ...devices[1], ...patch }, devices[2]], rows);
         assert.equal(measured.totalPower, 300);
         assert.deepEqual(measured.devices.map(device => device.contributionW), [null, null, null]);
@@ -110,10 +110,91 @@ test('root outages and timing mismatches do not invent aggregate zeros or room a
     assert.equal(accumulate.recordedKWh(later, later.day), 4);
     assert.equal(later.days[later.day].pricedKWh, 0);
     assert.ok(Object.values(later.deviceDays[later.day]).every(entry => !entry.attributed.observed));
-    const skew = poll(baseline, 1, 42, 30.5, 31000);
+    const skew = poll(baseline, 1, 42, 30.5, 15 * 60000 + 1000);
     assert.equal(accumulate.recordedKWh(skew, skew.day), 2);
     assert.ok(Object.values(skew.deviceDays[skew.day]).every(entry => !entry.attributed.observed));
     const zero = poll(baseline, 1, 40, 30);
     assert.equal(accumulate.recordedKWh(zero, zero.day), 0);
     assert.ok(Object.values(zero.deviceDays[zero.day]).every(entry => entry.attributed.observed));
+});
+
+test('living room Terrarium and Aquarium split power and kWh cleanly without double counting', () => {
+    const accumulate = require('../lib/consumption');
+    const t0 = Date.parse('2026-12-27T10:00:00Z');
+    const livingRoom = [
+        { id: 'terrarium-main', powerId: 'terrarium.main.p', meterId: 'terrarium.main.e', powerW: 250, powerTs: t0 - 40 * 3600000, powerCommTs: t0, room: 'Wohnzimmer', name: 'Hauptsteckdose Terrarium' },
+        { id: 'terrarium-pump', powerId: 'terrarium.pump.p', meterId: 'terrarium.pump.e', powerW: 45, powerTs: t0 - 2 * 60000, room: 'Wohnzimmer', name: 'Terrarium Pumpe 1' },
+        { id: 'terrarium-heater', powerId: 'terrarium.heater.p', meterId: 'terrarium.heater.e', powerW: 120, powerTs: t0 - 5 * 60000, room: 'Wohnzimmer', name: 'Terrarium Heizung' },
+        { id: 'aquarium-main', powerId: 'aquarium.main.p', meterId: 'aquarium.main.e', powerW: 300, powerTs: t0, room: 'Wohnzimmer', name: 'Hauptsteckdose Aquarium' },
+        { id: 'aquarium-pump', powerId: 'aquarium.pump.p', meterId: 'aquarium.pump.e', powerW: 30, powerTs: t0 - 60000, room: 'Wohnzimmer', name: 'Aquarium Pumpe' },
+        { id: 'aquarium-heater', powerId: 'aquarium.heater.p', meterId: 'aquarium.heater.e', powerW: 150, powerTs: t0 - 120000, room: 'Wohnzimmer', name: 'Heizstab Aquarium' },
+    ];
+    const links = [
+        { upstreamId: 'terrarium.main.p', downstreamId: 'terrarium.pump.p' },
+        { upstreamId: 'terrarium.main.p', downstreamId: 'terrarium.heater.p' },
+        { upstreamId: 'aquarium.main.p', downstreamId: 'aquarium.pump.p' },
+        { upstreamId: 'aquarium.main.p', downstreamId: 'aquarium.heater.p' },
+    ];
+    const overlap = meterOverlap(livingRoom, links);
+    const measured = measuredPower(livingRoom, overlap, t0);
+    assert.equal(measured.totalPower, 550);
+    assert.equal(measured.rooms.get('Wohnzimmer').powerW, 550);
+    assert.deepEqual(measured.devices.map(d => [d.name, d.overlapStatus, d.contributionW]), [
+        ['Hauptsteckdose Terrarium', 'uncertain', 85],
+        ['Terrarium Pumpe 1', 'uncertain', 45],
+        ['Terrarium Heizung', 'uncertain', 120],
+        ['Hauptsteckdose Aquarium', 'active', 120],
+        ['Aquarium Pumpe', 'active', 30],
+        ['Heizstab Aquarium', 'active', 150],
+    ]);
+    assert.equal(measured.devices[0].overlapUncertain, true);
+    assert.equal(measured.devices[0].overlapReason, 'stale');
+    assert.equal(measured.devices[3].overlapUncertain, undefined);
+
+    const t1 = t0 + 2 * 60000;
+    const baseEnergy = [100, 10, 20, 200, 15, 25];
+    const nextEnergy = [102.5, 10.5, 20, 203, 15.3, 26.5];
+    const step0 = accumulate(null, livingRoom.map((d, i) => ({ ...d, energyKWh: baseEnergy[i], energyTs: t0 })), t0, 30, 'Europe/Berlin', null, null, overlap);
+    const step1 = accumulate(step0, livingRoom.map((d, i) => ({
+        ...d,
+        energyKWh: nextEnergy[i],
+        energyTs: i === 2 ? t0 : t1, // Terrarium Heizung stayed unchanged (0 kWh)
+    })), t1, 30, 'Europe/Berlin', null, null, overlap);
+    assert.equal(step1.days[step1.day].kWh, 5.5);
+    const dayDevices = step1.deviceDays[step1.day];
+    assert.ok(Math.abs(dayDevices['terrarium-main'].kWh - 2.5) < 1e-9);
+    assert.ok(Math.abs(dayDevices['terrarium-main'].attributed.kWh - 2.0) < 1e-9);
+    assert.equal(dayDevices['terrarium-main'].attributed.uncertain, true);
+    assert.ok(Math.abs(dayDevices['terrarium-pump'].attributed.kWh - 0.5) < 1e-9);
+    assert.equal(dayDevices['terrarium-pump'].attributed.uncertain, true);
+    assert.ok(Math.abs(dayDevices['aquarium-main'].kWh - 3.0) < 1e-9);
+    assert.ok(Math.abs(dayDevices['aquarium-main'].attributed.kWh - 1.2) < 1e-9);
+    assert.equal(dayDevices['aquarium-main'].attributed.uncertain, undefined);
+    assert.ok(Math.abs(dayDevices['aquarium-pump'].attributed.kWh - 0.3) < 1e-9);
+    assert.ok(Math.abs(dayDevices['aquarium-heater'].attributed.kWh - 1.5) < 1e-9);
+});
+
+test('stale, unreachable and missing readings report explicit overlap reasons without faking totals', () => {
+    const t0 = Date.UTC(2026, 11, 27, 12, 0, 0);
+    const base = [
+        { id: 'main', powerId: 'main.p', powerW: 200, powerTs: t0, room: 'Wohnzimmer', name: 'Hauptsteckdose' },
+        { id: 'sub', powerId: 'sub.p', powerW: 80, powerTs: t0, room: 'Wohnzimmer', name: 'Untergerät' },
+    ];
+    const links = [{ upstreamId: 'main.p', downstreamId: 'sub.p' }];
+
+    const staleDevices = [{ ...base[0], powerTs: t0 - 49 * 3600000 }, base[1]];
+    const stale = measuredPower(staleDevices, meterOverlap(staleDevices, links), t0);
+    assert.equal(stale.devices[0].overlapStatus, 'unavailable');
+    assert.equal(stale.devices[0].overlapReason, 'stale');
+    assert.equal(stale.rooms.get('Wohnzimmer').overlapIncomplete, true);
+
+    const unreachableDevices = [base[0], { ...base[1], reachable: false }];
+    const unreachable = measuredPower(unreachableDevices, meterOverlap(unreachableDevices, links), t0);
+    assert.equal(unreachable.devices[1].overlapReason, 'unreachable');
+    assert.equal(unreachable.devices[0].contributionW, null);
+
+    const missingDevices = [base[0], { ...base[1], powerW: null }];
+    const missing = measuredPower(missingDevices, meterOverlap(missingDevices, links), t0);
+    assert.equal(missing.devices[1].overlapReason, 'missing');
+    assert.equal(missing.devices[0].contributionW, null);
 });

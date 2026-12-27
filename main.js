@@ -9,7 +9,7 @@ const utils = require('@iobroker/adapter-core');
 const accumulate = require('./lib/consumption');
 const { meterOverlap, measuredPower, roomContributions, meterLinkChoices, prefillMeterLinks } = require('./lib/meter-overlap');
 const readDevices = require('./lib/sources');
-const { detectedMeters, formatMeterCatalog, mergeDetectedMeters } = require('./lib/meter-catalog');
+const { detectedMeters, formatMeterCatalog, formatCatalogUnavailable, mergeDetectedMeters } = require('./lib/meter-catalog');
 const energyInsights = require('./lib/energy-insights');
 const costManager = require('./lib/cost-manager');
 const { priceSnapshot, normalizePriceFeed, normalizeEnergyCharts, marketFeed } = require('./lib/prices');
@@ -102,7 +102,7 @@ class EnergyManager extends utils.Adapter {
         const { brand } = message.message ?? {};
         if (!['shelly', 'tuya', 'zigbee'].includes(brand)) return;
         const rows = await this.getDetectedMeters(brand);
-        reply(rows ? formatMeterCatalog(rows, this.language) : 'Geräteliste gerade nicht verfügbar.');
+        reply(rows ? formatMeterCatalog(rows, this.language) : formatCatalogUnavailable(this.language));
     }
 
     async start() {
@@ -370,7 +370,7 @@ class EnergyManager extends utils.Adapter {
         }));
         const rawPersons = Number(this.config.householdPersons);
         const householdPersons = Number.isInteger(rawPersons) && rawPersons >= 1 && rawPersons <= 20 ? rawPersons : null;
-        const snapshot = { ts: now, version, devices: accumulate.withMeterDiagnostics(devices, ledger),
+        const snapshot = { ts: now, version, language: this.language || 'en', devices: accumulate.withMeterDiagnostics(devices, ledger),
             houseMeter, solar, totalPower, marketSource, marketCt, tariffCt, currentPrice, householdPersons,
             prices: prices.filter(item => item.end_timestamp > now), insights, costs,
             monthlyArchive, daily: ledger.days, deviceDays: ledger.deviceDays, hourly: ledger.hourly,

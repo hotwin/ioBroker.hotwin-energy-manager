@@ -90,5 +90,14 @@
   "tariffHistory": "电价历史（年度内变更）",
   "tariffHistoryHelp": "可选的日期区间（YYYY-MM-DD），用于记录年度内的电价、基本费或预付款变更。",
   "tariffHistoryStart": "生效日期 (YYYY-MM-DD)",
-  "tariffHistoryEnd": "结束日期（可选）"
+  "tariffHistoryEnd": "结束日期（可选）",
+  "overlapUnavailable": "测量值暂无法拆分",
+  "overlapUpstream": "主插座",
+  "overlapIndividual": "单项用电",
+  "overlapContribution": "剩余用电",
+  "overlapStale": "测量值已过期",
+  "lastSuccessfulMeasurement": "最近一次成功测量",
+  "overlapMeasurement": "重叠测量",
+  "measurementIncomplete": "测量不完整",
+  "deviceUnreachable": "设备不可达"
 }

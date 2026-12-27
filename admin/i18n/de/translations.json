@@ -90,5 +90,14 @@
   "tariffHistory": "Tarifhistorie (unterjährige Wechsel)",
   "tariffHistoryHelp": "Optionale Zeiträume (YYYY-MM-DD) für unterjährige Tarif-, Grundpreis- oder Abschlagswechsel.",
   "tariffHistoryStart": "Gültig ab (YYYY-MM-DD)",
-  "tariffHistoryEnd": "Gültig bis (optional)"
+  "tariffHistoryEnd": "Gültig bis (optional)",
+  "overlapUnavailable": "Messwerte noch nicht aufteilbar",
+  "overlapUpstream": "Hauptsteckdose",
+  "overlapIndividual": "Einzelverbrauch",
+  "overlapContribution": "Restverbrauch",
+  "overlapStale": "Messwert veraltet",
+  "lastSuccessfulMeasurement": "Letzte erfolgreiche Messung",
+  "overlapMeasurement": "Überlappende Messung",
+  "measurementIncomplete": "Messung unvollständig",
+  "deviceUnreachable": "Gerät nicht erreichbar"
 }

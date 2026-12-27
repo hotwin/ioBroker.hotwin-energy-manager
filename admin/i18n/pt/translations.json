@@ -90,5 +90,14 @@
   "tariffHistory": "Histórico de tarifas",
   "tariffHistoryHelp": "Períodos datados opcionais (YYYY-MM-DD) para alterações de tarifa ou taxa fixa.",
   "tariffHistoryStart": "Válido a partir de (YYYY-MM-DD)",
-  "tariffHistoryEnd": "Válido até (opcional)"
+  "tariffHistoryEnd": "Válido até (opcional)",
+  "overlapUnavailable": "Ainda não é possível dividir os valores",
+  "overlapUpstream": "Tomada principal",
+  "overlapIndividual": "Consumo individual",
+  "overlapContribution": "Consumo restante",
+  "overlapStale": "Valor de medição desatualizado",
+  "lastSuccessfulMeasurement": "Última medição bem-sucedida",
+  "overlapMeasurement": "Medição sobreposta",
+  "measurementIncomplete": "Medição incompleta",
+  "deviceUnreachable": "Dispositivo inacessível"
 }

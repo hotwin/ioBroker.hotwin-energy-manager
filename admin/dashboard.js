@@ -78,9 +78,12 @@ const translations = {
         roomPower: 'Current draw', roomNoReading: 'No power reading',
         roomToday: 'Room total today', roomEarlier: 'Previously recorded use',
         roomExcluded: 'Excluded from total',
-        overlapMeasured: 'Meter reading', overlapContribution: 'Counts towards total',
-        overlapDownstream: parent => 'After ' + parent, overlapUpstream: 'Upstream meter',
+        overlapMeasured: 'Meter reading', overlapIndividual: 'Individual consumption', overlapContribution: 'Remaining consumption',
+        overlapDownstream: parent => 'After ' + parent, overlapUpstream: 'Main socket',
+        overlapMeasurement: 'Overlapping measurement',
         overlapUnavailable: 'Cannot split these readings yet', overlapInvalid: 'Check the meter links',
+        overlapStale: 'Reading outdated', lastSuccessfulMeasurement: 'Last successful measurement',
+        measurementIncomplete: 'Measurement incomplete', deviceUnreachable: 'Device unreachable',
         overlapPartialRoom: 'Partial reading · overlapping meters cannot be split yet',
         overlapCostHint: 'Individual meters show their own readings, which can overlap. Room and household totals do not add linked meters twice.',
         energyFlow: 'Energy flow', flow: 'Energy flow',
@@ -210,9 +213,12 @@ const translations = {
         roomPower: 'Aktuelle Leistung', roomNoReading: 'Kein Leistungswert',
         roomToday: 'Raumverbrauch heute', roomEarlier: 'Früher erfasster Verbrauch',
         roomExcluded: 'Nicht in der Summe',
-        overlapMeasured: 'Gemessen', overlapContribution: 'Anteil an der Summe',
-        overlapDownstream: parent => 'Hinter ' + parent, overlapUpstream: 'Vorgeschaltete Messstelle',
+        overlapMeasured: 'Gemessen', overlapIndividual: 'Einzelverbrauch', overlapContribution: 'Restverbrauch',
+        overlapDownstream: parent => 'Hinter ' + parent, overlapUpstream: 'Hauptsteckdose',
+        overlapMeasurement: 'Überlappende Messung',
         overlapUnavailable: 'Messwerte noch nicht aufteilbar', overlapInvalid: 'Messstellen-Zuordnung prüfen',
+        overlapStale: 'Messwert veraltet', lastSuccessfulMeasurement: 'Letzte erfolgreiche Messung',
+        measurementIncomplete: 'Messung unvollständig', deviceUnreachable: 'Gerät nicht erreichbar',
         overlapPartialRoom: 'Teilwert · überlappende Messwerte noch nicht aufteilbar',
         overlapCostHint: 'Einzelgeräte zeigen ihre eigenen Messwerte. Diese können sich überlappen; Raum- und Gesamtsummen zählen verknüpfte Messstellen nicht doppelt.',
         energyFlow: 'Energiefluss', flow: 'Energiefluss',
@@ -265,7 +271,98 @@ const translations = {
         releases: 'Versionen und Änderungsprotokoll ansehen', excluded: 'Ausgeschlossen', enum: 'Aufzählung Strommessung',
         manual: 'Manuell', shelly: 'Shelly', priced: 'bewertet', instance: 'ioBroker-Instanz',
     },
+    es: {
+        overview: 'Resumen', navPrimary: 'Panel', navConsumption: 'Consumo', navDevices: 'Dispositivos y estancias', navPrices: 'Precios y costes',
+        overlapMeasured: 'Lectura', overlapIndividual: 'Consumo individual', overlapContribution: 'Consumo restante',
+        overlapUpstream: 'Toma principal', overlapMeasurement: 'Medición superpuesta',
+        overlapUnavailable: 'Los valores aún no se pueden dividir', overlapInvalid: 'Revisar la asignación de medidores',
+        overlapStale: 'Valor de medición obsoleto', lastSuccessfulMeasurement: 'Última medición correcta',
+        measurementIncomplete: 'Medición incompleta', deviceUnreachable: 'Dispositivo no accesible',
+        overlapPartialRoom: 'Valor parcial · mediciones superpuestas aún no divisibles',
+    },
+    fr: {
+        overview: 'Aperçu', navPrimary: 'Tableau de bord', navConsumption: 'Consommation', navDevices: 'Appareils et pièces', navPrices: 'Prix et coûts',
+        overlapMeasured: 'Mesuré', overlapIndividual: 'Consommation individuelle', overlapContribution: 'Consommation restante',
+        overlapUpstream: 'Prise principale', overlapMeasurement: 'Mesure chevauchante',
+        overlapUnavailable: 'Valeurs pas encore répartissables', overlapInvalid: 'Vérifier l’association des compteurs',
+        overlapStale: 'Valeur de mesure obsolète', lastSuccessfulMeasurement: 'Dernière mesure réussie',
+        measurementIncomplete: 'Mesure incomplète', deviceUnreachable: 'Appareil injoignable',
+        overlapPartialRoom: 'Valeur partielle · mesures chevauchantes pas encore répartissables',
+    },
+    it: {
+        overview: 'Panoramica', navPrimary: 'Dashboard', navConsumption: 'Consumo', navDevices: 'Dispositivi e stanze', navPrices: 'Prezzi e costi',
+        overlapMeasured: 'Misurato', overlapIndividual: 'Consumo individuale', overlapContribution: 'Consumo residuo',
+        overlapUpstream: 'Presa principale', overlapMeasurement: 'Misurazione sovrapposta',
+        overlapUnavailable: 'Valori non ancora suddivisibili', overlapInvalid: 'Verificare l’associazione dei contatori',
+        overlapStale: 'Valore di misura obsoleto', lastSuccessfulMeasurement: 'Ultima misurazione riuscita',
+        measurementIncomplete: 'Misurazione incompleta', deviceUnreachable: 'Dispositivo non raggiungibile',
+        overlapPartialRoom: 'Valore parziale · misurazioni sovrapposte non ancora suddivisibili',
+    },
+    nl: {
+        overview: 'Overzicht', navPrimary: 'Dashboard', navConsumption: 'Verbruik', navDevices: 'Apparaten en ruimtes', navPrices: 'Prijzen en kosten',
+        overlapMeasured: 'Gemeten', overlapIndividual: 'Individueel verbruik', overlapContribution: 'Restverbruik',
+        overlapUpstream: 'Hoofdstopcontact', overlapMeasurement: 'Overlappende meting',
+        overlapUnavailable: 'Meetwaarden nog niet te verdelen', overlapInvalid: 'Controleer de meterkoppelingen',
+        overlapStale: 'Meetwaarde verouderd', lastSuccessfulMeasurement: 'Laatste geslaagde meting',
+        measurementIncomplete: 'Meting onvolledig', deviceUnreachable: 'Apparaat niet bereikbaar',
+        overlapPartialRoom: 'Deelwaarde · overlappende metingen nog niet te verdelen',
+    },
+    pl: {
+        overview: 'Przegląd', navPrimary: 'Panel', navConsumption: 'Zużycie', navDevices: 'Urządzenia i pomieszczenia', navPrices: 'Ceny i koszty',
+        overlapMeasured: 'Zmierzono', overlapIndividual: 'Zużycie indywidualne', overlapContribution: 'Pozostałe zużycie',
+        overlapUpstream: 'Gniazdo główne', overlapMeasurement: 'Pomiar nakładający się',
+        overlapUnavailable: 'Nie można jeszcze podzielić pomiarów', overlapInvalid: 'Sprawdź powiązania liczników',
+        overlapStale: 'Nieaktualna wartość pomiaru', lastSuccessfulMeasurement: 'Ostatni udany pomiar',
+        measurementIncomplete: 'Pomiar niekompletny', deviceUnreachable: 'Urządzenie nieosiągalne',
+        overlapPartialRoom: 'Wartość częściowa · nakładające się pomiary nie są jeszcze podzielne',
+    },
+    pt: {
+        overview: 'Visão geral', navPrimary: 'Painel', navConsumption: 'Consumo', navDevices: 'Dispositivos e divisões', navPrices: 'Preços e custos',
+        overlapMeasured: 'Medido', overlapIndividual: 'Consumo individual', overlapContribution: 'Consumo restante',
+        overlapUpstream: 'Tomada principal', overlapMeasurement: 'Medição sobreposta',
+        overlapUnavailable: 'Ainda não é possível dividir os valores', overlapInvalid: 'Verificar a associação dos medidores',
+        overlapStale: 'Valor de medição desatualizado', lastSuccessfulMeasurement: 'Última medição bem-sucedida',
+        measurementIncomplete: 'Medição incompleta', deviceUnreachable: 'Dispositivo inacessível',
+        overlapPartialRoom: 'Valor parcial · medições sobrepostas ainda não divisíveis',
+    },
+    ru: {
+        overview: 'Обзор', navPrimary: 'Панель', navConsumption: 'Потребление', navDevices: 'Устройства и комнаты', navPrices: 'Цены и расходы',
+        overlapMeasured: 'Измерено', overlapIndividual: 'Индивидуальное потребление', overlapContribution: 'Остаточное потребление',
+        overlapUpstream: 'Главная розетка', overlapMeasurement: 'Перекрывающееся измерение',
+        overlapUnavailable: 'Значения пока нельзя разделить', overlapInvalid: 'Проверьте привязку счётчиков',
+        overlapStale: 'Значение измерения устарело', lastSuccessfulMeasurement: 'Последнее успешное измерение',
+        measurementIncomplete: 'Измерение неполное', deviceUnreachable: 'Устройство недоступно',
+        overlapPartialRoom: 'Частичное значение · перекрывающиеся измерения пока нельзя разделить',
+    },
+    uk: {
+        overview: 'Огляд', navPrimary: 'Панель', navConsumption: 'Споживання', navDevices: 'Пристрої та кімнати', navPrices: 'Ціни та витрати',
+        overlapMeasured: 'Виміряно', overlapIndividual: 'Окреме споживання', overlapContribution: 'Залишкове споживання',
+        overlapUpstream: 'Головна розетка', overlapMeasurement: 'Перехресне вимірювання',
+        overlapUnavailable: 'Значення ще не можна розділити', overlapInvalid: 'Перевірте прив’язку лічильників',
+        overlapStale: 'Значення вимірювання застаріло', lastSuccessfulMeasurement: 'Останнє успішне вимірювання',
+        measurementIncomplete: 'Вимірювання неповне', deviceUnreachable: 'Пристрій недоступний',
+        overlapPartialRoom: 'Часткове значення · перехресні вимірювання ще не можна розділити',
+    },
+    'zh-cn': {
+        overview: '概览', navPrimary: '仪表板', navConsumption: '用电量', navDevices: '设备与房间', navPrices: '电价与费用',
+        overlapMeasured: '已测读数', overlapIndividual: '单项用电', overlapContribution: '剩余用电',
+        overlapUpstream: '主插座', overlapMeasurement: '重叠测量',
+        overlapUnavailable: '测量值暂无法拆分', overlapInvalid: '请检查电表关联',
+        overlapStale: '测量值已过期', lastSuccessfulMeasurement: '最近一次成功测量',
+        measurementIncomplete: '测量不完整', deviceUnreachable: '设备不可达',
+        overlapPartialRoom: '部分数值 · 重叠测量暂无法拆分',
+    },
 };
+
+function resolveWords(lang) {
+    const base = translations.en;
+    const local = translations[lang] || {};
+    const merged = { ...base, ...local };
+    for (const nested of ['deviceMeterStatus', 'sourceStatus', 'breakdownLabels', 'insightsTrend']) {
+        merged[nested] = { ...base[nested], ...(local[nested] || {}) };
+    }
+    return merged;
+}
 
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -281,11 +378,20 @@ const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
 function resolveDashboardLanguage(requested, adminLanguage, browserLanguage) {
-    return [requested, adminLanguage, browserLanguage].find(value => typeof value === 'string' && value.trim())
-        ?.trim().toLowerCase().startsWith('de') ? 'de' : 'en';
+    const supported = new Set(['en', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'uk', 'zh-cn']);
+    for (const candidate of [requested, adminLanguage, browserLanguage]) {
+        if (typeof candidate !== 'string' || !candidate.trim()) continue;
+        const normalized = candidate.trim().toLowerCase().replace(/_/g, '-');
+        if (supported.has(normalized)) return normalized;
+        if (normalized.startsWith('zh')) return 'zh-cn';
+        const base = normalized.split('-')[0];
+        if (supported.has(base)) return base;
+    }
+    return 'en';
 }
 let language = resolveDashboardLanguage(params.get('lang'), window.sysLang || window.systemLang, navigator.language);
-let words = translations[language];
+let manualLanguage = Boolean(params.get('lang'));
+let words = resolveWords(language);
 let snapshot;
 let displayStatus = 'waiting';
 let overviewDeadline;
@@ -350,7 +456,7 @@ function dashboardLink(page, label, group) {
 
 function translate() {
     document.documentElement.lang = language;
-    words = translations[language];
+    words = resolveWords(language);
     for (const item of document.querySelectorAll('[data-text]')) item.textContent = words[item.dataset.text];
     el('dashboardLanguage').setAttribute('aria-label', words.languageLabel);
     el('languageDe').setAttribute('aria-pressed', String(language === 'de'));
@@ -722,7 +828,9 @@ function deviceEnergyReading(device, todayRecords, openCounters = new Set()) {
         cell.append(node('div', words.deviceRoomShare + ': ' + words.overlapUnavailable, 'note'));
     } else if (attributed?.observed && Number.isFinite(attributed.kWh)) {
         const label = words.deviceRoomShare + ': ' + formatMeterConsumption(attributed.kWh);
-        cell.append(node('div', attributed.incomplete ? label + ' · ' + words.overlapUnavailable : label, 'note'));
+        const suffix = attributed.incomplete ? ' · ' + words.overlapUnavailable :
+            attributed.uncertain ? ' · ' + words.measurementIncomplete : '';
+        cell.append(node('div', label + suffix, 'note'));
     }
 
     const status = device.energyReadingStatus;
@@ -1224,19 +1332,40 @@ let connected = false;
 let subscribed = false;
 let lastAccessToken;
 
+function overlapReasonText(device) {
+    if (device.overlapStatus === 'invalid') return words.overlapInvalid;
+    switch (device.overlapReason) {
+    case 'stale': return words.overlapStale;
+    case 'unreachable': return words.deviceUnreachable;
+    case 'missing': return words.measurementIncomplete;
+    default: return words.overlapUnavailable;
+    }
+}
+
 function devicePowerReading(device) {
     if (!device.overlapStatus) return format(device.powerW, 'W');
     const card = node('span', null, 'meter-split');
     const raw = node('span', null, 'meter-split-line');
-    raw.append(node('small', words.overlapMeasured), node('strong', format(device.powerW, 'W')));
+    const isChild = Boolean(device.upstreamName);
+    raw.append(node('small', isChild ? words.overlapIndividual : words.overlapMeasured), node('strong', format(device.powerW, 'W')));
     card.append(raw);
-    if (device.overlapStatus === 'active') {
-        const part = node('span', null, 'meter-split-line meter-split-net');
-        part.append(node('small', words.overlapContribution), node('strong', format(device.contributionW, 'W')));
-        card.append(part);
+    if (device.overlapStatus === 'active' || device.overlapStatus === 'uncertain') {
+        if (!isChild) {
+            const part = node('span', null, 'meter-split-line meter-split-net');
+            part.append(node('small', words.overlapContribution), node('strong', format(device.contributionW, 'W')));
+            card.append(part);
+        }
+        if (device.overlapStatus === 'uncertain') {
+            card.append(node('small', overlapReasonText(device), 'meter-split-warning'));
+            if (Number.isFinite(device.lastSuccessfulTs)) {
+                card.append(node('small', words.lastSuccessfulMeasurement + ': ' + dateTime(device.lastSuccessfulTs), 'note'));
+            }
+        }
     } else {
-        card.append(node('small', device.overlapStatus === 'invalid' ? words.overlapInvalid :
-            words.overlapUnavailable, 'meter-split-warning'));
+        card.append(node('small', overlapReasonText(device), 'meter-split-warning'));
+        if (Number.isFinite(device.lastSuccessfulTs)) {
+            card.append(node('small', words.lastSuccessfulMeasurement + ': ' + dateTime(device.lastSuccessfulTs), 'note'));
+        }
     }
     return card;
 }
@@ -1286,6 +1415,13 @@ function showSnapshot(data) {
     lastSnapshotReceivedAt = Date.now();
     if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
     snapshot = data;
+    if (!manualLanguage && data.language) {
+        const nextLang = resolveDashboardLanguage(null, data.language, navigator.language);
+        if (nextLang !== language) {
+            language = nextLang;
+            translate();
+        }
+    }
     displayStatus = 'ready';
     render();
 }
@@ -1490,10 +1626,11 @@ window.addEventListener('message', event => {
 applyTheme();
 
 function setDashboardLanguage(next) {
-    language = next;
-    params.set('lang', next);
+    manualLanguage = true;
+    language = resolveDashboardLanguage(next, null, 'en');
+    params.set('lang', language);
     const url = new URL(location.href);
-    url.searchParams.set('lang', next);
+    url.searchParams.set('lang', language);
     // Keep the selected page and ioBroker instance; do not reconnect or write any settings.
     window.history.replaceState(window.history.state, '', url.href);
     translate();

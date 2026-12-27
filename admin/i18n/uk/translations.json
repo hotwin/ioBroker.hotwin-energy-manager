@@ -90,5 +90,14 @@
   "tariffHistory": "Історія тарифів",
   "tariffHistoryHelp": "Необов’язкові періоди (YYYY-MM-DD) для зміни тарифу, абонплати чи авансу.",
   "tariffHistoryStart": "Діє з (YYYY-MM-DD)",
-  "tariffHistoryEnd": "Діє до (необов’язк.)"
+  "tariffHistoryEnd": "Діє до (необов’язк.)",
+  "overlapUnavailable": "Значення ще не можна розділити",
+  "overlapUpstream": "Головна розетка",
+  "overlapIndividual": "Окреме споживання",
+  "overlapContribution": "Залишкове споживання",
+  "overlapStale": "Значення вимірювання застаріло",
+  "lastSuccessfulMeasurement": "Останнє успішне вимірювання",
+  "overlapMeasurement": "Перехресне вимірювання",
+  "measurementIncomplete": "Вимірювання неповне",
+  "deviceUnreachable": "Пристрій недоступний"
 }
