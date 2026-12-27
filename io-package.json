@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.7.1",
+        "version": "0.7.2",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -46,7 +46,7 @@
             "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
         },
         "news": {
-            "0.7.1": {
+            "0.7.2": {
                 "de": "Mindestanforderung auf js-controller >= 7.0.7 aktualisiert, veraltete HTML-Einstellungen entfernt und Dashboard-Layout sowie hellen Schnellzugriff optimiert.",
                 "en": "Updated minimum js-controller dependency to >= 7.0.7, removed legacy HTML admin settings in favor of jsonConfig, and polished dashboard layout and light quick-access theme.",
                 "es": "Dependencia mínima actualizada a js-controller >= 7.0.7, eliminada la configuración HTML heredada y mejorado el diseño del panel y el tema claro.",
@@ -58,19 +58,6 @@
                 "ru": "Обновлена минимальная зависимость js-controller >= 7.0.7, удалены устаревшие HTML-настройки и улучшены макет панели и светлая тема.",
                 "uk": "Оновлено мінімальну залежність js-controller >= 7.0.7, видалено застарілі HTML-налаштування та покращено макет панелі й світлу тему.",
                 "zh-cn": "将最低依赖更新为 js-controller >= 7.0.7，移除旧版 HTML 设置并优化仪表板布局与浅色快捷主题。"
-            },
-            "0.7.0": {
-                "de": "Erste Testversion der nativen JSONConfig-Admin-Oberfläche. Die Konfiguration übernimmt automatisch das Hell-/Dunkel-Theme des ioBroker Admin.",
-                "en": "First preview of the native JSONConfig Admin interface. The configuration automatically follows the ioBroker Admin light/dark theme.",
-                "ru": "Первая тестовая версия интерфейса администратора на базе JSONConfig. Настройки автоматически используют светлую или тёмную тему ioBroker Admin.",
-                "pt": "Primeira versão de teste da interface administrativa nativa JSONConfig. A configuração acompanha automaticamente o tema claro ou escuro do ioBroker Admin.",
-                "nl": "Eerste testversie van de native JSONConfig-beheerinterface. De configuratie volgt automatisch het lichte of donkere thema van ioBroker Admin.",
-                "fr": "Première version d’essai de l’interface d’administration native JSONConfig. La configuration suit automatiquement le thème clair ou sombre d’ioBroker Admin.",
-                "it": "Prima versione di prova dell’interfaccia di amministrazione nativa JSONConfig. La configurazione segue automaticamente il tema chiaro o scuro di ioBroker Admin.",
-                "es": "Primera versión de prueba de la interfaz de administración nativa JSONConfig. La configuración sigue automáticamente el tema claro u oscuro de ioBroker Admin.",
-                "pl": "Pierwsza wersja testowa natywnego interfejsu administracyjnego JSONConfig. Konfiguracja automatycznie dopasowuje się do jasnego lub ciemnego motywu ioBroker Admin.",
-                "uk": "Перша тестова версія вбудованого інтерфейсу адміністратора JSONConfig. Конфігурація автоматично використовує світлу або темну тему ioBroker Admin.",
-                "zh-cn": "原生 JSONConfig 管理界面的首个测试版本。配置界面会自动跟随 ioBroker Admin 的浅色或深色主题。"
             },
             "0.6.4": {
                 "de": "Korrekturen bei Verbrauchsberechnung, Zählerzuordnung, Tarifgrenzen und Verlaufsdaten, aktualisierte Laufzeitabhängigkeiten und bereinigtes Release-Paket.",
