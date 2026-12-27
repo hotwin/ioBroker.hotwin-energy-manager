@@ -64,6 +64,6 @@ Die Zuordnungen sind in der Instanz konfiguriert. Ob die physische Verkabelung a
 
 | Rolle | Commit / Zeitpunkt | Status / Befund |
 | --- | --- | --- |
-| Implementierung | Noch einzutragen | Bericht liegt vor, Commit und Testprotokoll offen |
-| Codex | Vor Update, Praxisprüfung | Aufteilung wegen alter bzw. versetzter Messwerte unvollständig |
-| Unabhängige Prüfung | Offen | Zeitstempel- und kWh-Logik prüfen |
+| Implementierung | `d561843` / 2026-12-27 | Umgesetzt auf `ai/energy-handoff`: getrennte Zeitstempel (`powerTs`/`powerLc`/`powerCommTs` ohne `lastReadAt`), 15-Min-Frische + 15-Min-Skew + bis 48-Std-Stabilität nur als `overlapStatus: 'uncertain'` mit Reason/Zeitstempel, `0 kWh` ohne neue Messbestätigung als `uncertain: true`, vollständige 11-Sprachen-i18n. Tests bestanden: `npm run lint` (0 Fehler), `npm run check:dashboard`, `npm run test:unit` (137/137), `npm run test:package` (62/62). Offen: Praxisabgleich durch Codex & unabhängige Prüfung. |
+| Codex | Vor Update, Praxisprüfung | Aufteilung wegen alter bzw. versetzter Messwerte unvollständig (Praxisabgleich gegen `d561843` noch ausstehend) |
+| Unabhängige Prüfung | Offen | Zeitstempel-, Unsicherheits- und kWh-Logik gegen `d561843` prüfen |
