@@ -133,6 +133,10 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.7.3
+
+- Complete the `info.awattarAvailable` translations and localized release notes in all 11 supported languages.
+
 ### 0.7.2
 
 - Clean up `common.news` for npm release publication after `0.7.1` pre-release tag validation.
