@@ -203,6 +203,33 @@ Diese Punkte sind als verbindliche Qualitätsziele zu behandeln. Wenn der aktuel
 - Insbesondere Pumpen und Heizungen müssen im laufenden Betrieb weiterarbeiten; keine Optimierung darf ihre Versorgung oder Steuerung unbeabsichtigt beeinflussen.
 - Praxisprüfungen zunächst rein lesend durchführen. Physische Verdrahtung und Zuordnung von Hauptzählern/Unterzählern nur dann als bestätigt dokumentieren, wenn sie tatsächlich vor Ort verifiziert wurden.
 
+### Monatsbezogene Messansicht, Offline- und entfernte Geräte
+
+Die fachliche Ansicht ist monatsbezogen: Für jeden Kalendermonat gibt es eine eigene aktuelle Messansicht. Frühere Monate müssen rückwirkend auswählbar bleiben und ihre damals gespeicherten Mess- und Zuordnungsinformationen unverändert anzeigen. Der Monatswechsel darf keine historischen Monatsdaten löschen oder nachträglich umschreiben.
+
+Gerätezustände strikt unterscheiden:
+
+- **Aktiv/erreichbar:** Aktuelle Messwerte normal anzeigen und – sofern zeitlich gültig – in die aktuelle Berechnung einbeziehen. Ein über Stunden oder Tage identischer Leistungswert ist allein kein Offline-Indiz. Entscheidend sind echte Aktualisierungs-/Kommunikations- und Verfügbarkeitsinformationen des jeweiligen Geräteadapters.
+- **Offline/nicht erreichbar:** Den letzten gespeicherten Messwert und dessen Zeitstempel in der Historie behalten. In der aktuellen Monatsansicht den alten Zahlenwert nicht als aktuellen Verbrauch darstellen; stattdessen einen klaren Statushinweis wie „Offline – letzter Messwert gespeichert“ anzeigen. Den nicht bestätigten Wert aus der aktuellen Live-Berechnung ausschließen und die betroffene Summe/Restleistung als unvollständig oder unbekannt kennzeichnen. Nicht stillschweigend 0 W oder 0 kWh als gemessenen Verbrauch verbuchen.
+- **Entfernt/nicht mehr zugeordnet:** Das Gerät aus der aktiven Messstellen-/Geräteansicht und aus neuen Messungen herausnehmen. Historische Monatsansichten einschließlich des letzten bekannten Werts bleiben erhalten. Einen Hinweis „Gerät entfernt“ nur dort anzeigen, wo er für die Nachvollziehbarkeit sinnvoll ist; nicht als aktuell aktive Messstelle weiterführen.
+
+Monatswechsel und neue Monatsdaten:
+
+- Die Ansicht des neuen Monats wird aus der zu diesem Zeitpunkt gültigen aktiven Gerätekonfiguration und den diesem Monat zugehörigen Messungen aufgebaut. Alte Gerätewerte dürfen nicht allein durch Übernahme des Vormonats als aktuelle Messwerte in den neuen Monat gelangen.
+- Ist ein Gerät tatsächlich entfernt oder seine Zuordnung beendet, darf es in der aktuellen/neuen Monatsansicht nicht mehr als aktive Messstelle erscheinen; die Vormonatsdaten bleiben rückwirkend sichtbar.
+- Fehlende neue Monatsmessungen oder ein Monatswechsel allein beweisen keine Geräteentfernung. Vor dem Ausblenden als „entfernt“ muss die aktuelle Konfiguration bzw. eine bestätigte Entfernungs-/Zuordnungsänderung geprüft werden. Fehlt diese Bestätigung, ist der Zustand zunächst „offline/unbekannt“ und nicht automatisch „entfernt“.
+- Die Implementierung muss klären und dokumentieren, wie Monats-Snapshots, Zuordnungsstände und Geräte-Lebenszyklen derzeit gespeichert werden. Keine neue Datenbankstruktur oder Migration ohne Analyse der bestehenden Historien- und Persistenzsemantik.
+
+Technische Prüfaufträge:
+
+1. Für Shelly- und Zigbee-Geräte die tatsächlich verfügbaren Erreichbarkeits-/Verfügbarkeitsinformationen und deren Aktualisierungsverhalten prüfen. Keine Erreichbarkeit aus unverändertem Leistungswert ableiten.
+2. Prüfen, ob ein Offline-Status zuverlässig erkannt wird und wann er als veraltet gilt; adapterabhängige Grenzen und mögliche Fehlalarme dokumentieren.
+3. Tests für dauerhaft identische, aber regelmäßig bestätigte Messwerte; ausbleibende Übertragungen; explizit offline; Wiederkehr online; bestätigte Geräteentfernung; Monatswechsel; rückwirkende Monatsansicht und erhaltene Historie ergänzen.
+4. Sicherstellen, dass Offline-Geräte nicht mit alten Live-Werten in Summen eingehen und dass fehlende Messdaten nicht als echter Nullverbrauch in der Energiehistorie erscheinen.
+5. Schreibverhalten und Datenbanklast gering halten: Statuswechsel nur bei tatsächlicher Änderung persistieren, keine hochfrequenten zusätzlichen Polling-Schleifen oder redundanten Monatskopien einführen. Vorher-/Nachher-Messungen und Tests dokumentieren.
+
+Abnahmekriterium: Die aktuelle Monatsansicht zeigt ausschließlich aktive, für den Zeitraum gültige Messstellen mit bestätigten aktuellen Werten. Offline-Geräte sind als offline erkennbar, ihre alten Werte bleiben historisch erhalten, und entfernte Geräte erscheinen nicht mehr als aktive Messstellen in neuen Monatsansichten. Frühere Monate bleiben vollständig rückwirkend einsehbar.
+
 ### Datenqualität, Zeit und Unsicherheit
 
 - Messzeitpunkt, letzter State-Wechsel, Kommunikationszeitpunkt und Zeitpunkt des Cache-Lesens getrennt behandeln. Ein frisch gelesener Cache macht einen alten Messwert nicht aktuell.
