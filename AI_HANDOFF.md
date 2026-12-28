@@ -262,6 +262,80 @@ Bei jeder wesentlichen Änderung festhalten: Problem/Auslöser, gewählte Lösun
 
 Jeden neuen Arbeitsschritt als datierten Nachtrag ergänzen: Datum/Uhrzeit und Zeitzone; ausführende Rolle/Tool nur soweit sicher bekannt; Branch sowie vollständige Start- und Ergebnis-SHA; Aufgabe und geänderte Dateien; PR/Issue-Link; konkrete Befehle und Testanzahlen; CI-Run-URL mit Status jedes Jobs; Datenbank-/Performance-Messwerte samt Testbedingungen; Ergebnis, Einschränkungen, offene Fehler und nächster Schritt. Frühere Einträge nicht überschreiben. Korrekturen als Nachtrag kennzeichnen. Keine Urheberschaft, Testergebnisse, Merge- oder Release-Status erfinden.
 
+## Herstellerübergreifende automatische Erkennung von Strommessgeräten
+
+### Produktziel
+
+Der Energy Manager soll möglichst viele Strommessgeräte und Energiezähler erkennen, die über ioBroker bereits eingebunden sind. Die Erkennung darf nicht auf die privaten Geräte des Entwicklers oder auf eine kleine, fest codierte Herstellerliste beschränkt sein. Ziel ist, dass ein neuer Nutzer im Idealfall nur noch unklare Zuordnungen bestätigen muss und nicht jeden Mess-Datenpunkt von Hand suchen und konfigurieren muss.
+
+Die Funktion ist ausdrücklich hersteller- und protokollübergreifend zu planen. Beispiele möglicher Quellen (keine abschließende oder garantierte Kompatibilitätsliste):
+- Shelly und andere WLAN-/LAN-Energiemessgeräte;
+- Homematic und Homematic IP;
+- Bosch Smart Home;
+- Matter;
+- Zigbee-Geräte über z. B. Zigbee2MQTT oder andere ioBroker-Anbindungen;
+- Z-Wave;
+- Tasmota und MQTT-basierte Geräte;
+- Modbus-Zähler, Hutschienen-/Smart Meter und Energiezähler;
+- Wechselrichter, Batteriespeicher und weitere Energiesysteme, soweit sie geeignete elektrische Messwerte bereitstellen;
+- weitere ioBroker-Adapter und Gerätehersteller, sobald deren Objektstruktur geeignete Messwerte enthält.
+
+Diese Beispiele sind keine Behauptung, dass jedes Modell oder jeder Adapter bereits unterstützt wird. Entscheidend ist, welche Messdaten und Metadaten der jeweilige ioBroker-Adapter tatsächlich bereitstellt.
+
+### Erkennungsprinzip
+
+- Vorhandene ioBroker-Objekte und deren Metadaten systematisch und möglichst effizient untersuchen: Geräte-/Kanal-/State-Struktur, Namen, IDs, Rollen, Einheiten, Typen, Beschreibungen und vorhandene Geräteinformationen.
+- Geeignete Messgrößen erkennen, insbesondere aktuelle Wirkleistung (W/kW), kumulierte Wirkenergie (Wh/kWh), gegebenenfalls Bezug/Einspeisung sowie weitere für Plausibilitätsprüfung hilfreiche elektrische Werte.
+- Nicht allein auf Namen oder Herstellerpräfixe vertrauen. Rollen, Einheiten, Datentyp, Objektpfad und Werteverhalten gemeinsam bewerten. Hersteller-/Adapterprofile dürfen die generische Erkennung ergänzen, nicht ersetzen.
+- Geräte-/Messpunkt-Zusammenhänge erkennen und Messpunkte sinnvoll gruppieren. Mehrere Phasen, Kanäle, Relais oder Zählerregister eines Geräts nicht unbesehen als getrennte Verbraucher oder doppelte Messung behandeln.
+- Erkannte Kandidaten mit Erkennungsgrund und Vertrauensstufe anzeigen. Eindeutige Fälle möglichst automatisch vorschlagen bzw. übernehmen; mehrdeutige Fälle mit einer knappen Bestätigungsfrage klären.
+- Bereits vorhandene Nutzerzuordnungen haben Vorrang und dürfen durch einen erneuten Scan nicht überschrieben werden. Nutzerkorrekturen müssen dauerhaft respektiert werden.
+- Neue Geräte und nachträglich hinzugefügte Messpunkte erkennen, ohne bestehende Historie oder Zuordnungen rückwirkend zu verändern.
+- Nicht unterstützte oder unvollständige Objekte verständlich erklären; keine Messfähigkeit vortäuschen, wenn nur Schaltzustand, Sollwert oder eine nicht-elektrische Messgröße vorliegt.
+
+### Möglichst wenig Bedienaufwand
+
+- Nach erstmaliger Einrichtung automatisch einen Bestand geeigneter Messpunkte ermitteln und verständlich als erkannte Geräte/Kandidaten präsentieren.
+- Nur notwendige Rückfragen stellen: etwa ob zwei Messpunkte dasselbe Gerät, Haupt-/Unterzähler oder getrennte Verbraucher darstellen.
+- Für eindeutige Standardfälle sinnvolle automatische Zuordnung verwenden; Nutzer kann sie jederzeit prüfen und korrigieren.
+- Keine Pflicht, Hersteller, Modell, Datenpunkt-ID, Rolle oder Einheit manuell einzutragen, wenn diese Information zuverlässig aus ioBroker ausgelesen werden kann.
+- Scan-Ergebnis, nicht erkannte Geräte und noch offene Bestätigungen übersichtlich darstellen. Keine endlosen Listen irrelevanter technischer States.
+- Erkennung bei Adapterstart und bei relevanten Änderungen/neu angelegten Geräten aktualisieren; keine dauernden vollständigen Scans oder unnötigen Timer.
+
+### Datenqualität, Doppelzählung und Sicherheit
+
+- Strommessung, Energiezähler, Einspeisung, Spannung, Stromstärke, Schaltzustand und sonstige Werte fachlich unterscheiden. Nur geeignete Messgrößen in Verbrauchsberechnungen aufnehmen.
+- W, kW, Wh und kWh korrekt umrechnen und Plausibilität prüfen. Unbekannte oder widersprüchliche Einheiten nicht erraten.
+- Haupt-/Unterzähler, Mehrphasenmessung, Import/Export und verschachtelte Messpunkte erkennen bzw. als ungeklärt markieren. Keine Doppelzählung in Raum-, Geräte- oder Gesamtsummen.
+- Kumulative Zählerstände nicht wie Momentanleistung behandeln. Zählerreset, Überlauf, negative Werte, Richtungswechsel, fehlende Übertragung und veraltete Messwerte gesondert behandeln.
+- Fehlende oder nicht erreichbare Geräte nicht als gemessene 0 W oder 0 kWh interpretieren.
+- Ausschließlich lesend erkennen und auswerten. Keine Geräte schalten, keine Adapter installieren/aktivieren, keine Fremd-Konfiguration ändern und keine zusätzlichen Gerätebefehle senden.
+- Keine zusätzlichen hochfrequenten Polling-Abfragen oder Datenbank-Schreibvorgänge nur für die Erkennung. Vorhandene Objekt-/Geräteinformationen und Events nutzen, soweit verfügbar; vollständige Scans gezielt und gedrosselt ausführen.
+- Erkennung muss bei vielen Geräten skalieren. Laufzeit, CPU/Speicher, Anzahl gelesener Objekte, Datenbankzugriffe und Eventlistener vor/nach der Umsetzung messen.
+
+### Umsetzungs- und Prüfauftrag
+
+Vor Implementierung die tatsächlichen Objektstrukturen und Fähigkeiten verschiedener ioBroker-Adapter untersuchen. Nicht voraussetzen, dass jedes Gerät dieselben Rollen, Einheiten oder Pfade verwendet. Eine generische Erkennung mit nachvollziehbaren Regeln und optionalen Adapterprofilen entwerfen.
+
+Mindestens testen:
+- typische Leistungs- und Energie-State-Varianten mit unterschiedlichen Rollen, Einheiten und Objektpfaden;
+- mehrere Hersteller und Adapter sowie generische MQTT-/Modbus-Objekte;
+- Geräte mit Leistung, aber ohne Energiezähler und umgekehrt;
+- einphasige und mehrphasige Messung;
+- Import/Export, bidirektionale Messung und Wechselrichterdaten;
+- Haupt-/Unterzähler, Gruppen, doppelte Aliase und mehrfach gespiegelt verfügbare States;
+- unklare, fehlende, veraltete, nicht erreichbare und widersprüchliche Daten;
+- neue Geräte, geänderte Objektstruktur, Adapterneustart und wiederholte Erkennung;
+- Erhalt vorhandener Nutzerzuordnungen und dauerhafte Beachtung manueller Korrekturen;
+- große Objektbestände sowie Messung der Datenbank-/Ressourcenlast;
+- alle elf unterstützten Sprachen für Erkennungsstatus, Rückfragen und Fehlermeldungen.
+
+**Abnahmekriterium:** Bei unterstützten ioBroker-Objektstrukturen erkennt der Energy Manager geeignete Strommesspunkte herstellerübergreifend mit nachvollziehbarer Sicherheit, gruppiert sie sinnvoll und vermeidet Doppelzählung. Der Nutzer muss nur bei tatsächlich mehrdeutigen Fällen eingreifen. Bestehende Konfiguration und Historie bleiben erhalten; die Erkennung arbeitet rein lesend und erzeugt keine unnötige Polling- oder Datenbanklast.
+
+**Wichtige Abgrenzung:** Diese Anforderung ist eine Produkt-/Entwicklungsanforderung. Sie belegt nicht, dass die Erkennung bereits implementiert ist oder dass alle genannten Hersteller/Modelle unterstützt werden. Jede konkrete Kompatibilitätsaussage benötigt Code-, Adapter- und Testnachweise.
+
+---
+
 ## Produktfahrplan und Funktionsanforderungen – Verbraucher-Analyse
 
 **Ziel:** Der Energy Manager soll nicht nur Gesamtwerte anzeigen, sondern Nutzern verständlich zeigen, welche einzelnen Geräte und Gerätegruppen wie viel Strom verbrauchen und wo sich eine Überprüfung zur Kostensenkung lohnen könnte. Dieser Abschnitt ist ein Planungs- und Anforderungskatalog. Die Funktionen gelten nicht als bereits implementiert oder zugesagt. Vor Umsetzung immer den aktuellen Code, vorhandene Datenpunkte und die Persistenzarchitektur prüfen.
