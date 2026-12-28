@@ -639,3 +639,21 @@ Die Analyse soll mögliche Ansatzpunkte liefern, ohne unbelegte Einsparversprech
 | 1.0.0 | Stabilisierung, vollständige Dokumentation, Übersetzungen, Kompatibilitäts- und Release-Abnahme | Alle kritischen Tests und Freigabekriterien erfüllt |
 
 **Arbeitsauftrag an den nächsten Mitarbeiter:** Zuerst diesen Fahrplan vollständig lesen und den tatsächlichen Branch-/Commit-Stand prüfen. Anschließend die bestehenden Datenquellen, Ledger-/Historienstruktur, Tarifberechnung, UI-Navigation und Performance messen. Vor einer Umsetzung einen konkreten technischen Vorschlag mit betroffenen Dateien, Datenpunkten, Datenbankwirkung, Risiken, Tests und Abnahmekriterien erstellen. Die Roadmap nicht ungefragt in den Code umsetzen und keine Versionsnummer als verbindlich behandeln. Offene Punkte nach Prüfung mit Status (offen / in Arbeit / umgesetzt / unabhängig verifiziert) und Commit-Nachweis aktualisieren.
+
+---
+
+### Nachtrag 2026-12-28 11:36 CET – Paket-, Test- und CI-Nachweis auf `60f96fc`
+
+- **Ausgeführt durch:** Implementierungsassistent (Antigravity) auf Branch `ai/energy-handoff`, geprüfter Start-Commit `60f96fcf5fe6494cbd4a1da08d09306462b35528` (Implementierungsbasis `d561843542267202b1cf764fd2a8141c667d0feb`). Keine Code-, UI- oder Produktivänderungen.
+- **Lokale Befehle & Ergebnisse auf `60f96fcf5fe6494cbd4a1da08d09306462b35528`:**
+  - `npm run lint`: bestanden (0 Fehler, 0 Warnungen).
+  - `npm run check:dashboard`: bestanden.
+  - `npm run test:unit`: **137 / 137 bestanden** (0 fehlgeschlagen).
+  - `npm run test:package`: **62 / 62 bestanden** (separater Nachweis, da nicht im CI-Workflow enthalten).
+  - `npm pack --dry-run`: bestanden (`iobroker.hotwin-energy-manager-0.7.2.tgz`, 62 Dateien, 870,1 kB gepackt / 1,4 MB entpackt, `shasum: 3de503544c2f91a95710ca6e34d17ea0a88f4105`).
+- **Paketinhalt & Ausschluss von `AI_HANDOFF.md`:** Anhand der vollständigen `npm pack --dry-run`-Dateiliste (62 Dateien: `LICENSE`, `README.md`, `package.json`, `io-package.json`, `main.js`, `lib/*`, `admin/*`, `www/*`, `doc/*`) nachgewiesen: **`AI_HANDOFF.md` ist nicht im Installationspaket enthalten** (ausgeschlossen durch die `files`-Whitelist in `package.json`).
+- **CI-Lauf [52268425270](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52268425270) auf `60f96fcf5fe6494cbd4a1da08d09306462b35528`:** Gesamtstatus `failure`. Bestanden (`success`): `check-and-lint`, `ubuntu-latest` (`22.x`, `24.x`, `26.x`), `windows-latest` (`22.x`, `24.x`, `26.x`), `macos-latest` (`22.x`). Abgebrochen (`cancelled`): `macos-latest` (`24.x`, `26.x`). Übersprungen (`skipped`): `repository-check`, `deploy`, `repository-check-after-publish`.
+- **Noch offen vor Abnahme von `0.7.x`:**
+  1. Abgebrochene macOS-Jobs (`24.x`, `26.x`) auf GitHub grün abschließen lassen (erst dann ist die CI-Matrix vollständig grün).
+  2. Praxisabgleich (Codex) mit mehreren zeitlich passenden realen Messreihen wiederholen sowie kWh-Randfälle und alle elf Dashboard-Sprachen unabhängig abnehmen.
+  3. Keine Installation, Veröffentlichung oder PR-Zusammenführung ohne ausdrückliche Betreiber-Freigabe.
