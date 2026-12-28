@@ -98,3 +98,42 @@ Die Zuordnungen sind in der Instanz konfiguriert. Ob die physische Verkabelung a
 3. Praxisabgleich mit mehreren zeitlich passenden Messreihen wiederholen; besonders frische Haupt- und Untergerätewerte sowie Alias-Auflösung prüfen.
 4. Danach unabhängige Detailprüfung der kWh-Logik (Zählerreset, Neustart, Mitternacht, Zeitzonenwechsel, fehlende Übertragung) und aller elf Dashboard-Sprachen abschließen.
 5. Keine Installation, Veröffentlichung, PR-Zusammenführung oder Änderungen an der laufenden Instanz ohne ausdrückliche Freigabe.
+
+## Verbindliche Startanweisung für jeden neuen KI-Assistenten
+
+**Diese Datei ist vor jeder Arbeit vollständig zu lesen.** Sie ist die maßgebliche Übergabe für Ziele, Regeln, aktuellen Stand, Prüfergebnisse und nächste Schritte. Nicht nur den letzten Abschnitt lesen. Danach:
+
+1. Den aktuellen Branch-Head und die Arbeitskopie prüfen. Die hier genannten Commit-IDs sind historische Prüfpunkte und dürfen nicht ungeprüft als aktueller Stand angenommen werden.
+2. Die Abschnitte „Abnahmekriterien“, „Ergebnisse“ und „Offene nächste Schritte“ vollständig berücksichtigen. Bereits erledigte Punkte nicht erneut als offen melden; nur mit neuem Nachweis als erledigt markieren.
+3. Vor Änderungen prüfen, ob ein anderer Assistent gerade dieselbe Datei oder dieselben Quelldateien bearbeitet. Keine parallelen, konkurrierenden Änderungen.
+4. Nur Aufgaben ausführen, die im aktuellen Stand sicher und freigegeben sind. Bei unklarer Freigabe zunächst rein lesend prüfen und Rückfrage stellen.
+5. Nach jeder abgeschlossenen Prüfung die Ergebnisse zeitnah hier dokumentieren: Datum/Uhrzeit mit Zeitzone, Branch, vollständige Commit-ID, genaue Befehle/Prüfungen, Ergebnis und Anzahl, Links zu CI-Läufen/PRs sowie verbleibende Einschränkungen. Fehlgeschlagene, abgebrochene und übersprungene Prüfungen ausdrücklich unterscheiden.
+6. Diese Datei nach einer Dokumentationsänderung erneut lesen bzw. den gespeicherten Stand abrufen und den neuen Commit-Hash kontrollieren. Niemals behaupten, etwas eingetragen oder geprüft zu haben, wenn es nicht tatsächlich gespeichert bzw. ausgeführt wurde.
+7. Bei jeder Übergabe eine kurze, konkrete Liste der noch offenen Arbeiten mit Voraussetzungen und dem nächsten sinnvollen Schritt hinterlassen.
+
+## Trennung: interne Übergabe vs. Installationspaket
+
+- `AI_HANDOFF.md` ist ein internes Entwicklungs- und Prüfprotokoll. Es ist **kein Bestandteil des installierbaren ioBroker-Adapters** und soll weder in das npm-Installationspaket noch in ein Release-Installationsarchiv gelangen.
+- Die Datei bleibt im separaten Branch `ai/energy-handoff` als Arbeitsübergabe erhalten. Sie darf nicht allein deshalb in den Adapter-Quellcode oder einen Release-Branch übernommen werden.
+- Vor jeder späteren Paketfreigabe muss der tatsächliche Paketinhalt anhand von `npm pack --dry-run` bzw. der erzeugten Paketdateiliste kontrolliert werden. Dabei ausdrücklich prüfen, dass `AI_HANDOFF.md` und sonstige reine Entwicklungs-/Übergabedokumente ausgeschlossen sind.
+- Ein erfolgreicher `npm pack --dry-run`-Schritt allein reicht nicht als Nachweis, solange die Dateiliste nicht geprüft und der Ausschluss von `AI_HANDOFF.md` bestätigt wurde. Ergebnis und Paketdateiliste in diesem Handoff dokumentieren.
+- Falls die Datei durch Packlist-/Whitelist-Regeln ohnehin ausgeschlossen wird, diese Regel und den konkreten Packlisten-Nachweis dokumentieren. Keine unnötige Änderung an Paketregeln vornehmen, wenn der Ausschluss bereits korrekt ist.
+
+## Arbeits- und Sicherheitsgrenzen – verbindlich
+
+Ohne ausdrückliche Freigabe des Betreibers niemals:
+- Adapter in der produktiven ioBroker-Instanz installieren, aktualisieren, konfigurieren oder neu starten;
+- Geräte, Pumpen, Heizungen oder Steckdosen schalten bzw. Steuerbefehle senden;
+- produktive Datenpunkte, Zuordnungen oder Historien verändern oder löschen;
+- Pull Requests mergen/schließen, Branches löschen, Releases veröffentlichen, Tags setzen oder Pakete publizieren;
+- kostenpflichtige Dienste/Runner oder sonstige kostenpflichtige Aktionen auslösen.
+
+Rein lesende Prüfungen an Repository, CI, PRs und – soweit verfügbar und ausdrücklich im Arbeitsplan vorgesehen – an der produktiven Instanz sind zulässig. Keine Zugangsdaten, Tokens, privaten Schlüssel oder unnötigen persönlichen bzw. privaten Netzwerkdaten in diese Datei schreiben.
+
+## CI- und Testnachweise richtig bewerten
+
+- CI-Status immer für den exakten Branch-Commit angeben. Ein abgebrochener oder übersprungener Job ist **kein bestandener Test**. Ein grüner Teiljob macht einen insgesamt fehlgeschlagenen Workflow nicht grün.
+- Prüfen, welche Skripte die Workflow-Datei tatsächlich ausführt. Insbesondere `npm run test:package` nicht als durch CI bestätigt bezeichnen, solange dieser Befehl nicht im Workflow ausgeführt oder separat auf dem dokumentierten Commit erfolgreich gestartet wurde.
+- Bei `npm pack --dry-run` zwischen „Befehl erfolgreich“ und „Paketinhalt geprüft“ unterscheiden. Die tatsächliche Dateiliste und der Ausschluss der Handoff-Datei müssen nachgewiesen sein.
+- Quellcode-Stichproben, automatisierte Tests, CI-Matrix, simulierte Beispiele und reale Praxis-/Gerätemessungen sind unterschiedliche Nachweisarten. Nicht gegeneinander austauschen.
+- Ergebnisse aus einem anderen Commit oder Branch nicht auf den aktuellen Stand übertragen. Vorher Commit-Gleichheit oder nachvollziehbare Übertragbarkeit prüfen.
