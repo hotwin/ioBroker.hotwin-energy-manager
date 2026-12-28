@@ -282,6 +282,29 @@ Die Funktion ist ausdrücklich hersteller- und protokollübergreifend zu planen.
 
 Diese Beispiele sind keine Behauptung, dass jedes Modell oder jeder Adapter bereits unterstützt wird. Entscheidend ist, welche Messdaten und Metadaten der jeweilige ioBroker-Adapter tatsächlich bereitstellt.
 
+### Erweiterte Adapter-Erkennung: Stromverbraucher und Messfähigkeit unterscheiden
+
+Die Erkennung soll nicht nur bereits vorhandene Strommessgeräte finden. Sie soll adapterübergreifend auch neu eingebundene Geräte erkennen, die wahrscheinlich elektrische Verbraucher sind, und dem Nutzer eine passende Einrichtung vorschlagen. Dazu ioBroker-Geräte-/Kanal-/State-Metadaten und – soweit vorhanden – Informationen des jeweiligen Adapters auswerten. Keine feste Herstellerliste als Voraussetzung; Adapterprofile dürfen die generische Erkennung ergänzen.
+
+Dabei zwingend drei Fälle unterscheiden:
+
+1. **Messgerät mit Messwerten:** Das Gerät liefert geeignete elektrische Messwerte, z. B. Wirkleistung (W/kW) oder kumulierte Energie (Wh/kWh). Messpunkte können nach Validierung als Strommesser-Kandidat angeboten werden.
+2. **Elektrischer Verbraucher ohne eigene Messwerte:** Das Gerät ist anhand seiner Adapter-/Gerätemetadaten wahrscheinlich ein Verbraucher (z. B. Leuchte, Pumpe oder Haushaltsgerät), liefert aber keine eigene Leistung/Energie. Es darf als Verbraucher-Kandidat mit Name, Gerätetyp und möglichem Raum vorgeschlagen werden, aber nicht mit erfundenem Verbrauch in kWh/W in Berechnungen eingehen. Verbrauch kann erst berücksichtigt werden, wenn eine reale Messquelle oder eine ausdrücklich als Schätzung gekennzeichnete, fachlich begründete Methode vorhanden ist.
+3. **Unklarer oder nicht elektrischer Kandidat:** Es gibt keine ausreichenden Hinweise auf einen elektrischen Verbraucher oder die Daten sind widersprüchlich. Nicht automatisch kategorisieren oder in Summen aufnehmen; höchstens als unklaren Kandidaten mit Begründung anzeigen oder ignorieren.
+
+Für neue, noch nicht zugeordnete Kandidaten soll die Oberfläche – soweit die vorhandenen Metadaten das erlauben – Vorschläge für Gerätename/Typ, Raum und Gerätekategorie machen. Beispiel: Ein neu eingebundenes Gerät wird als mögliche Pumpe erkannt und der Raum „Wohnzimmer“ aus vorhandener ioBroker-Raumzuordnung vorgeschlagen. Das ist nur ein Vorschlag: Raum und Kategorie müssen bei unzureichender Sicherheit vom Nutzer bestätigt oder korrigiert werden. Keine Raumzuordnung aus bloßen Zufallsbestandteilen einer ID ableiten.
+
+Die Erkennung muss insbesondere:
+- vorhandene ioBroker-Funktionen/Räume und Geräte-/Kanalbeziehungen berücksichtigen, soweit diese zuverlässig auslesbar sind;
+- Messfähigkeit anhand von Rollen, Einheiten, Datentypen, Objektstruktur und tatsächlichen Zuständen validieren;
+- zwischen Gerät, Messkanal, Alias und zugrunde liegendem State unterscheiden, um Duplikate zu vermeiden;
+- bereits konfigurierte Strommesser, Verbraucher, Aliase und manuelle Nutzerzuordnungen erkennen und unverändert lassen;
+- nur neue, noch nicht zugeordnete Geräte als neue Vorschläge melden; abgelehnte/zurückgestellte Vorschläge nicht bei jedem Scan erneut anzeigen;
+- Änderungen an Objektstruktur oder Adaptermetadaten gezielt neu bewerten, ohne bestätigte Nutzerentscheidungen zu überschreiben;
+- bei fehlender Messung klar sagen, dass zwar ein möglicher Verbraucher erkannt wurde, aber kein tatsächlicher Stromverbrauch gemessen werden kann.
+
+**Wichtig:** Das Vorhandensein eines Geräts, einer schaltbaren Funktion oder eines Ein-/Aus-States beweist weder eine elektrische Messung noch einen konkreten Verbrauch. Keine pauschalen Wattwerte, Standardverbräuche oder kWh-Werte erfinden. Eine optionale Verbrauchsschätzung wäre eine separate, ausdrücklich gekennzeichnete spätere Funktion und darf gemessene Werte nicht vortäuschen.
+
 ### Verbindliche Zuordnungs- und Ersteinrichtungslogik für neue Geräte
 
 Die vorhandene Strommesser-Zuordnung ist der maßgebliche Einstiegspunkt für die Verbrauchserfassung. Wird ein Messpunkt bereits über die bestehende Konfiguration bzw. einen Alias als Strommesser eingebunden, gilt er als zugeordnet und soll vom Energy Manager ohne erneute Einrichtungsabfrage übernommen werden. Die herstellerübergreifende Erkennung ergänzt diesen Weg; sie soll ihn nicht ersetzen und keine zweite konkurrierende Zuordnungslogik schaffen.
