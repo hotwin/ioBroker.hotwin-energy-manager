@@ -137,3 +137,100 @@ Rein lesende Prüfungen an Repository, CI, PRs und – soweit verfügbar und aus
 - Bei `npm pack --dry-run` zwischen „Befehl erfolgreich“ und „Paketinhalt geprüft“ unterscheiden. Die tatsächliche Dateiliste und der Ausschluss der Handoff-Datei müssen nachgewiesen sein.
 - Quellcode-Stichproben, automatisierte Tests, CI-Matrix, simulierte Beispiele und reale Praxis-/Gerätemessungen sind unterschiedliche Nachweisarten. Nicht gegeneinander austauschen.
 - Ergebnisse aus einem anderen Commit oder Branch nicht auf den aktuellen Stand übertragen. Vorher Commit-Gleichheit oder nachvollziehbare Übertragbarkeit prüfen.
+## Projektchronik und bisherige Arbeit – Orientierung für den nächsten Mitarbeiter
+
+Dieser Abschnitt fasst anhand der Git-Historie, Pull Requests und Actions-Läufe nachvollziehbare Meilensteine zusammen. Er ersetzt keine Diffs oder Prüflogs. Git-Autor/Committer ist überwiegend hotwin; daraus lässt sich nicht zuverlässig ableiten, welche konkrete KI oder Person einzelne Codezeilen erstellt hat. Wo die Urheberschaft nicht sicher belegt ist, wird sie nicht zugeschrieben. Rollenbeschreibungen sind ein vorgesehener Arbeitsablauf, kein Identitätsnachweis.
+
+### Nachvollziehbare Meilensteine
+
+| Zeitpunkt (UTC) | Commit / PR | Nachvollziehbare Arbeit |
+| --- | --- | --- |
+| 2026-12-25 | PR #76, Merge-Commit 9252dc1 | Eigenständige moderne Energy-Manager-Oberfläche für 0.7.0 in den Preview-Zweig integriert; PR gemergt. |
+| 2026-12-25 | fc85680 und Folgecommits | Dashboard-Neugestaltung mit eigenständiger EMS-Light/Dark-Architektur; UI-Feinschliff an Topbar, Stundenverbrauchskarte und Standard-Light-Theme. |
+| 2026-12-25 | 45612d3, 8671665, 5680bde | Verbrauchs-State-Schreibvorgänge gedrosselt und Snapshot auf Abruf ergänzt; datierte Tarifhistorie mit anteiliger Behandlung unterjähriger Tarifänderungen; Tarifhistorie-Tabelle in Admin-JSONConfig und Übersetzungen ergänzt. |
+| 2026-12-26 | ce2a917, 956598d, 8fb6919 bis 9f74ee1 | Verbrauchs-Ledger für Integrationstests unmittelbar persistiert; Poll-Throttling/erzwungene Flushes getestet; Integrationstest-Aufräumarbeiten und Absicherung des Adapter-Stopps im finally-Block. |
+| 2026-12-26 | bd49976, 1f6306d | Nicht mehr benötigte Legacy-Admin-Dateien entfernt; Standard-Light-Theme für eigenständiges Dashboard festgelegt. |
+| 2026-12-26 | a24207e, e5da873, b21550d | Fehlerbehandlung für historischen v0.6.4-E3035 beim Prepublish-Bootstrap; Release-Vorbereitungen für 0.7.1 und 0.7.2. Vorbereitungscommits allein beweisen keine Veröffentlichung. |
+| 2026-12-27 | d561843 | Meter-Überlappungsaufteilung, Unsicherheitsmarkierungen und 11-Sprachen-i18n angepasst; Details und offene Abnahme siehe Prüfabschnitte oben. |
+| 2026-12-27 bis 28 | 328afc9, 0122a08, d98b36a, fe93b8d | Gemeinsame KI-Übergabe angelegt, Implementierungs- und Prüfergebnisse protokolliert, unabhängige Quellcode-/Praxisprüfung ergänzt und verbindliche Start-, Sicherheits-, Paket- und CI-Regeln hinzugefügt. |
+
+### Relevante Pull Requests
+
+| PR | Thema | Branch / Ziel | Status beim letzten Abruf |
+| --- | --- | --- | --- |
+| #76 | Moderne eigenständige Oberfläche 0.7.0 | design/0.7.0-modern-admin-ui → next/0.7.0-admin-ui-preview | Gemergt am 2026-12-25. |
+| #73 | Native JSONConfig-Admin-Oberfläche als Preview | next/0.7.0-admin-ui-preview → fix/0.6.2-admin-warning-deferral | Offen, Draft. Nicht mit dem gemergten UI-PR #76 verwechseln. |
+| #80 | Fehlende aWATTar-State-Übersetzungen | fix/0.7.3-awattar-i18n → main | Offen, nicht gemergt; Head 91f62a1eb40b113ad873dd84d8f233522dd69e2b. |
+| #78 / #77 | Dependabot: adapter-core 3.5.0 / upload-artifact 7 | Dependabot → main | Offen beim letzten Abruf. |
+| #74 / #75 | Release-Vorbereitung 0.6.2 / Release-Checker-Semantik | release/0.6.2 → main / codex/release-0.6.2-checker-semver → release/0.6.2 | Beide gemergt; #74 am 2026-12-21, #75 am 2026-12-25. |
+
+Weitere offene und historische PRs sind in GitHub sichtbar. Vor jeder Arbeit Status, Zielbranch und Head-SHA neu abrufen; diese Tabelle ist eine Momentaufnahme.
+
+### CI-/Build-Verlauf des Handoff-Zweigs
+
+| Workflow-Lauf | Commit | Ergebnis / Aussage |
+| --- | --- | --- |
+| [52151961042](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52151961042) | 328afc9 | Abgebrochen; kein vollständiger erfolgreicher Build-Nachweis. |
+| [52152121221](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52152121221) | 0122a08 | Gesamtstatus fehlgeschlagen wegen abgebrochenem Node-26/macOS-Job; check-and-lint erfolgreich, 8/9 Matrix-Jobs erfolgreich. |
+| [52222283037](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52222283037) | d98b36a | Gesamtstatus fehlgeschlagen, erneut wegen abgebrochenem Node-26/macOS-Job; check-and-lint erfolgreich, 8/9 Matrix-Jobs erfolgreich. |
+| [52261980387](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52261980387) | fe93b8d | Beim Abruf am 2026-12-28: check-and-lint erfolgreich; neun Adapter-Matrix-Jobs noch in Warteschlange. Gesamtworkflow lief noch. |
+
+check-and-lint enthält ioBroker-Check/Lint, Unit-Tests, Dashboard-Prüfung und npm pack --dry-run. Adapter-Matrixjobs (Node 22/24/26 auf Ubuntu/Windows/macOS) sind getrennt. Ein abgebrochener oder übersprungener Job ist kein bestandener Test. npm run test:package braucht einen separaten Nachweis, da es laut Workflow-Prüfung nicht automatisch ausgeführt wird.
+
+## Technische Leitplanken und bereits getroffene Architekturentscheidungen
+
+Diese Punkte sind als verbindliche Qualitätsziele zu behandeln. Wenn der aktuelle Code davon abweicht, nicht stillschweigend annehmen, dass die Abweichung beabsichtigt ist: Befund dokumentieren und vor riskanten Änderungen Rücksprache halten.
+
+### Datenbanklast und Schreibverhalten
+
+- Datenbank und ioBroker-Controller nicht mit unnötigen State-Schreibvorgängen belasten. Werte nicht in kurzen Intervallen erneut schreiben, wenn sich fachlich nichts geändert hat.
+- Polling, Timer und Aktualisierungsintervalle begrenzen und zentral nachvollziehbar halten. Keine unkontrollierten parallelen Poll-Schleifen oder mehrfachen identischen Abfragen einführen.
+- Verbrauchs-/Energiehistorie nur dann persistieren, wenn es fachlich erforderlich ist; Flushes gezielt und nachvollziehbar auslösen. Bestehende Drosselung und Ledger-Semantik nicht ohne Messung und Tests verändern.
+- Snapshots nach Möglichkeit auf Abruf bereitstellen, statt dafür dauerhaft redundante Datenbank-Schreibvorgänge zu erzeugen.
+- Vor Änderungen an Persistenz oder Polling Auswirkungen auf Datenbanklast, CPU, Speicher, Eventloop und Aktualität bewerten. Messwerte und Testbedingungen dokumentieren; keine pauschale Behauptung wie 'keine Datenbanklast', wenn sie nicht gemessen wurde.
+
+### Performance und Ressourcen
+
+- Berechnungen nicht bei jedem irrelevanten Event vollständig wiederholen. Ereignisse bündeln bzw. deduplizieren, wo fachlich korrekt.
+- Timer und Listener beim Stoppen des Adapters zuverlässig aufräumen; Stop-/Restart-Verhalten in Tests berücksichtigen.
+- Keine unnötigen Abhängigkeiten oder großen Laufzeitkomponenten einführen. Paketgröße und Startverhalten bei wesentlichen Änderungen prüfen.
+- Performanceaussagen nur mit reproduzierbarer Messung versehen: Datensatzgröße, Laufzeit, Anzahl Events/Schreibvorgänge und Testumgebung angeben.
+
+### Geräteschutz und Produktionssicherheit
+
+- Berechnungs-, Diagnose- und Testcode darf keine Schaltbefehle an Pumpen, Heizungen, Steckdosen oder andere Geräte senden.
+- Bestehende Gerätezuordnungen, Aliase, Historien und produktive Datenpunkte nicht verändern oder löschen, sofern dies nicht ausdrücklich freigegeben wurde.
+- Insbesondere Pumpen und Heizungen müssen im laufenden Betrieb weiterarbeiten; keine Optimierung darf ihre Versorgung oder Steuerung unbeabsichtigt beeinflussen.
+- Praxisprüfungen zunächst rein lesend durchführen. Physische Verdrahtung und Zuordnung von Hauptzählern/Unterzählern nur dann als bestätigt dokumentieren, wenn sie tatsächlich vor Ort verifiziert wurden.
+
+### Datenqualität, Zeit und Unsicherheit
+
+- Messzeitpunkt, letzter State-Wechsel, Kommunikationszeitpunkt und Zeitpunkt des Cache-Lesens getrennt behandeln. Ein frisch gelesener Cache macht einen alten Messwert nicht aktuell.
+- Alte, fehlende, nicht erreichbare, zeitlich versetzte oder widersprüchliche Werte sichtbar als unsicher/unbekannt kennzeichnen; keine scheinbar exakten Restwerte aus unpassenden Zeitfenstern errechnen.
+- Messwerte, Schätzungen und berechnete Verteilungen eindeutig unterscheiden. Fehlende Messübertragungen nicht durch erfundene Verbrauchsverteilung ersetzen.
+- Zählerreset, Adapterneustart, Datenlücken, Tageswechsel, Mitternacht, Zeitzone und Sommer-/Winterzeit in Energie-/kWh-Berechnungen berücksichtigen.
+- Unveränderte Zählerstände können für ein beobachtetes Intervall einen Delta-Wert von null bedeuten; fehlende Übertragung bedeutet dagegen unbekannt. Diese Fälle nicht vermischen.
+
+### Kompatibilität, UI und Wartbarkeit
+
+- Unterstützte Node.js-, Betriebssystem-, js-controller- und Admin-Versionen anhand der tatsächlichen package-Metadaten und CI-Matrix prüfen; keine Kompatibilität aus Vermutung behaupten.
+- Alle elf unterstützten Sprachen en, de, es, fr, it, nl, pl, pt, ru, uk und zh-cn sowohl für Admin als auch Dashboard prüfen. Fallbacks und Sprachwechsel testen.
+- UI-Entscheidungen und verworfene Ansätze mit Grund dokumentieren. Insbesondere unterscheiden: gemergte eigenständige Dashboard-Oberfläche (PR #76) und separate native JSONConfig-Preview (PR #73).
+- Bestehende Konfigurationen, Datenpunkte und Historien bei UI- oder Schemaänderungen erhalten. Migrationen müssen nachvollziehbar, rückwärtsverträglich soweit möglich und getestet sein.
+
+### Dokumentationspflicht für technische Entscheidungen
+
+Bei jeder wesentlichen Änderung festhalten: Problem/Auslöser, gewählte Lösung, verworfene Alternativen und Grund, betroffene Dateien/States, erwartete Datenbank- und Ressourcenwirkung, Sicherheitsrisiken, Tests/Messungen mit Zahlen, bekannte Grenzen und Rückfallmöglichkeit.
+
+## Letzter dokumentierter Arbeitsstand
+
+- Handoff-Branch: ai/energy-handoff
+- Letzter dokumentierter Commit vor diesem Chronik-Eintrag: fe93b8d563faa07095eb4c9f92ccf2ad86e772ef
+- Implementierungsbasis der Meter-/i18n-Änderung: d561843542267202b1cf764fd2a8141c667d0feb
+- Actions-Lauf 52261980387 war beim letzten Abruf noch nicht vollständig abgeschlossen; vor Statusaussagen erneut abrufen.
+- Produktionsinstanz laut zuvor dokumentiertem Nur-Lese-Abgleich auf Adapter 0.7.0; durch diese Dokumentationsarbeit wurde keine Installation oder Produktionsänderung vorgenommen.
+- Nächste Aufgaben bleiben: npm run test:package auf dem exakten Implementierungscommit separat nachweisen; vollständige CI-Matrix abschließen; mehrere zeitlich passende reale Messreihen prüfen; kWh-Randfälle und alle elf Dashboard-Sprachen unabhängig abnehmen; Paketdateiliste kontrollieren und Ausschluss dieser Datei bestätigen.
+
+## Fortlaufende Chronik – Pflicht für jeden weiteren Mitarbeiter
+
+Jeden neuen Arbeitsschritt als datierten Nachtrag ergänzen: Datum/Uhrzeit und Zeitzone; ausführende Rolle/Tool nur soweit sicher bekannt; Branch sowie vollständige Start- und Ergebnis-SHA; Aufgabe und geänderte Dateien; PR/Issue-Link; konkrete Befehle und Testanzahlen; CI-Run-URL mit Status jedes Jobs; Datenbank-/Performance-Messwerte samt Testbedingungen; Ergebnis, Einschränkungen, offene Fehler und nächster Schritt. Frühere Einträge nicht überschreiben. Korrekturen als Nachtrag kennzeichnen. Keine Urheberschaft, Testergebnisse, Merge- oder Release-Status erfinden.
