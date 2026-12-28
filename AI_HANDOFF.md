@@ -261,3 +261,98 @@ Bei jeder wesentlichen Änderung festhalten: Problem/Auslöser, gewählte Lösun
 ## Fortlaufende Chronik – Pflicht für jeden weiteren Mitarbeiter
 
 Jeden neuen Arbeitsschritt als datierten Nachtrag ergänzen: Datum/Uhrzeit und Zeitzone; ausführende Rolle/Tool nur soweit sicher bekannt; Branch sowie vollständige Start- und Ergebnis-SHA; Aufgabe und geänderte Dateien; PR/Issue-Link; konkrete Befehle und Testanzahlen; CI-Run-URL mit Status jedes Jobs; Datenbank-/Performance-Messwerte samt Testbedingungen; Ergebnis, Einschränkungen, offene Fehler und nächster Schritt. Frühere Einträge nicht überschreiben. Korrekturen als Nachtrag kennzeichnen. Keine Urheberschaft, Testergebnisse, Merge- oder Release-Status erfinden.
+
+## Produktfahrplan und Funktionsanforderungen – Verbraucher-Analyse
+
+**Ziel:** Der Energy Manager soll nicht nur Gesamtwerte anzeigen, sondern Nutzern verständlich zeigen, welche einzelnen Geräte und Gerätegruppen wie viel Strom verbrauchen und wo sich eine Überprüfung zur Kostensenkung lohnen könnte. Dieser Abschnitt ist ein Planungs- und Anforderungskatalog. Die Funktionen gelten nicht als bereits implementiert oder zugesagt. Vor Umsetzung immer den aktuellen Code, vorhandene Datenpunkte und die Persistenzarchitektur prüfen.
+
+### Priorität 1 – Verbraucher-Ranking als eigener Bereich (Zielplanung 0.8.0)
+
+Eine eigene, gut auffindbare Dashboard-Seite **„Verbraucher-Analyse“** bzw. **„Verbraucher-Ranking“** vorsehen. Sie soll die wichtigsten Stromverbraucher sortierbar und nachvollziehbar darstellen.
+
+Erforderliche Zeiträume und Ansichten:
+- Aktueller Tag und einzelne Tagesabschnitte.
+- Nacht und Tag getrennt; Standard-Nachtfenster zunächst 22:00–06:00 Uhr, aber durch den Nutzer einstellbar. Zeitfenster und Zeitzone müssen eindeutig dokumentiert sein; bei über Mitternacht laufenden Zeitfenstern korrekt dem gewählten Auswertungstag zuordnen.
+- Woche, Monat und Jahr; frühere Zeiträume rückwirkend auswählbar.
+- Je Zeitraum die Rangfolge nach Energieverbrauch (kWh) und – sofern ein gültiger Tarif vorliegt – nach Kosten (Währung).
+- Spitzenreiter gesamt, nachts, tagsüber, in der Woche und im Monat klar hervorheben.
+- Pro Gerät mindestens Name, Raum/Gruppe, kWh, Kosten (wenn berechenbar), Anteil am betrachteten Gesamtverbrauch, Datenabdeckung/-qualität und Messstatus anzeigen.
+- Sortierung/Filter nach Verbrauch, Kosten, Zeitraum, Raum und Gerätegruppe. Eine Detailansicht je Gerät soll den zeitlichen Verlauf und die verwendeten Messdaten nachvollziehbar machen.
+- Eine verständliche Kennzeichnung für fehlende oder unvollständige Messdaten. Geräte mit Ausfällen dürfen nicht fälschlich als sparsamste Verbraucher erscheinen. Bei unzureichender Datenabdeckung Rankingposition als eingeschränkt/unsicher markieren oder aus einem belastbaren Vergleich herausnehmen; niemals fehlende Zeiträume als Nullverbrauch behandeln.
+- Geräte und Untergeräte nicht doppelt zählen. Bei Hauptzählern, direkten Unterzählern und verschachtelten Gruppen die vorhandene Meter-Overlap-/Gruppenlogik wiederverwenden. Gruppen- und Gesamtsummen müssen dieselbe Zählsemantik wie die bestehende Verbrauchsberechnung nutzen.
+
+### Priorität 1 – Monatsarchiv und Geräte-Lebenszyklus (Zielplanung 0.8.0)
+
+Die Anforderungen aus „Monatsbezogene Messansicht, Offline- und entfernte Geräte“ sind Bestandteil dieses Fahrplans:
+- Frühere Kalendermonate rückwirkend auswählen und vollständig einsehen können.
+- Historische Messwerte und damalige Geräte-/Gruppenzuordnungen erhalten.
+- Offline-Geräte mit letztem Messwert und Zeitstempel in der Historie bewahren, aber alte Werte nicht als aktuelle Live-Werte oder bestätigten Verbrauch ausgeben.
+- Tatsächlich entfernte Geräte aus aktiven/neuen Messansichten herausnehmen, ohne frühere Monate zu verändern.
+- Monatswechsel darf keine historischen Daten löschen oder alte Werte in den neuen Monat übernehmen.
+- Vor Implementierung vorhandene Persistenz, Monats-Snapshots und Datenbankhistorie analysieren. Keine neue Datenbankstruktur/Migration ohne begründeten Bedarf, Migrations- und Rückfallplan.
+
+### Priorität 1 – Kosten verständlich und korrekt zuordnen
+
+- Stromkosten auf Basis des für den jeweiligen Zeitraum gültigen Tarifs berechnen.
+- Tarifänderungen mit Gültigkeitsdatum und zeitanteiliger Zuordnung behandeln; bestehende Tarifhistorie wiederverwenden und nicht parallel eine zweite Tariflogik schaffen.
+- Verbrauch (kWh) und Kosten getrennt darstellen. Ein Gerät ist nicht automatisch wegen hoher kWh auch das teuerste, falls Tarife/Zeiträume variieren.
+- Wenn Tarifdaten fehlen oder unvollständig sind, Kosten als nicht verfügbar/geschätzt kennzeichnen, nicht stillschweigend einen erfundenen Preis annehmen.
+- Optional später unterschiedliche Tarifmodelle bzw. zeitabhängige Preise prüfen; nur wenn die Datenquelle und Berechnung zuverlässig sind.
+
+### Priorität 2 – Einspar- und Diagnosehinweise (Zielplanung 0.9.0)
+
+Die Analyse soll mögliche Ansatzpunkte liefern, ohne unbelegte Einsparversprechen oder automatische Eingriffe:
+- Grundlastanalyse: typische Leistung/Verbrauch in nutzerdefinierten Ruhezeiten und Zeitfenstern ermitteln.
+- Standby-Hinweise: dauerhaft vorhandene Kleinverbräuche bzw. mögliche Standby-Kandidaten sichtbar machen. Nicht automatisch behaupten, dass ein Gerät abgeschaltet werden kann oder soll.
+- Auffälligkeitsanalyse: deutliche Verbrauchsänderungen, ungewöhnlich hohe Laufzeiten oder Daten-/Kommunikationsausfälle erkennen. Jede Meldung mit Zeitraum, Vergleichsbasis und Begründung versehen.
+- Prognose: vorsichtige Monats-/Jahreshochrechnung nur bei ausreichender Datenabdeckung; als Prognose, nicht als Messwert, kennzeichnen und Unsicherheit offenlegen.
+- Mögliche Einsparpotenziale als Prüfhilfe darstellen (z. B. „Verbrauch prüfen“), keine garantierten Euro-Ersparnisse versprechen.
+- CO₂-Auswertung allenfalls optional und später: verwendeten Emissionsfaktor, Quelle, Gültigkeitszeitraum und regionale Abhängigkeit transparent machen. Ohne belastbare Faktoren Funktion weglassen.
+
+### Priorität 2 – Export und Berichte
+
+- CSV-Export für ausgewählten Zeitraum und sichtbare Geräte-/Gruppenfilter prüfen.
+- Später übersichtliche Tages-/Wochen-/Monatsberichte erwägen.
+- Export muss dieselbe Zähl-, Zeit- und Unsicherheitslogik wie das Dashboard verwenden; keine abweichenden Summen.
+- Automatisierte oder externe Benachrichtigungen erst nach gesonderter Prüfung von Datenschutz, Konfiguration und Ressourcenverbrauch.
+
+### UI- und Bedienanforderungen
+
+- Verbraucher-Analyse als eigenständigen, leicht verständlichen Dashboard-Bereich gestalten; auf Desktop, Tablet und Smartphone nutzbar.
+- Schnelle Übersicht: größter Verbraucher, größter Nachtverbraucher, größter Tagesverbraucher und teuerster Verbraucher, jeweils mit Zeitraum und Datenqualität.
+- Ranking-Tabelle/-Liste mit klaren Balken oder vergleichbarer Visualisierung; Auswahl eines Geräts führt zu nachvollziehbarer Detailansicht.
+- Nacht-/Tag-Zeiten, Woche-Starttag und relevante Filter konfigurierbar machen, mit sinnvollen Voreinstellungen.
+- Keine Beispieldaten oder Platzhalterwerte in produktiven Ansichten. Fehlende Daten explizit anzeigen.
+- Alle elf unterstützten Sprachen für Admin und Dashboard vollständig pflegen; Einheiten, Datums-/Zahlenformate und Währung lokalisieren.
+
+### Datenqualität, Vergleichbarkeit und Schutz vor falschen Schlussfolgerungen
+
+- Rankings basieren auf Energie (kWh) im gewählten Zeitfenster, nicht auf einem einzelnen momentanen Wattwert. Momentanleistung darf als separate Live-Information erscheinen.
+- Für jeden Ranglistenwert Datenabdeckung, Aktualität und Unsicherheit berücksichtigen. Fehlende Messwerte sind unbekannt, nicht null.
+- Bei unvollständigen Messreihen keinen scheinbar exakten Vergleich oder Kostenwert anzeigen. Mindestabdeckung bzw. Kennzeichnung muss fachlich begründet und getestet werden.
+- Nacht-/Tag-Auswertungen müssen Zeitumstellung, Sommer-/Winterzeit, Zeitzone und über Mitternacht reichende Fenster korrekt behandeln.
+- Bei Gruppen, Haupt-/Unterzählern und verschachtelten Zuordnungen Doppelzählung verhindern.
+- Offline, entfernt, deaktiviert und lediglich unverändert messend strikt unterscheiden. Ein stabiler Messwert ist bei bestätigter Kommunikation kein Fehler.
+- Historische Werte und Zuordnungen dürfen durch aktuelle Konfigurationsänderungen nicht rückwirkend umgeschrieben werden.
+
+### Technische Leitplanken und Abnahmetests
+
+- Bestehende Ledger-, Tarifhistorien-, Cache- und Meter-Overlap-Logik analysieren und möglichst wiederverwenden. Keine redundante zweite Berechnungs- oder Persistenzpipeline einführen.
+- Datenbanklast gering halten: keine sekundengenauen Verlaufs-Snapshots oder hochfrequenten zusätzlichen State-Schreibvorgänge nur für Rankings. Auswertungen möglichst aus vorhandenen historischen Daten ableiten, gezielt aggregieren und nur bei nachgewiesenem Bedarf persistieren.
+- Polling nicht allein für Rankings erhöhen. Keine unkontrollierten parallelen Abfragen, Timer oder Eventlistener.
+- Performance vor/nach der Umsetzung mit repräsentativer Anzahl Geräte und Zeitreihen messen: Berechnungsdauer, CPU/Speicher, Datenbanklese-/Schreibvorgänge, Paketgröße und UI-Reaktionszeit dokumentieren.
+- Tests für Tag/Nacht-Grenzen, Wochen-/Monats-/Jahreswechsel, Sommer-/Winterzeit, fehlende Daten, Offline/Recovery, entfernte Geräte, Tarifwechsel, Gruppen und Doppelzählung, unvollständige Abdeckung, Zählerreset und historische Monatsauswahl ergänzen.
+- Prüfen, ob ein Ranking für alle Geräte oder nur für ausreichend messbare Geräte erstellt wird; Verhalten muss konsistent, verständlich und dokumentiert sein.
+- Keine Schaltbefehle und keine automatische Abschaltung zur vermeintlichen Einsparung. Nutzer erhalten Analyse und Hinweise; die Entscheidung bleibt beim Betreiber.
+- Keine Installation, Produktionsänderung, PR-Zusammenführung oder Veröffentlichung ohne ausdrückliche Freigabe.
+
+### Vorgeschlagene Reihenfolge – keine Versionszusage
+
+| Entwicklungsstufe | Schwerpunkt | Voraussetzung/Abnahme |
+| --- | --- | --- |
+| 0.7.x | Bestehende Mess-, Überlappungs-, Zeitstempel-, kWh- und i18n-Logik stabilisieren und unabhängig abnehmen | CI/Testnachweise, Paketprüfung, Praxisabgleich und Datenqualitätsregeln |
+| 0.8.0 | Monatsarchiv/Geräte-Lebenszyklus und eigenständige Verbraucher-Analyse mit Tag-/Nacht-, Wochen-, Monats- und Kostenranking | Historische Daten bleiben erhalten; korrekte kWh-Rankings ohne Doppelzählung; fehlende Daten verfälschen Rankings nicht |
+| 0.9.0 | Grundlast, Standby-Kandidaten, Auffälligkeiten, vorsichtige Prognosen und optionale Berichte/Exporte | Belastbare Datenabdeckung, nachvollziehbare Hinweise, Performance- und Datenschutzprüfung |
+| 1.0.0 | Stabilisierung, vollständige Dokumentation, Übersetzungen, Kompatibilitäts- und Release-Abnahme | Alle kritischen Tests und Freigabekriterien erfüllt |
+
+**Arbeitsauftrag an den nächsten Mitarbeiter:** Zuerst diesen Fahrplan vollständig lesen und den tatsächlichen Branch-/Commit-Stand prüfen. Anschließend die bestehenden Datenquellen, Ledger-/Historienstruktur, Tarifberechnung, UI-Navigation und Performance messen. Vor einer Umsetzung einen konkreten technischen Vorschlag mit betroffenen Dateien, Datenpunkten, Datenbankwirkung, Risiken, Tests und Abnahmekriterien erstellen. Die Roadmap nicht ungefragt in den Code umsetzen und keine Versionsnummer als verbindlich behandeln. Offene Punkte nach Prüfung mit Status (offen / in Arbeit / umgesetzt / unabhängig verifiziert) und Commit-Nachweis aktualisieren.
