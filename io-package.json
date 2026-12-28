@@ -214,7 +214,16 @@
             "common": {
                 "name": {
                     "de": "Aktueller aWATTar-Preis verfügbar",
-                    "en": "Current aWATTar price available"
+                    "en": "Current aWATTar price available",
+                    "ru": "Текущая цена aWATTar доступна",
+                    "pt": "Preço atual da aWATTar disponível",
+                    "nl": "Huidige aWATTar-prijs beschikbaar",
+                    "fr": "Prix aWATTar actuel disponible",
+                    "it": "Prezzo aWATTar attuale disponibile",
+                    "es": "Precio actual de aWATTar disponible",
+                    "pl": "Aktualna cena aWATTar jest dostępna",
+                    "uk": "Поточна ціна aWATTar доступна",
+                    "zh-cn": "当前 aWATTar 价格可用"
                 },
                 "type": "boolean",
                 "role": "indicator",
