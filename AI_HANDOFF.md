@@ -282,6 +282,25 @@ Die Funktion ist ausdrücklich hersteller- und protokollübergreifend zu planen.
 
 Diese Beispiele sind keine Behauptung, dass jedes Modell oder jeder Adapter bereits unterstützt wird. Entscheidend ist, welche Messdaten und Metadaten der jeweilige ioBroker-Adapter tatsächlich bereitstellt.
 
+### Verbindliche Zuordnungs- und Ersteinrichtungslogik für neue Geräte
+
+Die vorhandene Strommesser-Zuordnung ist der maßgebliche Einstiegspunkt für die Verbrauchserfassung. Wird ein Messpunkt bereits über die bestehende Konfiguration bzw. einen Alias als Strommesser eingebunden, gilt er als zugeordnet und soll vom Energy Manager ohne erneute Einrichtungsabfrage übernommen werden. Die herstellerübergreifende Erkennung ergänzt diesen Weg; sie soll ihn nicht ersetzen und keine zweite konkurrierende Zuordnungslogik schaffen.
+
+Zusätzlich soll der Energy Manager neu eingebundene, geeignete Messgeräte erkennen können, die zwar in ioBroker vorhanden sind, aber noch keinem Strommesser und keiner bestehenden Gerätezuordnung zugeordnet wurden:
+
+- Nur tatsächlich neue bzw. bislang nicht zugeordnete Geräte/Messpunkte als „Neues Gerät erkannt“ anbieten. Bereits zugeordnete Geräte dürfen bei späteren Scans nicht erneut als neu erscheinen.
+- Vor dem Anbieten prüfen, ob Gerät, Messpunkt oder Alias bereits in einer bestehenden Zuordnung enthalten ist. Aliase und Original-State dürfen nicht als zwei getrennte Verbraucher angelegt werden, wenn sie dieselbe Messung repräsentieren.
+- Für neue Kandidaten eine übersichtliche Ersteinrichtung anbieten. Der Nutzer soll mindestens Raum und passende Gerätekategorie auswählen oder bestätigen können; außerdem soll eine verständliche Bezeichnung möglich sein.
+- Vorhandene ioBroker-Metadaten, Geräte-/Kanalnamen, Raumzuordnungen und erkennbare Geräteeigenschaften für automatische Vorschläge nutzen. Eine Kategorie darf automatisch vorgeschlagen werden, wenn die Datenlage eindeutig ist. Raum oder Gerätekategorie niemals aus unsicheren Vermutungen als Tatsache speichern.
+- Bei hoher Erkennungssicherheit kann eine vorausgefüllte Zuordnung angeboten werden. Bei mehrdeutigen Fällen muss der Nutzer die passende Kategorie bzw. den Raum auswählen oder den Kandidaten zurückstellen können.
+- Der Nutzer muss Vorschläge korrigieren können. Eine bestätigte manuelle Zuordnung hat anschließend Vorrang und darf durch spätere automatische Erkennung nicht überschrieben werden.
+- Ein abgelehnter oder zurückgestellter Kandidat darf nicht bei jedem Scan erneut störend abgefragt werden. Erneute Meldung nur bei einer relevanten Änderung, die eine erneute Prüfung rechtfertigt.
+- Neue Zuordnungen gelten ab ihrer Einrichtung. Keine rückwirkende Änderung bereits gespeicherter Monatswerte, Historien, Kosten oder früherer Raum-/Gerätegruppenzuordnungen.
+- Ein neu erkanntes Gerät darf erst dann in Verbrauchs- und Raum-Summen eingehen, wenn seine Messgröße fachlich geeignet und die Zuordnung ausreichend eindeutig ist. Unvollständige Kandidaten getrennt als ungeklärt anzeigen.
+- Die Erkennung und der Einrichtungsdialog dürfen keine Schaltbefehle senden, keine Adapter installieren/aktivieren und keine Fremd-Konfiguration verändern.
+
+**Abgrenzung:** Bereits über die Strommesser-Konfiguration bzw. einen Alias zugeordnete Messpunkte werden direkt übernommen. Die Meldung „Neues Gerät erkannt“ ist ausschließlich für neue, noch nicht zugeordnete Kandidaten gedacht. Damit bleibt die bestehende Bedienlogik maßgeblich; die zusätzliche Erkennung schließt nur die Lücke bei neu eingebundenen, noch nicht eingerichteten Geräten.
+
 ### Erkennungsprinzip
 
 - Vorhandene ioBroker-Objekte und deren Metadaten systematisch und möglichst effizient untersuchen: Geräte-/Kanal-/State-Struktur, Namen, IDs, Rollen, Einheiten, Typen, Beschreibungen und vorhandene Geräteinformationen.
