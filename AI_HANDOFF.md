@@ -291,6 +291,59 @@ Die Anforderungen aus „Monatsbezogene Messansicht, Offline- und entfernte Ger�
 - Monatswechsel darf keine historischen Daten löschen oder alte Werte in den neuen Monat übernehmen.
 - Vor Implementierung vorhandene Persistenz, Monats-Snapshots und Datenbankhistorie analysieren. Keine neue Datenbankstruktur/Migration ohne begründeten Bedarf, Migrations- und Rückfallplan.
 
+
+
+### Schutz für zukünftige Vertrags- und Tarifänderungen
+
+**Ziel:** Nutzer müssen einen neuen Stromvertrag bzw. geänderte Tarifbestandteile bereits im Voraus eintragen können. Die neuen Werte dürfen erst ab ihrem ausdrücklich festgelegten Wirksamkeitsdatum in Berechnungen einfließen. Bis dahin gelten unverändert die bisherigen Vertragsbedingungen. Historische Verbrauchs- und Kostenwerte dürfen durch eine zukünftige Änderung nicht rückwirkend umgerechnet oder überschrieben werden.
+
+**Beispiel:** Ein neuer Vertrag wird heute eingetragen und gilt ab 01.01.20XX. Bis zum Ablauf des 31.12.20XX gilt ausschließlich der bisherige Tarif. Ab 00:00 Uhr am 01.01.20XX gilt der neue Tarif. Die alten Preise bleiben für alle davorliegenden Zeiträume erhalten.
+
+#### Zu speichernde Tarifinformationen
+
+- Vertrag/Tarif eindeutig identifizierbar halten; mindestens Gültig-ab-Datum und – falls vorhanden – Gültig-bis-Datum.
+- Arbeitspreis (z. B. ct/kWh), Grundpreis (z. B. €/Monat) und weitere tatsächlich unterstützte Preisbestandteile getrennt speichern.
+- Preisbestandteile müssen jeweils dem korrekten Gültigkeitszeitraum zugeordnet sein. Ändert sich nur der Arbeitspreis, darf der bisherige Grundpreis nicht versehentlich überschrieben werden; umgekehrt ebenso.
+- Währung, Einheiten, Steuerbehandlung und Abrechnungsintervall eindeutig halten. Keine stillschweigende Umrechnung oder Annahme bei unvollständigen Vertragsangaben.
+- Bei mehreren aufeinanderfolgenden Änderungen eine lückenlose, nicht überlappende Tarifhistorie sicherstellen. Überschneidungen, fehlende Gültigkeitsdaten oder widersprüchliche Einträge müssen vor dem Speichern verständlich beanstandet werden.
+- Eine zukünftige Änderung muss bearbeitbar bzw. stornierbar sein, solange sie noch nicht wirksam ist. Änderungen an bereits vergangenen Zeiträumen dürfen nur bewusst und nachvollziehbar erfolgen; sie müssen als rückwirkende Korrektur erkennbar sein und dürfen nicht unbemerkt die Historie verändern.
+
+#### Wirksamkeit und Berechnung
+
+1. Für jeden Verbrauchs-/Kostenzeitraum den Tarif bestimmen, dessen Gültigkeitsintervall diesen Zeitraum tatsächlich abdeckt.
+2. An einem Tarifwechsel den Zeitraum korrekt aufteilen. Verbrauch vor dem Stichtag mit dem alten Arbeitspreis, Verbrauch ab dem Stichtag mit dem neuen Arbeitspreis bewerten.
+3. Grundpreis und weitere zeitabhängige Fixkosten zeitanteilig dem jeweiligen Gültigkeitszeitraum zuordnen. Abrechnungslogik und Rundung nachvollziehbar dokumentieren; keine vollen Monatsgrundpreise doppelt berechnen, wenn ein Wechsel mitten im Monat stattfindet.
+4. Bei einem Stichtag am Monatsersten muss der Wechsel exakt an der lokalen Tagesgrenze des konfigurierten Standorts/der Instanz wirksam werden. Zeitzone sowie Sommer-/Winterzeit korrekt behandeln.
+5. Frühere Monats- und Jahresberichte müssen mit den damals gültigen Tarifbedingungen reproduzierbar bleiben. Eine neue zukünftige Tarifzeile darf abgeschlossene Zeiträume nicht verändern.
+6. Bei fehlenden oder widersprüchlichen Tarifdaten Kosten als unbekannt/teilweise berechnet ausweisen; keine Ersatzpreise erfinden.
+
+#### Schutz vor unnötigen Abfragen und Datenbanklast
+
+- Das Eintragen eines zukünftigen Tarifs darf keine zusätzliche hochfrequente Abfrage- oder Polling-Schleife starten.
+- Tarifdaten sind Konfiguration/Historie: nur bei tatsächlicher Änderung speichern, nicht in jedem Messzyklus erneut schreiben.
+- Solange der Stichtag nicht erreicht ist, bleibt der aktuell anzuwendende Tarif unverändert. Der zukünftige Tarif darf gespeichert und in der Tarifübersicht angezeigt werden, ohne aktuelle Verbrauchsberechnungen unnötig neu auszulösen.
+- Die Aktivierung zum Stichtag muss deterministisch erfolgen: vorhandene zentrale Zeit-/Berechnungsmechanismen nutzen, beim Adapterstart den aktuell gültigen Tarif anhand des Datums korrekt bestimmen und bei verpasstem Timer nach Neustart nachziehen. Keine dauerhafte Sekundentakt-Abfrage allein für den Tarifwechsel.
+- Tarifänderungen nur dann neu berechnen/persistieren, wenn sie fachlich wirksam werden oder eine ausdrücklich vorgenommene Korrektur dies erfordert. Idempotenz sicherstellen, damit Neustart oder wiederholter Berechnungslauf keine doppelten Tarifwechsel oder doppelten Kosten erzeugt.
+- Bestehende Verbrauchs-Pollingintervalle und Messwerterfassung dürfen durch Tarifpflege nicht verändert werden. Messdaten weiterhin nach der fachlich vorgesehenen Frequenz erfassen; nicht öfter abfragen, nur weil ein Tarifdatum in der Zukunft liegt.
+- Vorher-/Nachher-Datenbankzugriffe, State-Schreibvorgänge und Berechnungsaufwand messen. Keine Behauptung „keine zusätzliche Last“ ohne Messnachweis.
+
+#### Konkreter Prüf- und Umsetzungsauftrag
+
+Zuerst die vorhandene datierte Tarifhistorie und die bereits dokumentierte anteilige Behandlung unterjähriger Tarifänderungen (u. a. Historie/Tarif-Tabelle aus den Commits 45612d3, 8671665 und 5680bde) im aktuellen Code untersuchen. Nicht parallel eine zweite Tariflogik einführen. Die Historie im Projektverlauf belegt, dass eine datierte Tariffunktion begonnen wurde; sie beweist allein noch nicht, dass alle nachstehenden Zukunfts-, Schutz- und Randfallanforderungen bereits korrekt umgesetzt und getestet sind.
+
+Prüfen und mit konkreten Code-/Testnachweisen dokumentieren:
+- Zukünftigen Vertrag mit Stichtag in der Zukunft eintragen: bis zum Stichtag bleiben aktueller Tarif und aktuelle Kostenberechnung unverändert.
+- Am Stichtag wechselt der angewendete Tarif genau einmal; neuer Arbeitspreis, Grundpreis und weitere Komponenten greifen ab dem richtigen Zeitpunkt.
+- Wechsel mitten im Monat: Verbrauch und Grundpreis korrekt anteilig auf alten/neuen Zeitraum aufteilen.
+- Nur einen Tarifbestandteil ändern: nicht geänderte Bestandteile bleiben gültig und werden korrekt fortgeführt.
+- Mehrere zukünftige Tarifänderungen nacheinander, Bearbeitung/Stornierung einer noch nicht wirksamen Änderung sowie Überlappungs-/Lückenvalidierung.
+- Adapterneustart vor, genau am und nach dem Stichtag; verpassten Aktivierungstermin nach Neustart korrekt nachholen, ohne doppelte Buchungen.
+- Monats-/Jahreswechsel, lokale Zeitzone, Sommer-/Winterzeit und Rundungsgrenzen.
+- Historische Berichte vor dem Stichtag bleiben unverändert und reproduzierbar.
+- Keine unnötigen zusätzlichen Messwertabfragen oder periodischen Datenbank-Schreibvorgänge; Mess- und Kostenberechnung getrennt prüfen.
+
+**Abnahmekriterium:** Ein zukünftiger Vertrag kann vorab gespeichert werden. Bis zu seinem Gültigkeitsbeginn werden ausschließlich die bisherigen Preise angewendet. Ab dem Stichtag greifen alle neuen Tarifbestandteile korrekt. Vergangene Verbrauchs- und Kostenzeiträume bleiben unverändert, sofern keine ausdrücklich bestätigte rückwirkende Korrektur erfolgt. Der Tarifwechsel verursacht keine unnötigen Messabfragen und keine wiederholten Datenbank-Schreibvorgänge.
+
 ### Priorität 1 – Kosten verständlich und korrekt zuordnen
 
 - Stromkosten auf Basis des für den jeweiligen Zeitraum gültigen Tarifs berechnen.
