@@ -378,6 +378,120 @@ Mindestens testen:
 
 ---
 
+## Entwicklungsfahrplan – Intelligente Geräteerkennung und Einrichtung
+
+**Zielbild:** Der Energy Manager soll neue, über beliebige ioBroker-Adapter eingebundene Geräte erkennen, ihre Eigenschaften möglichst zuverlässig verstehen und dem Nutzer eine passende Einrichtung vorschlagen. Der Nutzer soll möglichst wenig manuell suchen und zuordnen müssen. Die bestehende Strommesser-Konfiguration bleibt dabei der maßgebliche Weg für bereits eingerichtete Messpunkte. Die Erkennung ergänzt diesen Weg, ersetzt ihn nicht.
+
+Die Funktion wird stufenweise entwickelt. Jede Stufe muss separat geprüft und abgenommen werden, bevor die nächste darauf aufbaut. Die Reihenfolge ist ein technischer Vorschlag, keine Zusage für eine bestimmte Release-Version.
+
+### Phase 0 – Ist-Zustand und Datenmodell untersuchen
+
+Vor jeder Implementierung:
+- Bestehende Geräte-/Strommesser-Konfiguration, Alias-Auflösung, Raum-/Funktionszuordnung, Kategorien und Persistenz vollständig untersuchen.
+- Feststellen, wie der Adapter neue ioBroker-Objekte, Geräte und States aktuell erkennen kann und welche Events/Subscriptions bereits vorhanden sind.
+- Vorhandene Gerätezuordnungen und manuelle Korrekturen als geschützte Daten identifizieren.
+- Prüfen, welche Informationen aus ioBroker-Objekten, Funktionen/Räumen, Geräte-/Kanalmetadaten und Adapter-States zuverlässig verfügbar sind.
+- Vorhandene Messwert-, Cache-, Historien- und Verbrauchslogik wiederverwenden. Keine zweite parallele Mess- oder Persistenzpipeline schaffen.
+- Vor Umsetzung ein kurzes technisches Konzept mit betroffenen Dateien, Datenpunkten, Datenbankwirkung, Risiken, Rückfallmöglichkeit und Tests dokumentieren.
+
+**Abnahme:** Der tatsächliche Ist-Zustand und die geeigneten Integrationspunkte sind mit Code-Stellen und Datenmodell beschrieben. Noch keine Verhaltensänderung.
+
+### Phase 1 – Vorhandene und neue Messgeräte erkennen
+
+- Vorhandene, bereits als Strommesser konfigurierte Messpunkte und Aliase zuverlässig erkennen und unverändert weiterverwenden.
+- Neue, noch nicht zugeordnete ioBroker-Geräte bzw. Messpunkte erkennen, wenn sie neu angelegt oder durch relevante Objektänderungen sichtbar werden.
+- Generische Erkennung anhand von Objektstruktur, Rolle, Einheit, Datentyp, Beschreibung, Kanal-/Gerätebeziehungen und tatsächlichen Messwerten entwickeln.
+- Adapter-/Herstellerprofile nur ergänzend einsetzen, wenn generische Metadaten nicht ausreichen. Keine feste Herstellerliste als Voraussetzung.
+- Leistung (W/kW), Energie (Wh/kWh), Bezug/Einspeisung, Phasenwerte und nicht-elektrische Werte unterscheiden.
+- Alias und Original-State als dieselbe Quelle erkennen, wenn sie auf denselben Messwert zeigen; Duplikate vermeiden.
+- Erkennungsergebnisse mit Begründung und Vertrauensstufe intern nachvollziehbar machen.
+
+**Abnahme:** Geeignete Messgeräte werden adapterübergreifend als Kandidaten gefunden. Bereits eingerichtete Messpunkte werden nicht erneut als neu gemeldet. Ungeeignete States werden nicht als Strommessung ausgegeben.
+
+### Phase 2 – Elektrische Verbraucher ohne Messwerte erkennen
+
+- Zusätzlich zu Messgeräten auch Geräte erkennen, die wahrscheinlich elektrische Verbraucher sind, aber selbst keine Leistungs-/Energiewerte bereitstellen.
+- Gerätekandidaten anhand verlässlicher Adapter- und Geräteinformationen einordnen, beispielsweise als Leuchte, Pumpe oder Haushaltsgerät.
+- Strikt zwischen „Gerät ist wahrscheinlich ein Verbraucher“ und „Verbrauch wird tatsächlich gemessen“ unterscheiden.
+- Geräte ohne Messwerte dürfen als Gerätekandidat eingerichtet und einem Raum/einer Kategorie zugeordnet werden, aber nicht mit erfundenen Watt- oder kWh-Werten in Verbrauchssummen eingehen.
+- Optionale Schätzverbräuche wären eine spätere, getrennte Funktion. Sie müssten ausdrücklich als Schätzung gekennzeichnet und fachlich begründet sein.
+
+**Abnahme:** Verbraucher ohne Messfähigkeit können erkannt und vorgeschlagen werden, ohne dass daraus falsche Messwerte oder Verbrauchssummen entstehen.
+
+### Phase 3 – Vorschläge für neue Geräte und Einrichtungsdialog
+
+Nur Geräte anzeigen, die tatsächlich neu und noch nicht zugeordnet sind. Für jeden Kandidaten einen verständlichen Eintrag „Neues Gerät erkannt“ anbieten.
+
+Mögliche Vorschläge:
+- verständlicher Gerätename und erkannter Gerätetyp;
+- Raum, bevorzugt aus einer bereits vorhandenen ioBroker-Raum-/Funktionszuordnung;
+- Gerätekategorie;
+- vorhandene Messpunkte und Messfähigkeit;
+- kurze Begründung, warum das Gerät erkannt wurde, sowie Erkennungssicherheit.
+
+Bedienmöglichkeiten:
+- Vorschlag übernehmen/bestätigen;
+- Raum, Name oder Kategorie ändern;
+- Messpunkt bzw. Alias auswählen oder korrigieren, falls mehrere Kandidaten existieren;
+- später entscheiden/zurückstellen;
+- Kandidat ablehnen.
+
+Unsichere Raum- oder Kategorieerkennung darf nicht stillschweigend als bestätigte Zuordnung gespeichert werden. Bei mehrdeutigen Messpunkten muss eine Rückfrage erfolgen. Bereits abgelehnte oder zurückgestellte Kandidaten dürfen nicht bei jedem Scan erneut störend erscheinen; erneute Meldung nur bei einer relevanten Änderung.
+
+**Abnahme:** Der Nutzer kann einen neuen Kandidaten nachvollziehbar einrichten oder zurückstellen. Vorschläge sind klar von bestätigten Zuordnungen unterscheidbar.
+
+### Phase 4 – Bestätigte Geräte in den Energy Manager übernehmen
+
+- Bestätigte Zuordnungen in die vorhandene Konfigurations- und Berechnungslogik integrieren.
+- Messgeräte nur mit validen Messwerten in die Verbrauchsberechnung aufnehmen.
+- Verbraucher ohne Messwerte als Geräte-/Inventarinformation führen, nicht als gemessenen Verbrauch.
+- Bestehende Haupt-/Unterzähler-, Alias-, Gruppen- und Doppelzählungslogik wiederverwenden.
+- Neue Zuordnungen gelten ab dem Einrichtungszeitpunkt. Historische Monatswerte, frühere Raumzuordnungen, Kosten und Verbrauchsdaten nicht rückwirkend verändern.
+- Manuelle Änderungen und Bestätigungen dauerhaft speichern und bei späteren Erkennungen respektieren.
+- Bei Geräteentfernung, Umbenennung oder Adapterwechsel den Status nachvollziehbar behandeln; nicht allein aus fehlenden Updates auf eine Entfernung schließen.
+
+**Abnahme:** Bestätigte neue Geräte erscheinen korrekt in der aktiven Konfiguration. Bestehende Geräte, Berechnungen und historische Daten bleiben unverändert.
+
+### Phase 5 – Laufende Erkennung, Qualität und Performance
+
+- Neue Geräte und relevante Objektänderungen über vorhandene ioBroker-Events erkennen, soweit zuverlässig möglich.
+- Beim Adapterstart einen gezielten Abgleich durchführen, damit während eines Ausfalls oder Neustarts angelegte Geräte nachträglich erkannt werden.
+- Keine dauernden vollständigen Objekt-Scans, sekundengenauen Timer oder zusätzlichen hochfrequenten Polling-Abfragen einführen.
+- Keine Datenbank-Schreibvorgänge bei jedem Erkennungslauf: nur tatsächliche Status-/Konfigurationsänderungen speichern.
+- Erkennung idempotent gestalten: wiederholte Scans und Neustarts erzeugen keine Duplikate, wiederholten Dialoge oder doppelten Zuordnungen.
+- Fehlerhafte, veraltete, nicht erreichbare und widersprüchliche Daten sichtbar kennzeichnen; fehlende Werte nicht als Nullverbrauch interpretieren.
+- Ressourcenlast mit repräsentativ vielen Geräten messen: Scan-Dauer, CPU, Speicher, Eventlistener, Datenbank-Lese-/Schreibvorgänge und UI-Reaktionszeit.
+
+**Abnahme:** Wiederholte Erkennung bleibt stabil und ressourcenschonend. Bestehende Nutzerentscheidungen bleiben erhalten.
+
+### Phase 6 – Mehrsprachigkeit, Tests und Freigabe
+
+Automatisierte Tests mindestens für:
+- mehrere Hersteller und Adapter mit unterschiedlichen Objektstrukturen;
+- neue Messgeräte, neue Verbraucher ohne Messwerte und unbekannte Geräte;
+- Leistung, Energie, Einheiten, Phasen, Bezug/Einspeisung und Zählerresets;
+- Alias und Original-State, doppelte Messpunkte, Haupt-/Unterzähler und Gruppen;
+- vorhandene Zuordnungen, manuelle Korrekturen, Ablehnen und Zurückstellen;
+- Raum-/Funktionszuordnung vorhanden, fehlend und mehrdeutig;
+- Adapterneustart, nachträglich angelegte Geräte, Objektänderung und wiederholte Erkennung;
+- fehlende, veraltete, nicht erreichbare und widersprüchliche Werte;
+- Erhalt historischer Monatsdaten und keine rückwirkenden Änderungen;
+- große Objektbestände und gemessene Datenbank-/Ressourcenlast;
+- alle elf unterstützten Sprachen (en, de, es, fr, it, nl, pl, pt, ru, uk, zh-cn).
+
+Vor Freigabe müssen Unit- und Integrationstests, Paketprüfung, UI-Prüfung und – soweit möglich – ein kontrollierter Praxisabgleich getrennt dokumentiert werden. Keine Installation oder Änderung der produktiven Instanz ohne ausdrückliche Freigabe.
+
+### Übergreifende Schutzregeln
+
+1. Die bestehende Strommesser-Zuordnung und bestätigte Nutzerentscheidungen haben Vorrang vor automatischen Vorschlägen.
+2. Nur neue und noch nicht zugeordnete Kandidaten lösen eine Ersteinrichtungsanzeige aus.
+3. Ein erkannter Verbraucher ist nicht automatisch ein Messgerät. Ohne reale Messquelle gibt es keinen gemessenen Watt-/kWh-Verbrauch.
+4. Raum und Kategorie werden nur bei ausreichender Sicherheit automatisch vorgeschlagen; unklare Fälle benötigen Bestätigung.
+5. Keine Geräte schalten, keine Adapter installieren/aktivieren und keine Fremd-Konfiguration ändern.
+6. Keine historischen Werte oder abgeschlossenen Monatsdaten durch neue Zuordnungen verändern.
+7. Keine unnötigen Polling-Abfragen, Vollscans oder Datenbank-Schreibvorgänge.
+8. Jede Implementierungsstufe muss mit konkreten Code-, Test- und Performance-Nachweisen dokumentiert werden. Anforderungen und Vorschläge sind nicht mit bereits implementierten Funktionen gleichzusetzen.
+
 ## Produktfahrplan und Funktionsanforderungen – Verbraucher-Analyse
 
 **Ziel:** Der Energy Manager soll nicht nur Gesamtwerte anzeigen, sondern Nutzern verständlich zeigen, welche einzelnen Geräte und Gerätegruppen wie viel Strom verbrauchen und wo sich eine Überprüfung zur Kostensenkung lohnen könnte. Dieser Abschnitt ist ein Planungs- und Anforderungskatalog. Die Funktionen gelten nicht als bereits implementiert oder zugesagt. Vor Umsetzung immer den aktuellen Code, vorhandene Datenpunkte und die Persistenzarchitektur prüfen.
