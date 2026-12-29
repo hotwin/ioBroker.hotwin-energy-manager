@@ -1,7 +1,7 @@
 {
     "common": {
         "name": "hotwin-energy-manager",
-        "version": "0.7.2",
+        "version": "0.7.3",
         "titleLang": {
             "de": "Energy Manager",
             "en": "Energy Manager",
@@ -46,18 +46,18 @@
             "_default": "%web_protocol%://%ip%:%web_port%/hotwin-energy-manager/index.html?instance=%instance%"
         },
         "news": {
-            "0.7.2": {
-                "de": "Mindestanforderung auf js-controller >= 7.0.7 aktualisiert, veraltete HTML-Einstellungen entfernt und Dashboard-Layout sowie hellen Schnellzugriff optimiert.",
-                "en": "Updated minimum js-controller dependency to >= 7.0.7, removed legacy HTML admin settings in favor of jsonConfig, and polished dashboard layout and light quick-access theme.",
-                "es": "Dependencia mínima actualizada a js-controller >= 7.0.7, eliminada la configuración HTML heredada y mejorado el diseño del panel y el tema claro.",
-                "fr": "Dépendance minimale mise à jour vers js-controller >= 7.0.7, suppression des anciens paramètres HTML et amélioration de la mise en page et du thème clair.",
-                "it": "Aggiornata la dipendenza minima a js-controller >= 7.0.7, rimosse le vecchie impostazioni HTML e migliorati layout e tema chiaro della dashboard.",
-                "nl": "Minimale afhankelijkheid bijgewerkt naar js-controller >= 7.0.7, verouderde HTML-instellingen verwijderd en dashboardindeling en licht thema verbeterd.",
-                "pl": "Zaktualizowano minimalną zależność do js-controller >= 7.0.7, usunięto stare ustawienia HTML i dopracowano układ panelu oraz jasny motyw.",
-                "pt": "Dependência mínima atualizada para js-controller >= 7.0.7, configurações HTML antigas removidas e layout do painel e tema claro aprimorados.",
-                "ru": "Обновлена минимальная зависимость js-controller >= 7.0.7, удалены устаревшие HTML-настройки и улучшены макет панели и светлая тема.",
-                "uk": "Оновлено мінімальну залежність js-controller >= 7.0.7, видалено застарілі HTML-налаштування та покращено макет панелі й світлу тему.",
-                "zh-cn": "将最低依赖更新为 js-controller >= 7.0.7，移除旧版 HTML 设置并优化仪表板布局与浅色快捷主题。"
+            "0.7.3": {
+                "de": "Zuverlässige Stromaufteilung mit getrennten Zeitstempeln und Unsicherheits-Kennzeichnung, vollständige Übersetzungen in allen 11 ioBroker-Sprachen (inkl. instanceObjects und Dashboard) sowie js-controller >= 7.0.7 und jsonConfig-Admin-Oberfläche.",
+                "en": "Reliable meter overlap splitting with separated timestamps and uncertainty markers, complete translations in all 11 ioBroker languages (including instanceObjects and dashboard), js-controller >= 7.0.7 requirement, and jsonConfig admin UI.",
+                "es": "División fiable de medidores con marcas de tiempo separadas e indicadores de incertidumbre, traducciones completas en los 11 idiomas de ioBroker, requisito js-controller >= 7.0.7 e interfaz jsonConfig.",
+                "fr": "Répartition fiable des compteurs avec horodatages séparés et marqueurs d’incertitude, traductions complètes dans les 11 langues ioBroker, exigence js-controller >= 7.0.7 et interface jsonConfig.",
+                "it": "Suddivisione affidabile dei contatori con timestamp separati e indicatori di incertezza, traduzioni complete in tutte le 11 lingue ioBroker, requisito js-controller >= 7.0.7 e interfaccia jsonConfig.",
+                "nl": "Betrouwbare meterverdeling met gescheiden tijdstempels en onzekerheidsmarkeringen, volledige vertalingen in alle 11 ioBroker-talen, vereiste js-controller >= 7.0.7 en jsonConfig-admin.",
+                "pl": "Niezawodny podział liczników z rozdzielonymi znacznikami czasu i oznaczeniem niepewności, pełne tłumaczenia we wszystkich 11 językach ioBroker, wymaganie js-controller >= 7.0.7 oraz panel jsonConfig.",
+                "pt": "Divisão fiável de contadores com carimbos de data/hora separados e marcadores de incerteza, traduções completas nos 11 idiomas do ioBroker, requisito js-controller >= 7.0.7 e interface jsonConfig.",
+                "ru": "Надёжное разделение счётчиков с раздельными метками времени и отметками неопределённости, полные переводы на все 11 языков ioBroker, требование js-controller >= 7.0.7 и интерфейс jsonConfig.",
+                "uk": "Надійне розділення лічильників із роздільними мітками часу та позначками невизначеності, повні переклади всіма 11 мовами ioBroker, вимога js-controller >= 7.0.7 та інтерфейс jsonConfig.",
+                "zh-cn": "可靠的电表拆分与独立时间戳及不确定性标记，完善全部 11 种 ioBroker 语言翻译（含 instanceObjects 与仪表板），要求 js-controller >= 7.0.7 及 jsonConfig 界面。"
             },
             "0.6.4": {
                 "de": "Korrekturen bei Verbrauchsberechnung, Zählerzuordnung, Tarifgrenzen und Verlaufsdaten, aktualisierte Laufzeitabhängigkeiten und bereinigtes Release-Paket.",

@@ -133,6 +133,12 @@ Import the [VIS Classic](doc/vis/energy-manager-vis-classic.json) or [VIS 2](doc
 
 ## Changelog
 
+### 0.7.3
+
+- Reliable meter overlap splitting with separated timestamps (`powerTs`, `powerLc`, `powerCommTs`) and uncertainty markers for stale or unconfirmed `0 kWh` intervals.
+- Complete translations in all 11 supported ioBroker languages (`en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) across `io-package.json` (`instanceObjects`), `admin/i18n`, and the web/admin dashboard.
+- Consolidates the `0.7.2` `jsonConfig` and `js-controller >= 7.0.7` updates cleanly for `common.news`.
+
 ### 0.7.2
 
 - Clean up `common.news` for npm release publication after `0.7.1` pre-release tag validation.

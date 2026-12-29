@@ -64,6 +64,9 @@ test('dashboard supports all 11 ioBroker languages, falls back to English, and s
 
     const englishKeys = Object.keys(vm.translations.en);
     for (const lang of supportedLanguages) {
+        const directKeys = Object.keys(vm.translations[lang] || {});
+        const missing = englishKeys.filter(k => !directKeys.includes(k));
+        assert.deepEqual(missing, [], `${lang} is missing direct dashboard keys`);
         const words = vm.resolveWords(lang);
         for (const key of englishKeys) {
             assert.notEqual(words[key], undefined, `${lang}.${key} fell back to undefined`);
