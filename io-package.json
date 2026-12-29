@@ -187,7 +187,16 @@
             "common": {
                 "name": {
                     "de": "Adapterinformationen",
-                    "en": "Adapter information"
+                    "en": "Adapter information",
+                    "es": "Información del adaptador",
+                    "fr": "Informations de l’adaptateur",
+                    "it": "Informazioni dell’adattatore",
+                    "nl": "Adapterinformatie",
+                    "pl": "Informacje o adapterze",
+                    "pt": "Informações do adaptador",
+                    "ru": "Информация об адаптере",
+                    "uk": "Інформація про адаптер",
+                    "zh-cn": "适配器信息"
                 }
             },
             "native": {}
@@ -198,7 +207,16 @@
             "common": {
                 "name": {
                     "de": "Lokale Messwerterfassung",
-                    "en": "Local source access"
+                    "en": "Local source access",
+                    "es": "Acceso a fuentes locales",
+                    "fr": "Accès aux sources locales",
+                    "it": "Accesso alle sorgenti locali",
+                    "nl": "Toegang tot lokale bronnen",
+                    "pl": "Dostęp do źródeł lokalnych",
+                    "pt": "Acesso às fontes locais",
+                    "ru": "Доступ к локальным источникам",
+                    "uk": "Доступ до локальних джерел",
+                    "zh-cn": "本地数据源访问"
                 },
                 "type": "boolean",
                 "role": "indicator.connected",
@@ -214,7 +232,16 @@
             "common": {
                 "name": {
                     "de": "Aktueller aWATTar-Preis verfügbar",
-                    "en": "Current aWATTar price available"
+                    "en": "Current aWATTar price available",
+                    "ru": "Доступна текущая цена aWATTar",
+                    "pt": "Preço atual da aWATTar disponível",
+                    "nl": "Huidige aWATTar-prijs beschikbaar",
+                    "fr": "Prix actuel aWATTar disponible",
+                    "it": "Prezzo attuale aWATTar disponibile",
+                    "es": "Precio actual de aWATTar disponible",
+                    "pl": "Dostępna aktualna cena aWATTar",
+                    "uk": "Доступна поточна ціна aWATTar",
+                    "zh-cn": "当前 aWATTar 价格可用"
                 },
                 "type": "boolean",
                 "role": "indicator",

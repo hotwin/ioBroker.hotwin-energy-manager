@@ -36,6 +36,22 @@ test('all 11 admin i18n translation files contain complete, non-empty keys', () 
     }
 });
 
+test('io-package.json provides all 11 languages for title, desc, news, and instanceObjects', () => {
+    const io = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'io-package.json'), 'utf8'));
+    for (const lang of supportedLanguages) {
+        assert.ok(io.common.titleLang?.[lang]?.trim(), `titleLang missing ${lang}`);
+        assert.ok(io.common.desc?.[lang]?.trim(), `desc missing ${lang}`);
+        for (const [ver, entry] of Object.entries(io.common.news || {})) {
+            assert.ok(entry?.[lang]?.trim(), `news[${ver}] missing ${lang}`);
+        }
+        for (const inst of io.instanceObjects || []) {
+            if (typeof inst.common?.name === 'object' && inst.common.name !== null) {
+                assert.ok(inst.common.name[lang]?.trim(), `instanceObject[${inst._id}] missing ${lang}`);
+            }
+        }
+    }
+});
+
 test('dashboard supports all 11 ioBroker languages, falls back to English, and switches cleanly', () => {
     const source = fs.readFileSync(require.resolve('../www/dashboard.js'), 'utf8');
     const block = source.slice(source.indexOf('const translations'), source.indexOf('const el'));
