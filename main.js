@@ -117,6 +117,10 @@ class EnergyManager extends utils.Adapter {
         // Fail closed on damaged history or a failed database read.
         // Leave the original state untouched and mark the instance disconnected.
         await this.clearStatus();
+        if (!this.language) {
+            const sysConfig = await this.getForeignObjectAsync('system.config').catch(() => null);
+            if (sysConfig?.common?.language) this.language = sysConfig.common.language;
+        }
         this.ledger = accumulate.parseLedger((await this.getStateAsync('consumption'))?.val);
         this.persistedLedger = this.ledger;
         for (const id of ['devices', 'rooms']) {

@@ -2105,9 +2105,9 @@ const pages = [...dashboardGroups.flatMap(group => group.pages), 'flow', 'update
 const periods = ['today', 'seven', 'month', 'quarter', 'year'];
 const flowPeriods = ['today', 'yesterday', 'seven', 'month', 'year'];
 const hourMs = 3600000;
-function resolveDashboardLanguage(requested, adminLanguage, browserLanguage) {
+function resolveDashboardLanguage(requested, adminLanguage, htmlLanguage, browserLanguage) {
     const supported = new Set(['en', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'uk', 'zh-cn']);
-    for (const candidate of [requested, adminLanguage, browserLanguage]) {
+    for (const candidate of [requested, adminLanguage, htmlLanguage, browserLanguage]) {
         if (typeof candidate !== 'string' || !candidate.trim()) continue;
         const normalized = candidate.trim().toLowerCase().replace(/_/g, '-');
         if (supported.has(normalized)) return normalized;
@@ -2117,8 +2117,10 @@ function resolveDashboardLanguage(requested, adminLanguage, browserLanguage) {
     }
     return 'en';
 }
-let language = resolveDashboardLanguage(params.get('lang'), window.sysLang || window.systemLang, navigator.language);
+const initialHtmlLanguage = typeof document !== 'undefined' ? document.documentElement?.lang : '';
+let language = resolveDashboardLanguage(params.get('lang'), window.sysLang || window.systemLang, initialHtmlLanguage, navigator.language);
 let manualLanguage = Boolean(params.get('lang'));
+let adminConfigLanguage = null;
 let words = resolveWords(language);
 let snapshot;
 let displayStatus = 'waiting';
@@ -3144,7 +3146,8 @@ function showSnapshot(data) {
     if (snapshot && data.ts === snapshot.ts && displayStatus === 'ready') return;
     snapshot = data;
     if (!manualLanguage && data.language) {
-        const nextLang = resolveDashboardLanguage(null, data.language, navigator.language);
+        adminConfigLanguage = data.language;
+        const nextLang = resolveDashboardLanguage(null, data.language, initialHtmlLanguage, navigator.language);
         if (nextLang !== language) {
             language = nextLang;
             translate();
@@ -3238,6 +3241,19 @@ function onConnect() {
     if (connected) return;
     connected = true;
     subscribe();
+    if (!manualLanguage) {
+        socket.emit('getObject', 'system.config', (error, obj) => {
+            const sysLang = !error && obj?.common?.language;
+            if (!sysLang || manualLanguage) return;
+            adminConfigLanguage = sysLang;
+            const nextLang = resolveDashboardLanguage(null, sysLang, initialHtmlLanguage, navigator.language);
+            if (nextLang !== language) {
+                language = nextLang;
+                translate();
+                if (snapshot) render();
+            }
+        });
+    }
     if (adminTab) {
         socket.emit('getObjectView', 'system', 'instance', {
             startkey: 'system.adapter.hotwin-energy-manager.', endkey: 'system.adapter.hotwin-energy-manager.\u9999',
@@ -3280,7 +3296,8 @@ function script(url) {
 async function connect() {
     try {
         if (adminTab) await script('../../_socket/info.js').catch(() => {});
-        language = resolveDashboardLanguage(params.get('lang'), window.sysLang || window.systemLang, navigator.language);
+        language = resolveDashboardLanguage(params.get('lang'), adminConfigLanguage || window.sysLang || window.systemLang,
+            initialHtmlLanguage, navigator.language);
         translate();
         await script(adminTab ? '../../lib/js/socket.io.js' : '../socket.io/socket.io.js');
         const base = new URL(adminTab ? '../../' : '../', location.href);

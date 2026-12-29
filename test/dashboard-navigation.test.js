@@ -86,10 +86,13 @@ test('dashboard preserves deep links, highlights their parent, and reveals only 
 
 test('dashboard prefers an explicit language and defaults safely', () => {
     const source = readFileSync(require.resolve('../admin/dashboard.js'), 'utf8');
-    const resolve = runInNewContext(source.slice(source.indexOf('function resolveDashboardLanguage'), source.indexOf('let language =')) +
+    const resolve = runInNewContext(source.slice(source.indexOf('function resolveDashboardLanguage'), source.indexOf('const initialHtmlLanguage')) +
         '; resolveDashboardLanguage');
-    assert.equal(resolve('en', 'de-DE', 'de-DE'), 'en');
-    assert.equal(resolve('', 'de-AT', 'en-US'), 'de');
-    assert.equal(resolve(null, undefined, 'de-CH'), 'de');
-    assert.equal(resolve(null, undefined, undefined), 'en');
+    assert.equal(resolve('en', 'de-DE', 'de', 'de-DE'), 'en');
+    assert.equal(resolve('', 'de-AT', 'en', 'en-US'), 'de');
+    assert.equal(resolve(null, undefined, 'de', 'en-US'), 'de');
+    assert.equal(resolve(null, undefined, undefined, 'de_AT'), 'de');
+    assert.equal(resolve(null, undefined, undefined, 'de-CH'), 'de');
+    assert.equal(resolve(null, undefined, 'unknown', undefined), 'en');
+    assert.equal(resolve(null, undefined, undefined, undefined), 'en');
 });

@@ -55,7 +55,7 @@ test('io-package.json provides all 11 languages for title, desc, news, and insta
 test('dashboard supports all 11 ioBroker languages, falls back to English, and switches cleanly', () => {
     const source = fs.readFileSync(require.resolve('../www/dashboard.js'), 'utf8');
     const block = source.slice(source.indexOf('const translations'), source.indexOf('const el'));
-    const resolver = source.slice(source.indexOf('function resolveDashboardLanguage'), source.indexOf('let language ='));
+    const resolver = source.slice(source.indexOf('function resolveDashboardLanguage'), source.indexOf('const initialHtmlLanguage'));
     const vm = runInNewContext(`${block}\n${resolver}\n({ translations, resolveWords, resolveDashboardLanguage })`);
 
     assert.equal(vm.resolveDashboardLanguage(null, 'fr', 'en-US'), 'fr');
