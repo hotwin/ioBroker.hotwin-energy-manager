@@ -690,3 +690,121 @@ Die Analyse soll mögliche Ansatzpunkte liefern, ohne unbelegte Einsparversprech
 3. Praxisabgleich erst nach erfolgreicher rein lesender Abfrage mehrerer zeitlich passender Haupt- und Unterzählerwerte fortsetzen. Die blockierte Instanzlistenabfrage ist dafür aktuell das Hindernis.
 4. PR #81 / #80 separat beobachten; ein später benötigter Objekt-Dump setzt einen freigegebenen, tatsächlich installierten Paketstand voraus. Keine Installation oder PR-Aktion ohne ausdrückliche Freigabe.
 5. Keine produktiven Änderungen, Veröffentlichung oder Zusammenführung vornehmen.
+
+
+---
+
+# Neuer Handoff – vollständige Neuabnahme und erneute ioBroker-Einreichung (2026-12-29)
+
+## Auftrag und Ziel
+
+Den Energy Manager auf Basis des tatsächlich vorhandenen Quellstands vollständig prüfen und einen konsistenten, installierbaren Adapterstand vorbereiten, der mit vollständigen Übersetzungen und allen erforderlichen Metadaten erneut beim offiziellen ioBroker-Repository eingereicht werden kann.
+
+Ziel ist **kein blindes Hochzählen einer Versionsnummer**. Erst Quellstand, Paket, Übersetzungen, Tests, Repository Checker und Objektstruktur vollständig abnehmen. Danach einen eindeutigen Release-Kandidaten festlegen. Erst nach ausdrücklicher Freigabe installieren, veröffentlichen oder PRs zusammenführen.
+
+## Verifizierter Veröffentlichungs- und Entwicklungsstand am 2026-12-29
+
+### npm
+
+- Das öffentliche npm-Paket `iobroker.hotwin-energy-manager` zeigt als veröffentlichte aktuelle Version **0.6.4**.
+- Die npm-Paketbeschreibung dokumentiert 0.6.4 als Zusammenführung der geprüften Korrekturen aus 0.6.2 und 0.6.3.
+- Quelle: https://www.npmjs.com/package/iobroker.hotwin-energy-manager
+- npm zeigt 4 veröffentlichte Versionen. 0.7.2 und 0.7.3 sind dort zum Prüfzeitpunkt nicht als veröffentlichte aktuelle Version ausgewiesen.
+
+### GitHub
+
+- Standardbranch `main`: `package.json` meldet **0.7.2**. Das ist der Quellstand im Standardbranch, nicht automatisch ein veröffentlichtes npm-Paket oder GitHub-Release.
+- Git-Tag `v0.6.4` ist vorhanden; die `package.json` an diesem Tag meldet **0.6.4**.
+- Ein Git-Tag `v0.7.3` ist nicht vorhanden (GitHub Contents API lieferte für diesen Ref 404).
+- Branch `fix/0.7.3-awattar-i18n`: `package.json` und `io-package.json` enthalten **0.7.3**. Das ist ein offener Entwicklungs-/PR-Stand, keine Veröffentlichung.
+- Damit gilt: **npm veröffentlicht: 0.6.4; GitHub-Tag: v0.6.4; main-Quellstand: 0.7.2; 0.7.3: nur als offener Entwicklungsstand.**
+
+## Relevante Pull Requests
+
+### Adapter-Repository
+
+- PR [#80 – Fix missing aWATTar state translations](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/80) ist offen.
+  - Branch: `fix/0.7.3-awattar-i18n`
+  - Enthält Version 0.7.3 in `package.json` und `io-package.json`.
+  - Enthält den Übersetzungseintrag für `info.awattarAvailable.common.name` in allen elf ioBroker-Sprachen.
+  - Enthält lokalisierte Release Notes in allen elf Sprachen und einen README-Changelog-Eintrag für 0.7.3.
+  - Repository Checker (preview), Run 52150238569: **success**.
+  - Test and Release, Run 52150238683: Gesamtstatus **failure**, weil der Matrixjob `adapter-tests (24.x, macos-latest)` abgebrochen/cancelled wurde. Die übrigen aufgeführten Matrixjobs und `check-and-lint` waren erfolgreich. Repository-check, deploy und repository-check-after-publish waren übersprungen; das ist kein Veröffentlichungsnachweis.
+- PR [#81 – Fix missing i18n keys in aWATTar availability object](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/81) ist ebenfalls offen.
+  - Branch: `fix/awattar-object-i18n-7613`
+  - Behebt laut Beschreibung denselben konkreten Übersetzungsbefund aus dem Repository-Antrag.
+  - Test and Release, Run 52321437066: nicht vollständig erfolgreich; ein macOS-26-Job wurde cancelled, die übrigen aufgeführten Jobs waren erfolgreich.
+  - Repository Checker (preview), Run 52321436999: **failure**.
+- Die PRs #80 und #81 überschneiden sich inhaltlich. Vor einer Einreichung muss der Unterschied im Diff geprüft und genau **ein maßgeblicher, vollständiger Fix** ausgewählt werden. Nicht zwei konkurrierende Korrekturen blind zusammenführen. PR #80 ist nach bisheriger Sicht der vollständigere 0.7.3-Kandidat, muss aber vor jeder Übernahme erneut auf aktuellen Head, Diff und CI geprüft werden.
+
+### Offizieller ioBroker-Aufnahmeantrag
+
+- PR [ioBroker.repositories #7613 – Add hotwin-energy-manager to LATEST](https://github.com/ioBroker/ioBroker.repositories/pull/7613) ist offen.
+- Aktuell vorhandene Labels umfassen unter anderem `must be fixed`, `objects ❌`, `auto-checked ✔`, `ai-check missing`, `rd-check missing` und `⌛wip⌛`.
+- Der kritische offene Punkt ist der fehlende bzw. nicht akzeptierte frische Objekt-Dump für den übersetzten Datenpunkt `info.awattarAvailable`.
+- PR #81 beschreibt ausdrücklich: Nach Merge und Einbau in ein installierbares Paket muss ein frischer Objekt-Dump aus einer funktionierenden Installation exportiert und an PR #7613 angehängt werden.
+
+## Verbindlicher Arbeitsauftrag für den nächsten Assistenten
+
+### 1. Quellstand sauber festlegen
+
+1. Aktuelle Heads und vollständige Commit-SHAs von `main`, PR #80, PR #81 und `ai/energy-handoff` neu abfragen.
+2. Diffs von #80 und #81 vergleichen. Prüfen, ob #80 alle Änderungen aus #81 enthält und ob zusätzliche, unbeabsichtigte Änderungen vorhanden sind.
+3. Aktuellen Stand von `package.json`, `io-package.json`, README/Changelog, Admin-Konfiguration, Dashboard und Übersetzungsdateien inventarisieren.
+4. Eine eindeutige Basis für den vollständigen Release-Kandidaten festlegen. Die npm-Version 0.6.4, der main-Stand 0.7.2 und der PR-Stand 0.7.3 dürfen nicht vermischt werden.
+5. Keine Versionsnummer als veröffentlicht bezeichnen, solange npm, Git-Tag und GitHub-Release nicht separat nachgewiesen sind.
+
+### 2. Vollständigkeit der Übersetzungen prüfen
+
+Alle elf unterstützten Sprachen müssen konsistent vorhanden sein:
+
+`en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`.
+
+Mindestens folgende Bereiche vollständig inventarisieren und prüfen:
+
+- `io-package.json`: `common.titleLang`, `common.desc`, `common.news` und sämtliche übersetzbaren Objektdefinitionen, insbesondere `info.awattarAvailable.common.name`.
+- Admin JSONConfig: alle sichtbaren Labels, Beschreibungen, Tooltips, Tabs, Kategorien, Fehlermeldungen und Statusmeldungen.
+- Web-Dashboard: alle UI-Texte, Diagramm-/Tabellenbeschriftungen, Leerzustände, Hinweise, Dialoge und Fehlermeldungen.
+- VIS-Vorlagen und Dokumentation: Sprachangaben und sichtbare Bezeichnungen, soweit diese Bestandteil des Adapters sind.
+- Keine fehlenden Sprachschlüssel, keine leeren Platzhalter und keine versehentlich englischen Texte in deutschen Ansichten.
+- Fallback-Verhalten und Sprachwechsel testen. Übersetzungen müssen inhaltlich korrekt sein, nicht nur formal vorhandene Schlüssel enthalten.
+- Automatisierten Vergleich aller Schlüssel über alle elf Sprachdateien einrichten bzw. ausführen und fehlende/zusätzliche Schlüssel dokumentieren.
+
+### 3. Adapter- und Repository-Qualität vollständig abnehmen
+
+- `package.json` und `io-package.json`: Name, Version, Repository-URL, Lizenz, Engines, Abhängigkeiten, Admin-/js-controller-Mindestversionen und Release-Metadaten gegeneinander prüfen.
+- `common.news`: nur die für ioBroker vorgesehene kurze Versionshistorie belassen; alle Einträge vollständig übersetzen.
+- Adapter-ID und Objekt-Namespaces konsistent halten: `hotwin-energy-manager`.
+- Paketdateiliste mit `npm pack --dry-run` prüfen; interne Handoff-Dateien und Entwicklungsartefakte dürfen nicht im Installationspaket landen.
+- ESLint, Dashboard-Synchronisierung, Unit-Tests, Pakettests, Adapter-Tests und offizielle Repository-Checker getrennt ausführen und mit exaktem Commit dokumentieren.
+- CI-Matrix vollständig grün verlangen. Cancelled, skipped oder timed-out Jobs sind kein bestandener Test.
+- Repository Checker nicht nur im Preview-Modus betrachten; die tatsächliche Release-Prüfung muss zum exakt vorgesehenen Release-Commit passen.
+- Installation und Praxisprüfung erst mit ausdrücklich freigegebenem Kandidaten und nach Sicherung der vorhandenen Instanz.
+
+### 4. Objekt-Dump und neue Einreichung
+
+1. Nach Freigabe den vollständigen Release-Kandidaten als installierbares Paket bereitstellen.
+2. Diesen Kandidaten in einer freigegebenen ioBroker-Installation tatsächlich installieren bzw. aktualisieren.
+3. Sicherstellen, dass `info.awattarAvailable.common.name` im erzeugten Objekt die elf Sprachschlüssel enthält.
+4. Frischen, vollständigen Objekt-Dump der installierten Adapterinstanz erzeugen. Keine manuell nachbearbeitete oder aus dem Quellcode konstruierte JSON-Datei als Laufzeitnachweis verwenden.
+5. Dump auf Vollständigkeit, korrekte Adapterversion und korrekte Übersetzungen prüfen; private Daten und individuelle Konfiguration vor Veröffentlichung entfernen.
+6. Den verifizierten Dump sowie den passenden Release-/Paketnachweis an PR #7613 anhängen.
+7. PR-Beschreibung und Prüferkommentare aktualisieren und die erneute Prüfung durch ioBroker-Maintainer abwarten.
+
+## Freigabegrenzen
+
+Ohne ausdrückliche Freigabe von Horst weiterhin niemals:
+
+- produktive ioBroker-Adapterinstallation oder -aktualisierung;
+- Neustart oder Konfigurationsänderung der laufenden Instanz;
+- Schaltbefehle an Geräte, Pumpen, Heizungen oder Steckdosen;
+- PRs mergen oder schließen;
+- Releases, Tags oder npm-Pakete veröffentlichen;
+- produktive Daten, Messhistorien oder Zuordnungen verändern;
+- kostenpflichtige Runner oder Dienste auslösen.
+
+Rein lesende GitHub-, npm- und ioBroker-Prüfungen sowie die Vorbereitung dieses Handoffs sind erlaubt.
+
+## Nächster konkreter Schritt
+
+Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf einen einzigen vollständigen Fix-Kandidaten reduzieren (ohne Merge-Aktion), danach die komplette Übersetzungsinventur über alle elf Sprachen und den Repository Checker erneut durchführen. Erst wenn diese Ergebnisse belastbar sind, den Release-Kandidaten für die ausdrücklich freizugebende Installation und den frischen Objekt-Dump vorbereiten.
