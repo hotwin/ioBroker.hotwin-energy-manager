@@ -907,3 +907,21 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
 - Die ioBroker-Instanzeinstellungen sind laut Horst auf Deutsch gesetzt. Damit ist das Problem nicht auf die Einbettung im Admin-Tab beschränkt: Auch der eigenständige Web-Dashboard-Endpunkt (Port 8082) startet Englisch.
 - **Konsequenz für die Analyse:** Nicht nur die Admin-Tab-Übergabe untersuchen. Den vollständigen Initialisierungspfad der eigenständigen `index.html`/Web-Instanz prüfen: verfügbare Admin-/Instanzsprache, URL-Parameter (hier ist nur `instance=0` gesetzt), HTML-`lang`, Browser-Locale und Resolver-Reihenfolge. Sicherstellen, dass die Instanzsprache auch im Web-Endpunkt verfügbar gemacht bzw. korrekt gelesen wird.
 - **Akzeptanzkriterien:** Beide Einstiege – Admin-Tab und direkte URL auf Port 8082 – starten bei deutscher Instanz-/Admin-Sprache auf Deutsch. Eine explizite manuelle Sprachwahl (z. B. `?lang=en`) muss weiterhin Vorrang haben und darf nicht beim Reload ungewollt überschrieben werden.
+
+---
+
+### Nachtrag 2026-12-29 20:55 CET – Dashboard-Sprachinitialisierung (Admin-Tab & Web-Endpunkt) behoben (`c3d6d33`)
+
+- **Ausgeführt durch:** Implementierungsassistent (Antigravity) auf Branch `ai/energy-handoff`, Ergebnis-Commit `c3d6d33ea11fcdf555b0d2ab35ffa7ac031d263f` (vorheriger Stand `5c4d60e`). Keine Produktivinstallation, kein Neustart, kein PR-Merge.
+- **Ursache & Korrektur:**
+  - `admin/tab.html` & `www/index.html`: Widersprüchliche statische Voreinstellung `languageEn aria-pressed="true"` auf `"false"` korrigiert; `translate()` setzt den aktiven Button-Zustand allein anhand der aufgelösten Sprache.
+  - `admin/dashboard.js` & `www/dashboard.js`: `initialHtmlLanguage` (`document.documentElement.lang`) wird vor dem ersten `translate()` gesichert. `resolveDashboardLanguage(requested, adminLanguage, htmlLanguage, browserLanguage)` prüft in verbindlicher Reihenfolge: expliziter `?lang=`-Parameter → Admin-/Instanzsprache (`adminConfigLanguage` / `snapshot.language` / `window.sysLang` / `window.systemLang`) → HTML-`lang` → Browsersprache → `'en'` als letzter Fallback. Zusätzlich fragt `onConnect()` (sowohl im Admin-Tab als auch auf dem eigenständigen Web-Endpunkt) `system.config` (`common.language`) per Socket ab, falls keine manuelle Sprache gewählt wurde.
+  - `main.js`: Liest beim `start()` zur Absicherung `system.config` (`common.language`), falls `this.language` noch leer ist, damit `snapshot.language` zuverlässig gesetzt ist.
+  - `test/dashboard-navigation.test.js` & `test/i18n.test.js`: Regressionstests für `en`, `de-DE`, `de_AT`, `de-CH`, HTML-`lang`-Fallback, `?lang=en`-Vorrang und unbekannte/fehlende Werte ergänzt.
+- **Verifizierte lokale Prüfungen auf `c3d6d33ea11fcdf555b0d2ab35ffa7ac031d263f`:**
+  - `npm run lint`: bestanden (0 Fehler, 0 Warnungen).
+  - `npm run check:dashboard`: bestanden.
+  - `npm run test:unit`: **138 / 138 bestanden**.
+  - `npm run test:package`: **62 / 62 bestanden**.
+  - `npm pack`: `iobroker.hotwin-energy-manager-0.7.3.tgz` (**926.420 Bytes**, **62 Dateien**, `shasum: 6033a3c7f6209f98419ce069fca6d349356c0ffe`, **SHA-256:** `566f3cae56f124eb9b134ecb63c39875abcffc6ecb50c45ae15e51013487e24d`); `AI_HANDOFF.md` ist ausgeschlossen.
+- **Offen:** GitHub-CI-Lauf für den neuen Commit abwarten und Praxisprüfung auf Admin-Tab + Web-Endpunkt nach ausdrücklicher Freigabe durch Horst wiederholen.
