@@ -898,3 +898,12 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
   5. Prüfen, dass ein Reload mit deutscher Admin-Sprache direkt auf Deutsch startet, die manuelle Umschaltung in beide Richtungen funktioniert und die Auswahl nicht durch die Browsersprache überschrieben wird.
   6. Lint, Dashboard-Check, Unit-/Paket-/Integrationstests ausführen und Ergebnisse mit Commit-SHA dokumentieren.
 - **Status:** Fehler eingegrenzt, aber noch **nicht behoben**. Keine Codeänderung, kein neues Installationspaket und kein Release erstellt. Die installierte `0.7.3`-Instanz bleibt unverändert.
+
+
+### Ergänzende Reproduktion durch Horst – eigenständige Dashboard-URL ebenfalls Englisch
+
+- Horst bestätigt zusätzlich, dass auch die direkt aufgerufene Dashboard-Seite auf Englisch erscheint:
+  `http://192.168.2.6:8082/hotwin-energy-manager/index.html?instance=0`
+- Die ioBroker-Instanzeinstellungen sind laut Horst auf Deutsch gesetzt. Damit ist das Problem nicht auf die Einbettung im Admin-Tab beschränkt: Auch der eigenständige Web-Dashboard-Endpunkt (Port 8082) startet Englisch.
+- **Konsequenz für die Analyse:** Nicht nur die Admin-Tab-Übergabe untersuchen. Den vollständigen Initialisierungspfad der eigenständigen `index.html`/Web-Instanz prüfen: verfügbare Admin-/Instanzsprache, URL-Parameter (hier ist nur `instance=0` gesetzt), HTML-`lang`, Browser-Locale und Resolver-Reihenfolge. Sicherstellen, dass die Instanzsprache auch im Web-Endpunkt verfügbar gemacht bzw. korrekt gelesen wird.
+- **Akzeptanzkriterien:** Beide Einstiege – Admin-Tab und direkte URL auf Port 8082 – starten bei deutscher Instanz-/Admin-Sprache auf Deutsch. Eine explizite manuelle Sprachwahl (z. B. `?lang=en`) muss weiterhin Vorrang haben und darf nicht beim Reload ungewollt überschrieben werden.
