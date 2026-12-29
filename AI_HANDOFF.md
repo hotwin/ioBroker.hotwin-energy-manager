@@ -852,3 +852,27 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
   1. CI-Matrix auf GitHub für den aktuellen Stand von `ai/energy-handoff` abwarten.
   2. Versionsentscheidung treffen (`0.7.3` inkl. `common.news["0.7.3"]` & `README.md` auf dem konsolidierten Kandidaten setzen) und Repository Checker prüfen.
   3. Unabhängige Prüfung & Praxisabgleich (Codex) sowie erst nach ausdrücklicher Freigabe von Horst: Installation, frischer Objekt-Dump und Anhängen an `ioBroker.repositories#7613`.
+
+---
+
+### Nachtrag 2026-12-29 12:42 CET – Konsolidierter Release-Kandidat `0.7.3` (`cdf42a9`)
+
+- **Ausgeführt durch:** Implementierungsassistent (Antigravity) auf Branch `ai/energy-handoff`, Ergebnis-Commit `cdf42a9ba25427c39bdc32dc1f31772f99820ea7` (vorheriger Stand `ec043426969d4d8dd60fee0e7e4aa078df2e0185`). Keine Veröffentlichung, kein PR-Merge, keine Änderung an der produktiven ioBroker-Instanz.
+- **Umgesetzte Konsolidierung auf `0.7.3`:**
+  - `package.json`, `package-lock.json` und `io-package.json` einheitlich auf `0.7.3` gesetzt; unveröffentlichtes `0.7.2` aus `common.news` entfernt und durch vollständige 11-Sprachen-Release-Notes für `0.7.3` ersetzt; `README.md`-Changelog um `### 0.7.3` ergänzt.
+  - `admin/dashboard.js` & `www/dashboard.js`: alle **209 / 209** Übersetzungsschlüssel in allen **11** ioBroker-Sprachen (`en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) direkt vervollständigt (keine englischen Fallbacks in anderen Sprachen mehr).
+  - `test/i18n.test.js`: verschärft auf direkte 100-%-Abdeckung aller 209 Dashboard-Keys in allen 11 Sprachen sowie Vollständigkeit von `io-package.json` (`titleLang`, `desc`, `news`, `instanceObjects`).
+- **Verifizierte lokale Prüfungen auf `cdf42a9ba25427c39bdc32dc1f31772f99820ea7`:**
+  - `npm run lint`: bestanden (0 Fehler, 0 Warnungen).
+  - `npm run check:dashboard`: bestanden.
+  - `npm run test:unit`: **138 / 138 bestanden**.
+  - `npm run test:package`: **62 / 62 bestanden**.
+  - `npm run test:integration` (`js-controller 7.2.5`, Node `v24.22.3`, auf sauberem Temp-Verzeichnis): **8 / 8 bestanden**.
+- **Gebautes Installationspaket & Probe-Installation:**
+  - Datei: `iobroker.hotwin-energy-manager-0.7.3.tgz` (`926.064` Bytes / `926,1 kB` gepackt, `1,6 MB` entpackt, **62 Dateien**, `shasum: 79624fb5800107c1b1fdd2043ecec1c8dbca0fae`).
+  - **SHA-256:** `dc6483c9debce2e0a28794beb4156917215c10e84846ea9ae91f3ea737d00bb4`.
+  - Probe-Installation (`npm install --omit=dev` in sauberem Temp-Ordner): `115` Pakete installiert, `0 vulnerabilities`, `AI_HANDOFF.md` ausgeschlossen (`hasHandoff: false`).
+- **Bewertung PR #80 / PR #81:** Sowohl PR #80 (`91f62a1`) als auch PR #81 (`8cdb49d`) sind durch diesen konsolidierten `0.7.3`-Stand auf `ai/energy-handoff` vollständig abgedeckt; keine PRs gemergt oder geschlossen.
+- **Offen vor Einreichung (`ioBroker.repositories#7613`):**
+  1. GitHub-CI-Matrix für den gepushten Commit auf `ai/energy-handoff` grün abschließen lassen.
+  2. Erst nach ausdrücklicher Freigabe von Horst: Merge nach `main`, Installation von `0.7.3`, Erzeugung eines frischen Objekt-Dumps (inkl. 11-Sprachen-`info.awattarAvailable`) und Anhängen an `ioBroker.repositories#7613`.
