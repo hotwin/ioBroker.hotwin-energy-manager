@@ -876,3 +876,25 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
 - **Offen vor Einreichung (`ioBroker.repositories#7613`):**
   1. GitHub-CI-Matrix für den gepushten Commit auf `ai/energy-handoff` grün abschließen lassen.
   2. Erst nach ausdrücklicher Freigabe von Horst: Merge nach `main`, Installation von `0.7.3`, Erzeugung eines frischen Objekt-Dumps (inkl. 11-Sprachen-`info.awattarAvailable`) und Anhängen an `ioBroker.repositories#7613`.
+
+
+---
+
+### Nachtrag 2026-12-29 – Dashboard startet trotz deutscher Admin-Sprache auf Englisch
+
+- **Gemeldet durch:** Horst nach Installation des Kandidaten `0.7.3` auf seiner ioBroker-Installation (Admin `8.4.2`, Instanz `hotwin-energy-manager.0`).
+- **Reproduktionsumgebung:** Produktivinstallation des lokal gebauten Kandidaten `0.7.3`; Admin-Tab `http://192.168.2.6:8081/#tab-hotwin-energy-manager-0`. Horst meldet: ioBroker/Admin ist auf Deutsch eingestellt, das Energy-Manager-Dashboard erscheint jedoch auf Englisch.
+- **Codebefund (geprüft, noch nicht korrigiert):**
+  - `admin/tab.html` deklariert bereits `<html lang="de">`.
+  - `resolveDashboardLanguage()` in `admin/dashboard.js` berücksichtigt derzeit nur `params.get('lang')`, `window.sysLang || window.systemLang` und `navigator.language`; `document.documentElement.lang` wird ignoriert.
+  - Die statischen Sprachbuttons in `admin/tab.html` sind initial widersprüchlich auf Englisch gesetzt (`languageEn aria-pressed="true"`, `languageDe aria-pressed="false"`). Prüfen, ob diese Werte beim Initialisieren zuverlässig vor dem sichtbaren Rendern überschrieben werden.
+  - Deutsche Übersetzungen sind vorhanden: `admin/i18n/de/translations.json` enthält 101 Schlüssel; die Dashboard-Übersetzungstabelle `translations.de` ist vorhanden. Es fehlen also nicht grundsätzlich die deutschen Übersetzungsdateien.
+- **Arbeitshypothese:** Die Sprache wird beim Start nicht zuverlässig aus der tatsächlichen Admin-Sprache übernommen und der Resolver fällt auf `en` zurück. Die Hypothese anhand realer Laufzeitwerte verifizieren: URL-Parameter, `window.sysLang`, `window.systemLang`, `navigator.language` und `document.documentElement.lang`.
+- **Auftrag zur Behebung auf `ai/energy-handoff`:**
+  1. Sprachinitialisierung robust korrigieren. Vorrang: explizite manuelle `lang`-Auswahl; danach die tatsächlich vom ioBroker Admin bereitgestellte Sprache; HTML-`lang` als weitere Quelle; Browsersprache nachgelagert; Englisch nur als letzter Fallback.
+  2. Statische `aria-pressed`-Vorgaben nicht widersprüchlich auf Englisch voreinstellen. Den aktiven Zustand ausschließlich aus der final aufgelösten Sprache setzen.
+  3. `admin/dashboard.js` und `www/dashboard.js` synchron halten (`npm run check:dashboard`).
+  4. Regressionstests ergänzen: `de`, `de-DE`, `de_AT`, `en`, unbekannte/fehlende Werte, expliziter `?lang=en`-Parameter, Vorrang manueller Auswahl und Fallback-Reihenfolge einschließlich HTML-`lang`.
+  5. Prüfen, dass ein Reload mit deutscher Admin-Sprache direkt auf Deutsch startet, die manuelle Umschaltung in beide Richtungen funktioniert und die Auswahl nicht durch die Browsersprache überschrieben wird.
+  6. Lint, Dashboard-Check, Unit-/Paket-/Integrationstests ausführen und Ergebnisse mit Commit-SHA dokumentieren.
+- **Status:** Fehler eingegrenzt, aber noch **nicht behoben**. Keine Codeänderung, kein neues Installationspaket und kein Release erstellt. Die installierte `0.7.3`-Instanz bleibt unverändert.
