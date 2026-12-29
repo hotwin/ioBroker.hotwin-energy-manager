@@ -657,3 +657,36 @@ Die Analyse soll mögliche Ansatzpunkte liefern, ohne unbelegte Einsparversprech
   1. Abgebrochene macOS-Jobs (`24.x`, `26.x`) auf GitHub grün abschließen lassen (erst dann ist die CI-Matrix vollständig grün).
   2. Praxisabgleich (Codex) mit mehreren zeitlich passenden realen Messreihen wiederholen sowie kWh-Randfälle und alle elf Dashboard-Sprachen unabhängig abnehmen.
   3. Keine Installation, Veröffentlichung oder PR-Zusammenführung ohne ausdrückliche Betreiber-Freigabe.
+
+### Tägliche Prüfung – 2026-12-29 08:20 CET
+
+**Branch und geprüfter Stand**
+- Aktueller Branch-Head: `c542f495d1dcec2867039a581b450404b2d1a1e3`.
+- Commit-Nachricht: `docs: record package list, test:package, and CI status on 60f96fc`.
+- Der Commit ist ein reiner `AI_HANDOFF.md`-Dokumentationscommit und hat `60f96fcf5fe6494cbd4a1da08d09306462b35528` als direkten Elterncommit. Damit ist der zuvor dokumentierte Code-/Paketprüfstand `60f96fc` zugleich die Codebasis des aktuellen Branch-Heads.
+
+**Neue CI-Bestätigung**
+- Workflow-Lauf [52276997508](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52276997508) gehört exakt zu Branch `ai/energy-handoff` und Commit `c542f495d1dcec2867039a581b450404b2d1a1e3`.
+- Gesamtstatus: **success**.
+- `check-and-lint`: erfolgreich; die Schritte ioBroker-Check, `npm run test:unit`, `npm run check:dashboard` und `npm pack --dry-run` waren erfolgreich.
+- Alle neun Plattformjobs der Adapter-Testmatrix waren erfolgreich: Node 22/24/26 auf Ubuntu, Windows und macOS. Insbesondere sind die zuvor abgebrochenen macOS-Jobs für Node 24 und 26 in diesem Lauf erfolgreich.
+- `repository-check`, `deploy` und `repository-check-after-publish` wurden übersprungen. Das ist bei diesem nicht veröffentlichenden Handoff-Lauf kein fehlgeschlagener Test und kein Nachweis einer Veröffentlichung.
+- `npm run test:package` ist weiterhin kein Schritt dieses CI-Workflows. Der separate Nachweis 62/62 erfolgreich bleibt der lokale Lauf auf dem direkten Elterncommit `60f96fc`, wie oben dokumentiert. Die Paketdateiliste mit 62 Dateien und der Ausschluss von `AI_HANDOFF.md` sind ebenfalls dort dokumentiert.
+
+**Offene Pull Requests – aktueller Abruf**
+- PR [#81](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/81) ist neu hinzugekommen und offen: fehlende i18n-Schlüssel im aWATTar-Verfügbarkeitsobjekt; Zielbranch `main`, Head `8cdb49d161b5acd9c4bd0f008d52ff719733ad89`. Laut PR-Beschreibung wird nach Merge und installierbarem Paket ein frischer Objekt-Dump aus einer laufenden Installation benötigt; diese Folgeprüfung ist noch nicht belegt.
+- PR [#80](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/80) bleibt offen und nicht gemergt (Head `91f62a1eb40b113ad873dd84d8f233522dd69e2b`).
+- Der aktuelle offene PR-Abruf enthält keinen PR mit Head-Branch `ai/energy-handoff`. Weitere offene Dependabot- und Draft-PRs sind getrennte Arbeiten und ändern die Handoff-Codebasis nicht.
+- Keine PRs wurden geändert, gemergt oder geschlossen.
+
+**Produktivsystem – begrenzter Leseversuch**
+- Auf dem autorisierten ioBroker-Host wurde die installierte Paketversion erneut rein lesend als `0.7.0` ausgelesen.
+- Die anschließende Abfrage `iobroker list instances` lieferte innerhalb des verfügbaren Ausführungsfensters keine Ausgabe und blieb laufend. Die nachfolgenden Datenpunktabfragen wurden dadurch nicht erreicht; es gibt daher **keine neuen aktuellen Messwerte** und keinen neuen Praxisabgleich. Frühere Messwerte aus dem Abschnitt oben bleiben historische Momentaufnahmen und dürfen nicht als aktuell interpretiert werden.
+- Es wurden keine Zustände geschrieben, keine Geräte geschaltet, keine Installation und kein Neustart ausgeführt.
+
+**Nächste Schritte**
+1. Den erfolgreichen CI-Lauf `52276997508` als vollständigen Matrixnachweis für den aktuellen Handoff-Code dokumentiert beibehalten.
+2. Die kWh-Randfälle und alle elf Dashboard-Sprachen weiterhin unabhängig gegen den Code und konkrete Tests prüfen; die grüne CI allein ersetzt diese fachliche Abnahme nicht.
+3. Praxisabgleich erst nach erfolgreicher rein lesender Abfrage mehrerer zeitlich passender Haupt- und Unterzählerwerte fortsetzen. Die blockierte Instanzlistenabfrage ist dafür aktuell das Hindernis.
+4. PR #81 / #80 separat beobachten; ein später benötigter Objekt-Dump setzt einen freigegebenen, tatsächlich installierten Paketstand voraus. Keine Installation oder PR-Aktion ohne ausdrückliche Freigabe.
+5. Keine produktiven Änderungen, Veröffentlichung oder Zusammenführung vornehmen.
