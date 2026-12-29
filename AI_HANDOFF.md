@@ -828,7 +828,27 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
   - `admin/i18n/*/translations.json` vs. `admin/jsonConfig.json`: Alle elf `translations.json`-Dateien enthalten exakt dieselben Schlüssel ohne Lücken; die 14 nicht in `admin/i18n/en` enthaltenen Strings aus `jsonConfig.json` sind sprachneutrale Markennamen/Einheiten (`aWATTar DE/AT`, `Energy-Charts · ...`, `Wh`, `kWh`).
   - `admin/dashboard.js` & `www/dashboard.js`: `en` und `de` sind vollständig (`209 / 209` Schlüssel). Die 9 weiteren Sprachen (`es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) definieren jeweils `17 / 209` Schlüssel direkt (Navigation & Überlappungs-/Statusmeldungen) und fallen bei `192 / 209` Schlüsseln sauber auf Englisch zurück (`resolveWords`).
   - `doc/vis/*.json`: `energy-manager-vis-2.json` (4099 Bytes) und `energy-manager-vis-classic.json` (3594 Bytes) geprüft.
-- **Konkreter Vorschlag für die nächsten Schritte:**
+- **Konkreter Vorschlag für den nächsten Schritt:**
   1. Auf `ai/energy-handoff` in `io-package.json` die 9 fehlenden Sprachen für `info`, `info.connection` und `info.awattarAvailable` (aus PR #80) ergänzen, sodass **ein** einheitlicher Release-Kandidat entsteht (PR #81 kann nach Freigabe verworfen werden).
   2. Entscheiden, ob die restlichen `192` Dashboard-Schlüssel für die 9 weiteren Sprachen ebenfalls voll übersetzt werden sollen oder das englische Fallback für `0.7.3` ausreicht.
   3. Danach Tests + Repository Checker auf dem konsolidierten Kandidaten laufen lassen und erst nach ausdrücklicher Freigabe von Horst installieren, frischen Objekt-Dump ziehen und an `ioBroker.repositories#7613` anhängen.
+
+---
+
+### Nachtrag 2026-12-29 12:30 CET – Vollständige 11-Sprachen-Ergänzung (`fbcd15a`)
+
+- **Ausgeführt durch:** Implementierungsassistent (Antigravity) auf Branch `ai/energy-handoff`, Ergebnis-Commit `fbcd15a9d9163d1a504d8ef4d51816d87ff07e4a` (vorheriger Stand `670179afe5e77ea5673af128a0c761139f767195`).
+- **Geänderte Dateien:**
+  - `io-package.json`: alle 11 ioBroker-Sprachen (`en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) für `instanceObjects[info].common.name`, `instanceObjects[info.connection].common.name` und `instanceObjects[info.awattarAvailable].common.name` ergänzt.
+  - `admin/dashboard.js` & `www/dashboard.js`: zentrale Dashboard-Begriffe (Navigation, Seiten, Tabellen, Zeiträume, Kosten, Solar, Energiefluss, Status-/Fehlermeldungen) für alle 9 weiteren Sprachen (`es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) ergänzt; übrige Schlüssel nutzen weiterhin das englische Fallback in `resolveWords`.
+  - `test/i18n.test.js`: neuer Test `io-package.json provides all 11 languages for title, desc, news, and instanceObjects`.
+- **Verifizierte lokale Prüfungen auf `fbcd15a9d9163d1a504d8ef4d51816d87ff07e4a`:**
+  - `npm run lint`: bestanden (0 Fehler, 0 Warnungen).
+  - `npm run check:dashboard`: bestanden.
+  - `npm run test:unit`: **138 / 138 bestanden** (0 fehlgeschlagen).
+  - `npm run test:package`: **62 / 62 bestanden**.
+  - `npm pack --dry-run`: bestanden (`iobroker.hotwin-energy-manager-0.7.2.tgz`, 62 Dateien, 884,5 kB gepackt / 1,5 MB entpackt, `shasum: 9db14cfa975f2bf12388109cfd623ab4f05e690a`); **`AI_HANDOFF.md` ist nicht im Paket enthalten**.
+- **Noch offen vor Release / Wiedereinreichung (`ioBroker.repositories#7613`):**
+  1. CI-Matrix auf GitHub für den aktuellen Stand von `ai/energy-handoff` abwarten.
+  2. Versionsentscheidung treffen (`0.7.3` inkl. `common.news["0.7.3"]` & `README.md` auf dem konsolidierten Kandidaten setzen) und Repository Checker prüfen.
+  3. Unabhängige Prüfung & Praxisabgleich (Codex) sowie erst nach ausdrücklicher Freigabe von Horst: Installation, frischer Objekt-Dump und Anhängen an `ioBroker.repositories#7613`.
