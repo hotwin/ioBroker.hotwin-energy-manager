@@ -808,3 +808,27 @@ Rein lesende GitHub-, npm- und ioBroker-Prüfungen sowie die Vorbereitung dieses
 ## Nächster konkreter Schritt
 
 Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf einen einzigen vollständigen Fix-Kandidaten reduzieren (ohne Merge-Aktion), danach die komplette Übersetzungsinventur über alle elf Sprachen und den Repository Checker erneut durchführen. Erst wenn diese Ergebnisse belastbar sind, den Release-Kandidaten für die ausdrücklich freizugebende Installation und den frischen Objekt-Dump vorbereiten.
+
+---
+
+### Nachtrag 2026-12-29 12:25 CET – Diff-Vergleich (#80 vs. #81) & vollständige 11-Sprachen-Inventur
+
+- **Ausgeführt durch:** Implementierungsassistent (Antigravity) auf Branch `ai/energy-handoff`, geprüfter Start-Commit `df01fb365db9408216b8936e1cba4d481a1ee0ea` (rein lesende Analyse, keine Code-, PR-, Release- oder Produktivänderungen).
+- **Exakte Commit-SHAs beim Abruf:**
+  - `origin/main`: `b21550dc02f5b899e3f6385b474f23645653a167` (`0.7.2`)
+  - `origin/fix/0.7.3-awattar-i18n` (PR #80): `91f62a1eb40b113ad873dd84d8f233522dd69e2b` (`0.7.3`)
+  - `origin/fix/awattar-object-i18n-7613` (PR #81): `8cdb49d161b5acd9c4bd0f008d52ff719733ad89` (`0.7.2`)
+  - `origin/ai/energy-handoff`: `df01fb365db9408216b8936e1cba4d481a1ee0ea` (`0.7.2`)
+- **Diff-Vergleich PR #80 vs. PR #81 (gegen `origin/main`):**
+  - **PR #81** ändert ausschließlich `io-package.json` (ergänzt `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn` in `instanceObjects[info.awattarAvailable].common.name`), ohne Versionserhöhung, `common.news` oder `README.md`-Eintrag.
+  - **PR #80** enthält ebenfalls alle elf Sprachen für `instanceObjects[info.awattarAvailable].common.name` sowie zusätzlich `version: "0.7.3"` in `package.json`/`io-package.json`, `common.news["0.7.3"]` (alle elf Sprachen) und `### 0.7.3` in `README.md`.
+  - **Bewertung:** PR #80 deckt das Ziel von PR #81 vollständig ab; eine getrennte Übernahme von PR #81 ist nicht nötig. Weder PR #80 noch PR #81 enthalten jedoch die Änderungen aus `ai/energy-handoff` (`d561843`).
+- **Vollständige 11-Sprachen-Inventur auf `df01fb365db9408216b8936e1cba4d481a1ee0ea` (`ai/energy-handoff`):**
+  - `io-package.json`: `common.titleLang`, `common.desc` und `common.news` (`0.7.2`, `0.6.4`, `0.6.1`, `0.3.0-beta.8`) haben alle elf Sprachen. **Lücke in `instanceObjects`:** Neben `info.awattarAvailable.common.name` fehlen die 9 Sprachen (`es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) auch bei `info.common.name` und `info.connection.common.name`.
+  - `admin/i18n/*/translations.json` vs. `admin/jsonConfig.json`: Alle elf `translations.json`-Dateien enthalten exakt dieselben Schlüssel ohne Lücken; die 14 nicht in `admin/i18n/en` enthaltenen Strings aus `jsonConfig.json` sind sprachneutrale Markennamen/Einheiten (`aWATTar DE/AT`, `Energy-Charts · ...`, `Wh`, `kWh`).
+  - `admin/dashboard.js` & `www/dashboard.js`: `en` und `de` sind vollständig (`209 / 209` Schlüssel). Die 9 weiteren Sprachen (`es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`) definieren jeweils `17 / 209` Schlüssel direkt (Navigation & Überlappungs-/Statusmeldungen) und fallen bei `192 / 209` Schlüsseln sauber auf Englisch zurück (`resolveWords`).
+  - `doc/vis/*.json`: `energy-manager-vis-2.json` (4099 Bytes) und `energy-manager-vis-classic.json` (3594 Bytes) geprüft.
+- **Konkreter Vorschlag für die nächsten Schritte:**
+  1. Auf `ai/energy-handoff` in `io-package.json` die 9 fehlenden Sprachen für `info`, `info.connection` und `info.awattarAvailable` (aus PR #80) ergänzen, sodass **ein** einheitlicher Release-Kandidat entsteht (PR #81 kann nach Freigabe verworfen werden).
+  2. Entscheiden, ob die restlichen `192` Dashboard-Schlüssel für die 9 weiteren Sprachen ebenfalls voll übersetzt werden sollen oder das englische Fallback für `0.7.3` ausreicht.
+  3. Danach Tests + Repository Checker auf dem konsolidierten Kandidaten laufen lassen und erst nach ausdrücklicher Freigabe von Horst installieren, frischen Objekt-Dump ziehen und an `ioBroker.repositories#7613` anhängen.
