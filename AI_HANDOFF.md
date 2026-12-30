@@ -1139,3 +1139,28 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 - Bis zu einer separaten ausdrücklichen Freigabe von Horst: kein Merge, kein Tag, kein GitHub-Release, kein npm-Publish, keine Produktivinstallation, kein Neustart und keine weiteren Änderungen an der laufenden ioBroker-Instanz.
 - Keine Roadmap-Funktionen aus 0.7.4/0.8.0 oder später in 0.7.3 hineinziehen.
 - Antigravity soll diesen Abschnitt nach jedem abgeschlossenen Punkt mit Datum/Uhrzeit, Commit-SHA, geänderten Dateien, Test-/CI-Nachweisen und verbleibenden Risiken aktualisieren.
+
+### H. Nachweis auf `ffc1a95` & Klarstellung zu PR #7613 / #80 / #81 (2026-12-30 16:00 CET)
+
+- **Geprüfter Commit:** `ffc1a9511c80353426b6cce591a08ff5d30b438d` (Code- und Paketdateien sind seit `b67cedde479ef19cab8b521e8951f9db90b92ba9` unverändert; `git diff --stat b67cedd..ffc1a95` betrifft ausschließlich `AI_HANDOFF.md`).
+- **Lokale Testabdeckung auf `ffc1a95` (Node `v24.22.3`, `js-controller 7.2.5`):**
+  - `npm.cmd run lint`: bestanden (0 Fehler, 0 Warnungen).
+  - `npm.cmd run check:dashboard`: bestanden.
+  - `npm.cmd run test:unit`: 138/138 bestanden (inkl. Szenariotests für getrennte Zeitstempel, 15m-Frische/Skew, 48h-Unsicherheit, unbestätigte `0 kWh`-Intervalle und Doppelzählungsschutz).
+  - `npm.cmd run test:package`: 62/62 bestanden.
+  - `npm.cmd run test:integration`: 8/8 bestanden (3m23s, sauberer Temp-Controller).
+- **Paketprüfung (`npm.cmd pack` auf `ffc1a95`):**
+  - Artefakt: `iobroker.hotwin-energy-manager-0.7.3.tgz` (62 Dateien, `927.0 kB` gepackt / `1.7 MB` entpackt).
+  - `SHA-256`: `D9DB955F4B20AD25B59FF67E31273588F9EE8579AD4DD1D16F74C92AB2B2DF1C`.
+  - Ausschluss bestätigt: `AI_HANDOFF.md`, `artifacts/` und lokale `.tgz`-Dateien sind nicht enthalten.
+  - Versionen & Release Notes: `package.json` und `io-package.json` stehen einheitlich auf `0.7.3`; `common.news["0.7.3"]` enthält alle 11 ioBroker-Sprachen; `README.md` und `doc/` sind abgeglichen.
+- **Klarstellung `ioBroker/ioBroker.repositories#7613`:**
+  - Der frische Dump `hotwin-energy-manager.0.json` (2.101 Objekte) wurde am `2026-12-30T11:03:04Z` von `hotwin` bereits in PR #7613 hochgeladen.
+  - Automated adapter checker (`2026-12-30T11:11:13Z`): `No errors found` (nur `W0062`, `W4001`, Suggestions).
+  - Object Structure Check (`2026-12-30T11:12:47Z`): 2.101 Objekte geprüft, 0 Fehler/Warnungen (`objects ✔`, `auto-checked ✔`). Offen sind noch die Maintainer-Reviews (`must be fixed`, `ai-precheck ?`, `ai-check missing`, `rd-check missing`).
+- **PR-Konsolidierungsstrategie (#80 / #81):**
+  - PR #80 (`fix/0.7.3-awattar-i18n`, `91f62a1eb40b113ad873dd84d8f233522dd69e2b`) und PR #81 (`fix/awattar-object-i18n-7613`, `8cdb49d161b5acd9c4bd0f008d52ff719733ad89`) sind vollständig in `ai/energy-handoff` abgedeckt.
+  - Empfohlene Reihenfolge nach Freigabe: `ai/energy-handoff` per PR nach `main` mergen; danach PR #80 und PR #81 als durch `ai/energy-handoff` ersetzt schließen (nicht zusätzlich mergen).
+- **Verbleibende Praxisabnahmen (nur auf echter ioBroker-Instanz durchführbar):**
+  1. Live-Sprachprüfung auf der echten Instanz (Admin-Tab + Web-Endpunkt `/hotwin-energy-manager/index.html`, deutsche Vorgabe, `?lang=en` und Reload/Umschaltung).
+  2. Praxistest der Messfrische und unbestätigten Nullwerte mit realen Geräten/Steckdosen im Produktivbetrieb.
