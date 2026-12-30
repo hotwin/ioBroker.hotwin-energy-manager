@@ -954,7 +954,7 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
 - Einreichungs-PR [ioBroker.repositories #7613](https://github.com/ioBroker/ioBroker.repositories/pull/7613): weiterhin offen und nicht gemergt; Zielbranch `master`. Der benötigte frische Objekt-Dump aus einer tatsächlich installierten Kandidatenversion ist laut Übergabe weiterhin ausstehend. Die aktuelle Nachprüfung hat keinen solchen Dump erzeugt.
 
 **Offene Punkte und nächste Schritte**
-1. Den tatsächlichen aktuellen Branch-Head-SHA separat festhalten, bevor eine spätere CI-Zuordnung oder Abnahme erfolgt; die hier verfügbaren Branch-Dateien bestätigen den Inhalt, aber nicht die Head-SHA.
+1. Der Nachprüfungsnachtrag wurde auf `ai/energy-handoff` als Dokumentationscommit `b4009b92e03e9d64aded644b5760c37c4a090a07` gespeichert und anschließend durch erneutes Abrufen der Datei bestätigt. Dieser Commit dokumentiert die Prüfung; der zuletzt darin untersuchte Code-Commit bleibt `c3d6d33ea11fcdf555b0d2ab35ffa7ac031d263f`. CI darf nur anhand des tatsächlich geprüften Code-Commits zugeordnet werden.
 2. Einen regulären Push-/PR-CI-Lauf für den aktuellen Handoff-Head nachweisen und alle Matrixjobs einschließlich macOS/Node 26 erfolgreich abschließen lassen. Abgebrochene/fehlende Jobs nicht als bestanden werten.
 3. `npm run test:package` separat auf genau dem freizugebenden Commit ausführen und protokollieren.
 4. Sprachkorrektur auf Admin-Tab und eigenständigem Web-Endpunkt erst nach ausdrücklicher Freigabe auf der Instanz praktisch prüfen. Bis dahin bleibt die Laufzeitkorrektur unbestätigt.
