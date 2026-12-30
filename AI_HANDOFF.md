@@ -984,3 +984,101 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
 - Der Dump ist im Adapter-Repository unter folgender URL verfügbar: https://github.com/hotwin/ioBroker.hotwin-energy-manager/blob/ai/energy-handoff/artifacts/hotwin-energy-manager.0-2026-12-30.json.gz
 - **PR-Kommentar nicht veröffentlicht:** Der Versuch, den Link in ioBroker.repositories PR #7613 als Kommentar einzustellen, wurde von GitHub mit HTTP 403 „Resource not accessible by integration“ abgewiesen. Es wurde kein Kommentar vorgetäuscht. Der Dump liegt bereit, muss aber noch über eine GitHub-Sitzung mit Schreibrecht als Datei-Anhang/Link im PR eingereicht werden.
 - **Status:** E6001-Ursache im Live-Objekt behoben und neuer Dump erstellt. Automatische Objektprüfung nach dem neuen Dump sowie manuelle Freigabe stehen noch aus. Keine Installation, kein Neustart und keine Veröffentlichung einer Adapterversion durchgeführt.
+
+---
+
+## Nachtrag 2026-12-30 – Arbeitsauftrag: Abschluss 0.7.3 und spätere Roadmap
+
+### Ziel und klare Abgrenzung
+
+Der nächste Implementierungsassistent (insbesondere Antigravity) soll die nachfolgenden Punkte strukturiert abarbeiten. **Zuerst ausschließlich den Release-Kandidaten 0.7.3 abschließen.** Funktionen aus der späteren Roadmap dürfen nicht ungefragt in 0.7.3 hineingezogen werden.
+
+Referenz für den geprüften PR-Kandidaten:
+- Repository: https://github.com/hotwin/ioBroker.hotwin-energy-manager
+- PR #80: https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/80
+- PR #80 Head zum Prüfzeitpunkt: `91f62a1eb40b113ad873dd84d8f233522dd69e2b`
+- PR #80 war beim Prüfzeitpunkt offen, nicht gemergt und als mergeable gemeldet.
+- PR #80 enthält drei Dateien: `README.md`, `io-package.json`, `package.json`. Es ergänzt die elf Übersetzungen für `info.awattarAvailable.common.name`, die 0.7.3-Release-Notizen und die Versionsnummer.
+- PR #81 ist ein überlappender Übersetzungs-PR. Nicht zusätzlich zu PR #80 mergen; vor jeder Entscheidung aktuellen Status und Diffs neu abrufen.
+
+### A. 0.7.3 – noch abzuarbeitende Release-Aufgaben
+
+- [ ] **Installationsvoraussetzungen korrigieren:** Deutsche und englische README nennen derzeit js-controller >= 6.0.11. Die aktuelle Adapter-Metadatenvorgabe nennt >= 7.0.7. Dokumentation und tatsächliche Metadaten müssen übereinstimmen. Vor Änderung den aktuellen Wert direkt aus `io-package.json` und ggf. `package.json` verifizieren; keine Versionsanforderung erraten.
+- [ ] **Deutsche und englische Dokumentation abgleichen:** Installationsvoraussetzungen, Installationsweg, Adapter-ID, Datenmigration, vorhandene Funktionen und Einschränkungen müssen den aktuellen 0.7.3-Code widerspiegeln.
+- [ ] **DEVELOPMENT.md aktualisieren:** Veraltete Abschnitte mit Bezug auf 0.6.2 durch den tatsächlichen Entwicklungs- und Testablauf für den aktuellen Stand ersetzen. Keine historischen Prüfergebnisse löschen, wenn sie für die Chronik wichtig sind; klar als historisch kennzeichnen.
+- [ ] **doc/RELEASE-VERIFICATION.md prüfen und aktualisieren:** Release-Prüfschritte, tatsächliche Workflow-Gates, npm-/GitHub-Release-Ablauf und Repository-Checker korrekt beschreiben. Einen Tag nicht nur zum Testen erzeugen, da der offizielle Workflow bei Tags auch veröffentlichen kann.
+- [ ] **Screenshots und Versionsbezeichnungen prüfen:** README-Galerie ist weiterhin mit Screenshots aus 0.6.0-beta.8 beschriftet. Entweder aktuelle, tatsächlich geprüfte Screenshots ergänzen oder die alten Bilder ausdrücklich als historische UI-Beispiele kennzeichnen. Keine Screenshots als 0.7.3 ausgeben, wenn sie nicht aus dieser Version stammen.
+- [ ] **Funktionsumfang gegen Quellcode abgleichen:** README-Versprechen für Verbrauchsanalyse, Tarifhistorie, Kosten, Monatsarchive, PV/Batterie, Dashboard, VIS Classic/VIS 2, Migration und Datenpunkte anhand der aktuellen Implementierung und Tests prüfen. Fehlende Funktionen nicht als vorhanden bezeichnen.
+- [ ] **Tests nach Dokumentations-/Codeänderungen erneut ausführen:** mindestens `npm ci`, `npm run lint`, `npm run test:unit`, `npm run test:package`, `npm run test:integration`, `npm run check:dashboard` und `npm pack --dry-run`, soweit die Umgebung die echte ioBroker-Integration unterstützt. Bei nicht verfügbarer Testumgebung den Test als nicht ausgeführt markieren, nicht als bestanden.
+- [ ] **Paketinhalt kontrollieren:** tatsächliche Packliste von `npm pack --dry-run` prüfen und dokumentieren. `AI_HANDOFF.md` sowie reine interne Übergabe-/Entwicklungsartefakte dürfen nicht in das Installationspaket gelangen.
+- [ ] **CI für den exakten finalen Commit nachweisen:** alle neun Node-/Betriebssystem-Kombinationen sowie Check-/Lint-Job müssen erfolgreich sein. Fehlgeschlagene, abgebrochene oder übersprungene Jobs sind kein Erfolg.
+- [ ] **Repository-Checker erneut prüfen:** nur einen aktuellen Preview-/Checker-Lauf auf dem finalen Commit als Nachweis verwenden. Erwartete Warnungen wie noch nicht veröffentlichte 0.7.3-Version oder noch fehlender Release-Tag getrennt von echten Blockern dokumentieren.
+- [ ] **PR #80 abschließend prüfen:** Nach Aktualisierung der Dokumentation und Tests Diff, Basisbranch, Head-SHA, CI und Übersetzungen neu abrufen. PR #81 nicht zusätzlich übernehmen, wenn sein Inhalt bereits durch #80 abgedeckt ist.
+- [ ] **Freigabegrenze:** Kein Merge nach `main`, kein Tag, kein GitHub-Release, kein npm-Publish und keine Produktivinstallation ohne ausdrückliche Freigabe von Horst.
+
+### B. Bereits nachgewiesene Prüfungen zum PR #80-Kandidaten
+
+Die folgenden Angaben beziehen sich ausschließlich auf den oben genannten exakten PR-Head `91f62a1...`, nicht automatisch auf einen späteren Handoff-Branch-Head oder einen anderen Commit:
+
+- GitHub-Workflow `Test and Release`: neun Matrixjobs erfolgreich (Node 22/24/26 auf Ubuntu, Windows und macOS).
+- `check-and-lint`: erfolgreich; dokumentierte Schritte umfassen ioBroker-Check, `npm run test:unit`, `npm run check:dashboard` und `npm pack --dry-run`.
+- Repository-Checker-Preview: erfolgreich, null ungelöste Findings. Der Checker protokollierte einen noch nicht getaggten Release 0.7.3 sowie erwartete Hinweise, dass 0.7.3 zu diesem Zeitpunkt noch nicht auf npm/latest lag und noch nicht im offiziellen Repository gelistet war.
+- `npm run test:package` und `npm run test:integration` waren in diesem konkreten CI-Check-and-lint-Job nicht als eigene Schritte aufgeführt. Sie dürfen für diesen Commit nicht als durch diesen Workflow bestätigt bezeichnet werden. Falls sie separat auf einem passenden Commit ausgeführt wurden, den genauen Commit und die tatsächlichen Ergebnisse gesondert dokumentieren.
+- PR #80 war zum Prüfzeitpunkt offen und nicht gemergt. Vor weiteren Schritten Status und Head-SHA neu abrufen.
+
+### C. Bereits vorhandene Funktionen – nicht erneut als fehlend planen
+
+Die Quellcode-Stichprobe auf dem PR-Kandidaten zeigte bereits:
+- Verbrauchsvergleiche und Wochentags-/Wochenendvergleiche mit Mindestdatenbasis;
+- Erkennung der größten Geräte-Verbrauchstreiber;
+- günstigste kommende Preisintervalle sowie zusammenhängende Preisfenster von einer bis vier Stunden;
+- Energie-Insights als JSON-Daten für Dashboard/Skripte;
+- VIS Classic- und VIS-2-Beispieldateien und Dokumentationshinweise;
+- Admin-/Web-Dashboard mit deutscher und englischer UI sowie weiteren Übersetzungen im Projekt.
+
+Diese Stichprobe ist kein vollständiger Funktionstest. Bei Abweichungen gilt der aktuelle Quellcode mit reproduzierbarem Test als maßgeblich.
+
+### D. Spätere Roadmap – ausdrücklich nicht Bestandteil des 0.7.3-Abschlusses
+
+Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roadmap-Issues bleiben. Vor Implementierung vorhandene Funktionen und Überschneidungen erneut prüfen; keine Doppelentwicklung.
+
+**Lokale Energieanalyse (Issue #20, teilweise abgeschlossen):**
+- Standby-Verbrauch und Nachtgrundlast aus lokalen Messdaten erkennen.
+- Ungewöhnlichen Verbrauch und dauerhaft laufende Geräte erkennen.
+- Mindestdatenbasis, Messlücken und Unsicherheit berücksichtigen.
+- Optionale Benachrichtigungen über bereits vorhandene ioBroker-Adapter.
+- Keine kostenpflichtige externe KI-API; Analyse lokal und nachvollziehbar.
+- Bestehende Verbrauchsvergleiche, Preisfenster und Geräte-Verbrauchstreiber sind bereits vorhanden und sollen nicht nochmals als neue Funktion eingeplant werden.
+
+**Erweiterte Berichte und Dashboard (Issue #22, geplant):**
+- Automatische PDF-Monatsberichte.
+- Verbrauchs-Heatmap nach Stunde und Wochentag.
+- Individuell verschiebbare sowie ein-/ausblendbare Dashboard-Kacheln, soweit nicht bereits umgesetzt.
+- Erweiterte konfigurierbare Geräte-Laufzeit-/Verbrauchsanomalien.
+- Waschmaschinen-/Trockner-Programmende als Erkennung, keine Defektdiagnose versprechen.
+- Vertragslaufzeiten, Kündigungsfristen und Stromrechnungsabgleich.
+- Mehrere Standorte, eigene Gerätegruppen und CO₂-Schätzungen mit Quellenangabe.
+- VIS Classic und VIS 2 weiter pflegen und versionsspezifisch testen.
+- Kein zweites Energiefluss-Dashboard bauen; vorhandene ioBroker-Adapter integrieren statt Funktionen zu duplizieren.
+
+**Langfristiges Daten-/Archivziel (Issue #62):**
+- Mehrjährige Stromarchive.
+- Sichere Datensicherung und Wiederherstellung.
+- Optionale SourceAnalytix-Migration nur nach Prüfung von Einheiten, Zeitstempeln, Preisabdeckung, Vorschau, Sicherung und Wiederholbarkeit; Quelldaten niemals automatisch verändern.
+- Überlappende Messstellen und Doppelzählung zuverlässig vermeiden.
+- Projektumfang bleibt Strom; keine Gas-/Wasserfunktionen versprechen.
+
+**Versionszuordnung:** Issue #62 nennt 0.8.0 als Ziel für mehrjährige Archive und die Prüfung einer optionalen SourceAnalytix-Migration. PDF-Berichte, Heatmap und weitere Funktionen aus Issue #22 sind nicht alle verbindlich einer konkreten Release-Version zugeordnet. Antigravity soll keine Versionsnummer dafür erfinden; zuerst Roadmap-Issues und Abhängigkeiten aktualisieren und die Arbeit in getrennten PRs planen.
+
+### E. Arbeitsreihenfolge für Antigravity
+
+1. Aktuellen Branch-Head und Status aller relevanten PRs/Issues abrufen; nicht blind von den oben genannten historischen SHAs ausgehen.
+2. Abschnitt A vollständig abarbeiten, beginnend mit falschen Mindestanforderungen in den README-Dateien.
+3. Jede Änderung in einem eigenen nachvollziehbaren Commit auf dem vorgesehenen Arbeitsbranch sichern.
+4. Tests und CI für den finalen Kandidaten-Commit vollständig nachweisen; Testarten und Commit-SHAs präzise dokumentieren.
+5. PR #80 gegen den finalen Stand prüfen und die verbleibenden Release-Schritte als Checkliste dokumentieren.
+6. Abschnitt D als spätere Arbeitspakete in der Roadmap belassen; dafür keine ungefragten Änderungen am 0.7.3-Release vornehmen.
+7. Antigravity aktualisiert diesen Handoff nach jedem abgeschlossenen Arbeitspaket mit Datum/Uhrzeit, Branch, vollständigem Commit-SHA, geänderten Dateien, Tests, CI-Links, Ergebnis und offenen Punkten.
+
+**Verbindliche Grenze:** Dieser Auftrag erlaubt das Aktualisieren der Entwicklungsdokumentation und die Vorbereitung von Änderungen auf dem vorgesehenen Arbeitsbranch. Er erlaubt ausdrücklich weder Merge, Tagging, Veröffentlichung, npm-Publish noch Änderungen an der produktiven ioBroker-Instanz. Dafür ist eine separate ausdrückliche Freigabe erforderlich.
+
