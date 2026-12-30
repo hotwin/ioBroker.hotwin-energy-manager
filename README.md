@@ -13,7 +13,7 @@ Der **ioBroker Energy Manager** erfasst lokale Strommesswerte und wertet Verbrau
 
 > **Projektstatus (30.12.2026):** Der Standardbranch `main` enthält derzeit die Paketversion **0.7.2**. Die Korrekturen für **0.7.3** werden noch in [PR #80](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/80) und [PR #81](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/81) bearbeitet. 0.7.3 ist daher noch nicht als veröffentlichte Version zu verstehen. Die Aufnahme in das offizielle ioBroker-Repository ist mit [PR #7613](https://github.com/ioBroker/ioBroker.repositories/pull/7613) ebenfalls noch offen. Details stehen in der [Roadmap](ROADMAP.md).
 
-[Deutschsprachige Anleitung](doc/de/README.md) · [English documentation](doc/en/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Development](DEVELOPMENT.md)
+[Deutschsprachige Anleitung](doc/de/README.md) · [English documentation](doc/en/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Entwicklungsarchiv (DE/EN)](doc/RELEASE-HISTORY.md) · [Development](DEVELOPMENT.md)
 
 **Weitere Dokumentation:** [Böttcher Services – Wiki](https://boettcher-services.duckdns.org/wiki/) · [Energy-Manager-Anleitung](https://boettcher-services.duckdns.org/wiki/hotwin-energy-manager/)
 
@@ -72,7 +72,8 @@ Der Verbrauch wird aus Differenzen kumulativer Zählerstände ermittelt. Zähler
 - [English user guide](doc/en/README.md)
 - [Entwicklungs- und Releaseablauf](DEVELOPMENT.md)
 - [Roadmap mit Status und offenen Voraussetzungen](ROADMAP.md)
-- [Versionshistorie](CHANGELOG.md)
+- [Aktueller Changelog](CHANGELOG.md)
+- [Vollständiges zweisprachiges Entwicklungsarchiv](doc/RELEASE-HISTORY.md)
 - [Fehler melden und Vorschläge einreichen](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues)
 - [ioBroker-Forum](https://forum.iobroker.net/topic/85923/test-adapter-energy-manager/4)
 
