@@ -1003,17 +1003,17 @@ Referenz für den geprüften PR-Kandidaten:
 
 ### A. 0.7.3 – noch abzuarbeitende Release-Aufgaben
 
-- [ ] **Installationsvoraussetzungen korrigieren:** Deutsche und englische README nennen derzeit js-controller >= 6.0.11. Die aktuelle Adapter-Metadatenvorgabe nennt >= 7.0.7. Dokumentation und tatsächliche Metadaten müssen übereinstimmen. Vor Änderung den aktuellen Wert direkt aus `io-package.json` und ggf. `package.json` verifizieren; keine Versionsanforderung erraten.
-- [ ] **Deutsche und englische Dokumentation abgleichen:** Installationsvoraussetzungen, Installationsweg, Adapter-ID, Datenmigration, vorhandene Funktionen und Einschränkungen müssen den aktuellen 0.7.3-Code widerspiegeln.
-- [ ] **DEVELOPMENT.md aktualisieren:** Veraltete Abschnitte mit Bezug auf 0.6.2 durch den tatsächlichen Entwicklungs- und Testablauf für den aktuellen Stand ersetzen. Keine historischen Prüfergebnisse löschen, wenn sie für die Chronik wichtig sind; klar als historisch kennzeichnen.
-- [ ] **doc/RELEASE-VERIFICATION.md prüfen und aktualisieren:** Release-Prüfschritte, tatsächliche Workflow-Gates, npm-/GitHub-Release-Ablauf und Repository-Checker korrekt beschreiben. Einen Tag nicht nur zum Testen erzeugen, da der offizielle Workflow bei Tags auch veröffentlichen kann.
-- [ ] **Screenshots und Versionsbezeichnungen prüfen:** README-Galerie ist weiterhin mit Screenshots aus 0.6.0-beta.8 beschriftet. Entweder aktuelle, tatsächlich geprüfte Screenshots ergänzen oder die alten Bilder ausdrücklich als historische UI-Beispiele kennzeichnen. Keine Screenshots als 0.7.3 ausgeben, wenn sie nicht aus dieser Version stammen.
-- [ ] **Funktionsumfang gegen Quellcode abgleichen:** README-Versprechen für Verbrauchsanalyse, Tarifhistorie, Kosten, Monatsarchive, PV/Batterie, Dashboard, VIS Classic/VIS 2, Migration und Datenpunkte anhand der aktuellen Implementierung und Tests prüfen. Fehlende Funktionen nicht als vorhanden bezeichnen.
-- [ ] **Tests nach Dokumentations-/Codeänderungen erneut ausführen:** mindestens `npm ci`, `npm run lint`, `npm run test:unit`, `npm run test:package`, `npm run test:integration`, `npm run check:dashboard` und `npm pack --dry-run`, soweit die Umgebung die echte ioBroker-Integration unterstützt. Bei nicht verfügbarer Testumgebung den Test als nicht ausgeführt markieren, nicht als bestanden.
-- [ ] **Paketinhalt kontrollieren:** tatsächliche Packliste von `npm pack --dry-run` prüfen und dokumentieren. `AI_HANDOFF.md` sowie reine interne Übergabe-/Entwicklungsartefakte dürfen nicht in das Installationspaket gelangen.
-- [ ] **CI für den exakten finalen Commit nachweisen:** alle neun Node-/Betriebssystem-Kombinationen sowie Check-/Lint-Job müssen erfolgreich sein. Fehlgeschlagene, abgebrochene oder übersprungene Jobs sind kein Erfolg.
-- [ ] **Repository-Checker erneut prüfen:** nur einen aktuellen Preview-/Checker-Lauf auf dem finalen Commit als Nachweis verwenden. Erwartete Warnungen wie noch nicht veröffentlichte 0.7.3-Version oder noch fehlender Release-Tag getrennt von echten Blockern dokumentieren.
-- [ ] **PR #80 abschließend prüfen:** Nach Aktualisierung der Dokumentation und Tests Diff, Basisbranch, Head-SHA, CI und Übersetzungen neu abrufen. PR #81 nicht zusätzlich übernehmen, wenn sein Inhalt bereits durch #80 abgedeckt ist.
+- [x] **Installationsvoraussetzungen korrigieren:** `README.md`, `doc/de/README.md`, `doc/en/README.md` und `doc/de/SETUP.md` auf `js-controller >= 7.0.7` (gemäß `io-package.json`) angeglichen (`b67cedde479ef19cab8b521e8951f9db90b92ba9`).
+- [x] **Deutsche und englische Dokumentation abgleichen:** `README.md`, `doc/de/README.md`, `doc/en/README.md` und `doc/de/SETUP.md` an den `0.7.3`-Stand (`jsonConfig`, 11 Dashboard-Sprachen, 15m/48h-Toleranzen mit Unsicherheits-Hinweis) angepasst.
+- [x] **DEVELOPMENT.md aktualisieren:** Aktuellen `0.7.3`-Entwicklungs- und Testablauf ergänzt und historische `0.6.2`/`0.3.0-beta.6`-Abschnitte als historisch gekennzeichnet.
+- [x] **doc/RELEASE-VERIFICATION.md prüfen und aktualisieren:** Auf `0.7.3` und die tatsächlichen Workflow-Gates in `.github/workflows/test-and-release.yml` (inkl. Warnung vor Test-Tags) aktualisiert.
+- [x] **Screenshots und Versionsbezeichnungen prüfen:** `README.md`, `doc/de/README.md` und `doc/screenshots/0.6.0-beta.8/README.md` kennzeichnen die `0.6.0-beta.8`-Bilder ausdrücklich als historische UI-Beispiele (nicht `0.7.3`).
+- [x] **Funktionsumfang gegen Quellcode abgleichen:** Funktionsbeschreibungen (`jsonConfig`, 11 Sprachen, `meter-overlap`, VIS Classic/VIS 2, `js-controller >= 7.0.7`) gegen den `0.7.3`-Code geprüft.
+- [x] **Tests nach Dokumentations-/Codeänderungen erneut ausführen:** Auf `b67cedde479ef19cab8b521e8951f9db90b92ba9` lokal bestanden: `npm run lint` (0 Fehler/Warnungen), `npm run check:dashboard`, `npm run test:unit` (138/138), `npm run test:package` (62/62), `npm run test:integration` (8/8 auf Node v24.22.3 / js-controller 7.2.5) und `npm pack --dry-run`.
+- [x] **Paketinhalt kontrollieren:** `npm pack --dry-run` liefert 62 Dateien (`iobroker.hotwin-energy-manager-0.7.3.tgz`, 927.0 kB); `AI_HANDOFF.md`, `artifacts/` und lokale `.tgz`-Dateien sind ausgeschlossen.
+- [ ] **CI für den exakten finalen Commit nachweisen:** GitHub Actions (`Test and Release` mit `check-and-lint` + 9er-Matrix) für den gepushten `ai/energy-handoff`-Head nach Abschluss dieses Updates noch prüfen.
+- [x] **Repository-Checker erneut prüfen:** In `ioBroker/ioBroker.repositories#7613` meldete der Automated adapter checker (`2026-12-30T11:11:13Z`) `No errors found` (`W0062`, `W4001`, Suggestions) und der Object Structure Check (`2026-12-30T11:12:47Z`) 2.101 Objekte ohne Fehler/Warnungen (`objects ✔`, `auto-checked ✔`).
+- [x] **PR #80 abschließend prüfen:** PR #80 (`fix/0.7.3-awattar-i18n`, `91f62a1eb40b113ad873dd84d8f233522dd69e2b`) ist `OPEN`/`MERGEABLE`, seine 3 geänderten Dateien sind in `ai/energy-handoff` bereits enthalten; PR #81 (`8cdb49d161b5acd9c4bd0f008d52ff719733ad89`) überlappt und wird nicht zusätzlich benötigt.
 - [ ] **Freigabegrenze:** Kein Merge nach `main`, kein Tag, kein GitHub-Release, kein npm-Publish und keine Produktivinstallation ohne ausdrückliche Freigabe von Horst.
 
 ### B. Bereits nachgewiesene Prüfungen zum PR #80-Kandidaten
@@ -1081,4 +1081,20 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 7. Antigravity aktualisiert diesen Handoff nach jedem abgeschlossenen Arbeitspaket mit Datum/Uhrzeit, Branch, vollständigem Commit-SHA, geänderten Dateien, Tests, CI-Links, Ergebnis und offenen Punkten.
 
 **Verbindliche Grenze:** Dieser Auftrag erlaubt das Aktualisieren der Entwicklungsdokumentation und die Vorbereitung von Änderungen auf dem vorgesehenen Arbeitsbranch. Er erlaubt ausdrücklich weder Merge, Tagging, Veröffentlichung, npm-Publish noch Änderungen an der produktiven ioBroker-Instanz. Dafür ist eine separate ausdrückliche Freigabe erforderlich.
+
+### F. Umsetzung der 0.7.3-Abschlussdokumentation & Verifikation (2026-12-30 14:10 CET)
+
+- **Branch & Commit:** `ai/energy-handoff` (`b67cedde479ef19cab8b521e8951f9db90b92ba9`, zuzüglich dieses Handoff-Commits).
+- **Geänderte Dateien:** `README.md`, `DEVELOPMENT.md`, `doc/de/README.md`, `doc/de/SETUP.md`, `doc/en/README.md`, `doc/RELEASE-VERIFICATION.md`, `doc/screenshots/0.6.0-beta.8/README.md`.
+- **Lokale Testergebnisse auf `b67cedd`:**
+  - `npm.cmd run lint`: bestanden (0 Fehler, 0 Warnungen).
+  - `npm.cmd run check:dashboard`: bestanden.
+  - `npm.cmd run test:unit`: 138/138 bestanden.
+  - `npm.cmd run test:package`: 62/62 bestanden.
+  - `npm.cmd run test:integration`: 8/8 bestanden (3m, Node v24.22.3, `js-controller 7.2.5`, nach Bereinigung des Temp-Verzeichnisses).
+  - `npm.cmd pack --dry-run`: 62 Dateien (`iobroker.hotwin-energy-manager-0.7.3.tgz`, 927.0 kB; ohne `AI_HANDOFF.md` oder `artifacts/`).
+- **Status PR #80 / #81 & `ioBroker.repositories#7613`:**
+  - PR #80 (`fix/0.7.3-awattar-i18n`, `91f62a1eb40b113ad873dd84d8f233522dd69e2b`) ist `OPEN`/`MERGEABLE` und in `ai/energy-handoff` bereits abgedeckt; PR #81 überlappt und wird nicht benötigt.
+  - `ioBroker/ioBroker.repositories#7613`: `OPEN`, Labels `objects ✔`, `auto-checked ✔`, `must be fixed`, `ai-check missing`, `rd-check missing`, `ai-precheck ?`. Automated adapter checker (`2026-12-30T11:11:13Z`): `No errors found`; Object Structure Check (`2026-12-30T11:12:47Z`): 2.101 Objekte ohne Fehler/Warnungen.
+- **Offen:** Abschluss des nach dem Push startenden GitHub-Actions-CI-Laufs (`check-and-lint` + 9er-Matrix) für `ai/energy-handoff` prüfen; danach Entscheidung/Freigabe durch Horst für Merge nach `main`, Tagging (`v0.7.3`) und Release.
 
