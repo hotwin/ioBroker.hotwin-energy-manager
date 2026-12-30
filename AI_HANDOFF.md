@@ -925,3 +925,40 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
   - `npm run test:package`: **62 / 62 bestanden**.
   - `npm pack`: `iobroker.hotwin-energy-manager-0.7.3.tgz` (**926.420 Bytes**, **62 Dateien**, `shasum: 6033a3c7f6209f98419ce069fca6d349356c0ffe`, **SHA-256:** `566f3cae56f124eb9b134ecb63c39875abcffc6ecb50c45ae15e51013487e24d`); `AI_HANDOFF.md` ist ausgeschlossen.
 - **Offen:** GitHub-CI-Lauf für den neuen Commit abwarten und Praxisprüfung auf Admin-Tab + Web-Endpunkt nach ausdrücklicher Freigabe durch Horst wiederholen.
+
+
+---
+
+### Nachtrag 2026-12-30 08:05 CET – unabhängige GitHub-Nachprüfung
+
+**Prüfumfang und Referenzstand**
+- Branch: `ai/energy-handoff`; die aktuelle Übergabedatei wurde vollständig abgerufen (Blob-SHA `4a26b6dcd9b45ffb25371f83ba5379524eb7b364`).
+- Der zuletzt in der Übergabe dokumentierte Code-Commit für die Sprachkorrektur ist `c3d6d33ea11fcdf555b0d2ab35ffa7ac031d263f`. Die nachfolgend genannten Quell-Dateien wurden direkt vom Branch abgerufen; ihre Blob-SHAs sind nicht mit einem lokalen Testlauf gleichzusetzen.
+- Keine produktive ioBroker-Abfrage, Installation, Konfigurationsänderung, Neustart oder Geräteaktion wurde ausgeführt.
+
+**Bestätigte Repository-Befunde**
+- `package.json` und `io-package.json` auf `ai/energy-handoff` melden beide Version `0.7.3`. `common.news` enthält `0.7.3`, `0.6.4`, `0.6.1` und `0.3.0-beta.8`.
+- `admin/dashboard.js` und `www/dashboard.js` sind byte-identisch (beide Blob-SHA `13ca9a5e89adb2fcb010769c08f779b0c99a3f64`). Der Sprachresolver berücksichtigt explizite URL-Sprache, Admin-/Systemsprache, HTML-`lang`, Browsersprache und zuletzt Englisch.
+- `admin/tab.html` und `www/index.html` setzen den englischen Sprachbutton nicht mehr statisch als aktiv (`aria-pressed="false"`).
+- Der Workflow `.github/workflows/test-and-release.yml` führt bei Push/PR `testing-action-check`, `npm run test:unit`, `npm run check:dashboard`, `npm pack --dry-run` und die Adapter-Testmatrix (Node 22/24/26 auf Ubuntu/Windows/macOS) aus. `npm run test:package` ist dort **nicht ausdrücklich** als eigener Schritt enthalten. Der Repository-Checker-Job läuft nur bei einem Push auf einen Versionstag; ein solcher Tag kann außerdem den Deploy-Job auslösen. Daher wurde kein Tag erstellt oder irgendein Workflow manuell gestartet.
+- Die Testdatei `test/dashboard-navigation.test.js` enthält Regressionserwartungen für explizite Sprache, Admin-Locale, HTML-Fallback, Browser-Locale und unbekannte/fehlende Werte. Das ist eine Prüfung der vorhandenen Testquelle, kein Nachweis, dass diese Tests in CI ausgeführt wurden.
+
+**CI – exakt eingeordneter Status**
+- Für Commit `c3d6d33ea11fcdf555b0d2ab35ffa7ac031d263f` lieferte die GitHub-Abfrage nach Workflow-Läufen sowohl für das Standardereignis `pull_request` als auch für `push` eine leere Liste.
+- Der kombinierte Commit-Status lieferte ebenfalls keine Statuschecks (`statuses: []`).
+- Bewertung: Für diesen Commit ist in den abgefragten GitHub-Daten **kein CI-Lauf und kein Statuscheck nachgewiesen**. Die im vorherigen Abschnitt protokollierten lokalen Prüfungen bleiben daher lokale, nicht durch GitHub-CI bestätigte Ergebnisse.
+
+**Pull Requests – aktueller Abruf**
+- Adapter-PR [#80](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/80): offen, nicht gemergt, Head `91f62a1eb40b113ad873dd84d8f233522dd69e2b`, Ziel `main`, mergeable laut GitHub-Metadaten. Enthält den aWATTar-Übersetzungsfix plus Versionswechsel auf 0.7.3 und Release-Notizen.
+- Adapter-PR [#81](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/81): offen, nicht gemergt, Head `8cdb49d161b5acd9c4bd0f008d52ff719733ad89`, Ziel `main`, mergeable laut GitHub-Metadaten. Enthält nur den engeren aWATTar-Objektübersetzungsfix. Der konsolidierte Handoff-Stand 0.7.3 deckt den Inhalt beider PRs laut Quell-/Versionsstand ab; beide PRs wurden nicht verändert.
+- Einreichungs-PR [ioBroker.repositories #7613](https://github.com/ioBroker/ioBroker.repositories/pull/7613): weiterhin offen und nicht gemergt; Zielbranch `master`. Der benötigte frische Objekt-Dump aus einer tatsächlich installierten Kandidatenversion ist laut Übergabe weiterhin ausstehend. Die aktuelle Nachprüfung hat keinen solchen Dump erzeugt.
+
+**Offene Punkte und nächste Schritte**
+1. Den tatsächlichen aktuellen Branch-Head-SHA separat festhalten, bevor eine spätere CI-Zuordnung oder Abnahme erfolgt; die hier verfügbaren Branch-Dateien bestätigen den Inhalt, aber nicht die Head-SHA.
+2. Einen regulären Push-/PR-CI-Lauf für den aktuellen Handoff-Head nachweisen und alle Matrixjobs einschließlich macOS/Node 26 erfolgreich abschließen lassen. Abgebrochene/fehlende Jobs nicht als bestanden werten.
+3. `npm run test:package` separat auf genau dem freizugebenden Commit ausführen und protokollieren.
+4. Sprachkorrektur auf Admin-Tab und eigenständigem Web-Endpunkt erst nach ausdrücklicher Freigabe auf der Instanz praktisch prüfen. Bis dahin bleibt die Laufzeitkorrektur unbestätigt.
+5. Die kWh-/Messfrische-Abnahmekriterien und den Praxisabgleich mit mehreren zeitlich passenden Messreihen weiter offen halten.
+6. Erst nach Freigabe eine Kandidateninstallation, den frischen Objekt-Dump und die Ergänzung zu ioBroker.repositories #7613 vorbereiten. Kein Merge, Tag, Release oder npm-Publish ohne ausdrückliche Freigabe.
+
+**Grenze dieser Prüfung:** Alle oben als bestätigt bezeichneten Aussagen stammen aus den aktuell abgerufenen GitHub-Dateien und PR-/CI-Metadaten. Die lokalen Testergebnisse aus früheren Übergaben wurden in diesem Lauf nicht erneut ausgeführt.
