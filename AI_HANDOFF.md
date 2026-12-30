@@ -1099,3 +1099,43 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 - **CI-Nachweis (`2026-12-30`):** GitHub Actions Run [`52756669616`](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52756669616) auf `c92c1075909d1b2e425c345a22f477ef662fefdf` ist vollständig grün (`check-and-lint` + alle 9 `adapter-tests`-Matrixjobs = `success`).
 - **Offen:** Freigabe durch Horst für Merge von `ai/energy-handoff` nach `main`, Tagging (`v0.7.3`) und Release/Publish (sowie Schließen/Bereinigen der nun abgedeckten PRs #80/#81).
 
+### G. Übergabe-Status 2026-12-30 15:55 CET – 0.7.3 releasefertig vorbereiten
+
+**Geprüfter Stand**
+- Arbeitsbranch: `ai/energy-handoff`
+- Branch-Head zum Zeitpunkt dieser Prüfung: `edfae3960c619521f36d7bca042a49a558da8b39`
+- `package.json` und `io-package.json` führen Version `0.7.3`; `common.news` enthält den 0.7.3-Eintrag.
+- Das Arbeitsziel bleibt: 0.7.3 vollständig fertigstellen und dokumentieren, aber noch nicht veröffentlichen.
+
+**GitHub Actions – aktueller Nachweis**
+- Workflow [Test and Release – Run 52758712877](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52758712877), Run 628, Event `push`, Branch `ai/energy-handoff`, Head `edfae3960c619521f36d7bca042a49a558da8b39`, Attempt 3: `completed / success`.
+- Erfolgreich: `check-and-lint` sowie alle neun Adapter-Test-Matrixjobs (Ubuntu, Windows und macOS jeweils mit Node 22, 24 und 26).
+- `repository-check`, `deploy` und `repository-check-after-publish` wurden übersprungen. Das ist bei diesem normalen Push ohne Release-Tag erwartungsgemäß; es ist kein Nachweis eines erfolgreichen Release-/Publish-Prozesses.
+- Der CI-Nachweis gilt exakt für den oben genannten Commit. Die zusätzlichen lokalen Paket-/Integrationstests aus Abschnitt F stammen von `b67cedde479ef19cab8b521e8951f9db90b92ba9` und dürfen nicht als auf `edfae39` erneut ausgeführt ausgegeben werden.
+
+**ioBroker.repositories – Objektprüfung**
+- Admission-PR [ioBroker.repositories#7613](https://github.com/ioBroker/ioBroker.repositories/pull/7613) ist beim Abruf weiterhin offen und nicht gemergt.
+- Der Live-Objektbefund wurde laut vorangegangenem Prüfprotokoll korrigiert: `info.awattarAvailable.common.name` enthält nun alle elf Sprachschlüssel. Ein neuer Dump mit 2.101 Adapterobjekten wurde erstellt; Live-State-Werte wurden ausgelassen.
+- Der komprimierte Dump liegt im Adapter-Repository unter `artifacts/hotwin-energy-manager.0-2026-12-30.json.gz`; Blob-SHA `b234a22b583aa57d317317d074c62843ea4b2d46`. Die Datei ist auf dem Branch vorhanden.
+- Der Dump ist noch nicht nachweislich als Anhang/Kommentar in PR #7613 eingereicht. Ein vorheriger Kommentarversuch scheiterte mit HTTP 403. **Nicht behaupten, dass PR #7613 damit bereits aktualisiert wurde.** Nächster Schritt: mit einer berechtigten GitHub-Schreibsitzung den Dump in PR #7613 einreichen und anschließend die automatischen Prüfungen sowie den PR-Status neu kontrollieren.
+- Beim letzten dokumentierten Repository-Check wurden keine Adapterfehler und keine Objektstrukturfehler für 2.101 Objekte gemeldet. Die erneute Prüfung nach dem korrigierten Live-Objekt/Dump muss noch bestätigt werden.
+
+**Offene technische Abnahmen – vor Freigabe zwingend**
+1. **Dashboard-Sprache:** Sprachkorrektur auf der echten ioBroker-Installation praktisch prüfen: Admin-Tab und eigenständiger Web-Endpunkt starten mit deutscher Admin-/Instanzsprache auf Deutsch; explizite manuelle Sprachwahl (z. B. `?lang=en`) bleibt vorrangig und dauerhaft wirksam. Beide Einstiege, Reload und Umschaltung in beide Richtungen prüfen. Bisher liegt der Codefix und ein lokaler Testnachweis vor, aber kein dokumentierter erfolgreicher Praxistest nach dem Fix.
+2. **Messfrische und kWh-Abnahme:** Mit mehreren zeitlich passenden Messreihen prüfen, dass getrennte Zeitstempel korrekt bewertet werden, 15-Minuten-Frische und 15-Minuten-Skew greifen, bis zu 48 Stunden nur als unsicher markierte Überlappung behandelt werden und ein nicht neu bestätigter Nullwert nicht als sicherer Verbrauchswert ausgegeben wird. Grenzfälle, fehlende/verspätete Werte und Doppelzählung dokumentieren. Keine Testdaten als reale Messwerte ausgeben.
+3. **Testabdeckung exakt zuordnen:** Für den endgültigen Kandidaten-Commit lokale Befehle `npm run lint`, `npm run check:dashboard`, `npm run test:unit`, `npm run test:package`, `npm run test:integration` und `npm pack --dry-run` ausführen bzw. vorhandene Ergebnisse nur dann übernehmen, wenn Commit-SHA und unveränderte relevante Dateien nachweislich passen. Ergebnisse, Node-Version, js-controller-Version und Commit-SHA festhalten.
+4. **Paket-/Releaseprüfung:** Paketdateiliste, Paketgröße, Versionen in `package.json`/`io-package.json`, Release Notes in allen elf Sprachen, README-Changelog und SHA-256 des tatsächlich erzeugten Pakets festhalten. Paket muss `AI_HANDOFF.md`, `artifacts/` und lokale Archive ausschließen.
+5. **PR-Konsolidierung:** PR #80 und #81 vor jeder Änderung erneut abrufen. Der Inhalt ist im Handoff-Stand konsolidiert; PR #81 überschneidet sich. Nicht blind beide mergen und nicht ohne Freigabe schließen. Eine saubere spätere PR-/Merge-Strategie dokumentieren.
+6. **Offizielle Aufnahme:** PR #7613 nach Einreichung des frischen Dumps erneut prüfen. Statuslabels, Auto-Check, Object Structure Check und erforderliche manuelle Prüfungen dokumentieren. Die Aufnahme in das offizielle Repository ist eine externe Maintainer-Entscheidung und kann nicht durch lokale Tests garantiert werden.
+
+**Erst bei ausdrücklicher Veröffentlichungsfreigabe**
+- Merge des freigegebenen 0.7.3-Kandidaten nach `main`.
+- Tag `v0.7.3` erstellen; dadurch ausgelöste Repository-Checker-/Deploy-Schritte überwachen.
+- GitHub-Release mit geprüftem Paket und SHA-256 erstellen.
+- npm-Publish nur nach separater Freigabe und erfolgreicher Release-Prüfung.
+- Nach Veröffentlichung Installations-/Repositorystatus prüfen und Ergebnisse dokumentieren.
+
+**Verbindliche Sperren**
+- Bis zu einer separaten ausdrücklichen Freigabe von Horst: kein Merge, kein Tag, kein GitHub-Release, kein npm-Publish, keine Produktivinstallation, kein Neustart und keine weiteren Änderungen an der laufenden ioBroker-Instanz.
+- Keine Roadmap-Funktionen aus 0.7.4/0.8.0 oder später in 0.7.3 hineinziehen.
+- Antigravity soll diesen Abschnitt nach jedem abgeschlossenen Punkt mit Datum/Uhrzeit, Commit-SHA, geänderten Dateien, Test-/CI-Nachweisen und verbleibenden Risiken aktualisieren.
