@@ -1164,3 +1164,56 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 - **Verbleibende Praxisabnahmen (nur auf echter ioBroker-Instanz durchführbar):**
   1. Live-Sprachprüfung auf der echten Instanz (Admin-Tab + Web-Endpunkt `/hotwin-energy-manager/index.html`, deutsche Vorgabe, `?lang=en` und Reload/Umschaltung).
   2. Praxistest der Messfrische und unbestätigten Nullwerte mit realen Geräten/Steckdosen im Produktivbetrieb.
+
+
+## I. Forum-Review Bluefox – offene Bearbeitungspunkte (2026-12-30)
+
+**Quelle:** [ioBroker-Forum – Test-Adapter Energy Manager, Beitrag #26](https://forum.iobroker.net/topic/85923/test-adapter-hotwin-energy-manager/26)
+
+**Ziel:** Die Rückmeldungen von Bluefox systematisch im Adapter abarbeiten. Die folgenden Punkte sind Arbeitsaufträge und dürfen erst nach Codeänderung und nachvollziehbarem Test als erledigt markiert werden.
+
+### I.1 Snapshot und Dashboard-Updates
+
+- Aktueller Befund bei der Vorprüfung: `getSnapshot` über `sendTo` ist vorhanden; zusätzlich existiert `compactDashboardUpdates`. Der Standardwert in `io-package.json` war beim Abruf jedoch `false`.
+- Prüfen, ob das Dashboard den Snapshot tatsächlich bedarfsgesteuert abruft und ob unnötige vollständige Snapshot-Schreibvorgänge vermieden werden.
+- Kompaktmodus hinsichtlich Datenvollständigkeit, Aktualisierungsintervallen, Neustart und Rückwärtskompatibilität testen.
+- Entscheidung über einen geänderten Standardwert erst nach Prüfung der Instanzmigration und der Auswirkungen auf bestehende Nutzer treffen.
+
+### I.2 Consumption-Ledger / Persistenz
+
+- Die Speicherung ist bereits gedrosselt (beim letzten Codeblick mindestens fünf Minuten) und wird beim Stop/Unload erzwungen.
+- Weiterhin wird bei Änderungen das vollständige Ledger serialisiert und als JSON-Datenpunkt geschrieben.
+- Prüfen, ob eine dateibasierte oder inkrementelle Persistenz sinnvoll und ioBroker-konform ist. Datenverlust bei Absturz, Neustart, Migration und parallelen Schreibvorgängen ausschließen.
+- Vor einer Umstellung Speicherformat, Wiederherstellung und Migration mit Regressionstests absichern.
+
+### I.3 Live-Werte in History
+
+- Beim letzten Abruf war `storageInstance` standardmäßig auf `history.0` gesetzt; eine separate Einstellung für Live-History war nicht vorhanden.
+- In `lib/daily-history.js`, Funktion `storeLiveHistory`, wurde folgende Bedingung gefunden:
+  `if (!Number.isFinite(value) || enabled[fullId]?.enabled)`
+- Das Verhalten ist gezielt zu prüfen: Der aktuelle Code überspringt die manuelle Speicherung, wenn der Datenpunkt in der History-Instanz bereits aktiviert ist, und schreibt andernfalls manuell. Das kann zu unerwartetem Logging führen.
+- Gewünschtes Verhalten eindeutig festlegen: Tagesarchivierung und Live-Verlaufslogging getrennt konfigurieren; Live-History standardmäßig deaktiviert bzw. nur nach ausdrücklicher Aktivierung schreiben.
+- Tests für aktivierte/deaktivierte Datenpunkte, fehlende History-Instanz, Instanzfehler, Duplikate und Stop/Unload ergänzen.
+
+### I.4 Veraltete `display*`-Textdatenpunkte
+
+- Bei der Vorprüfung waren `displayPower`, `displayToday`, `displayMarket`, `displayTariff` und `displayCost` in `main.js` noch vorhanden und wurden im Poll-Zyklus aktualisiert.
+- Verwendungen in Dashboard, VIS-Beispielen, Skripten, Dokumentation und bestehenden Instanzen ermitteln.
+- Nur nach Kompatibilitätsprüfung entfernen oder durch eine dokumentierte Übergangs-/Deprecation-Lösung ersetzen. Keine bestehende Nutzeroberfläche unbeabsichtigt beschädigen.
+
+### I.5 README / Verbrauch über Datenlücken
+
+- Die Dokumentation muss die aktuelle Berechnung korrekt beschreiben: Verbrauch über längere Messlücken kann anteilig auf Kalendertage verteilt und als Schätzung gekennzeichnet werden.
+- Veraltete Aussagen, wonach lange Lücken bzw. Mitternacht grundsätzlich die Berechnungsbasis zurücksetzen, korrigieren.
+- Deutsche und englische README sowie weitere betroffene Dokumentationsseiten auf konsistente Aussagen prüfen.
+
+### I.6 Verbindliche Abarbeitung und Nachweise
+
+- [ ] Jeden Punkt gegen den aktuellen Branch-Head prüfen; die oben genannten Codebefunde sind Momentaufnahmen und vor Änderungen neu zu verifizieren.
+- [ ] Umsetzung in einem eigenen, nachvollziehbaren Entwicklungs-Commit auf diesem Handoff-Zweig oder einem dafür angelegten Feature-Branch.
+- [ ] Regressionstests für Snapshot, Ledger-Wiederherstellung, History-Verhalten und Legacy-Datenpunkte ergänzen.
+- [ ] `npm run lint`, `npm run check:dashboard`, `npm run test:unit` und `npm run test:package` ausführen; Ergebnisse mit exakter Commit-SHA dokumentieren.
+- [ ] README und Übersetzungen gegen das tatsächliche Verhalten prüfen.
+- [ ] Unabhängigen Review des Diffs durchführen, bevor Änderungen als abgeschlossen gelten.
+
+**Status bei Aufnahme:** Alle fünf Punkte sind als offen zur Bearbeitung dokumentiert. Diese Ergänzung ändert noch keinen Adapter-Code und bestätigt keine Behebung. Kein Merge nach `main`, keine Veröffentlichung und keine Produktivinstallation ohne separate ausdrückliche Freigabe von Horst.
