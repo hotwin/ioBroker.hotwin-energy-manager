@@ -1099,7 +1099,7 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 - **CI-Nachweis (`2026-12-30`):** GitHub Actions Run [`52756669616`](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52756669616) auf `c92c1075909d1b2e425c345a22f477ef662fefdf` ist vollständig grün (`check-and-lint` + alle 9 `adapter-tests`-Matrixjobs = `success`).
 - **Offen:** Freigabe durch Horst für Merge von `ai/energy-handoff` nach `main`, Tagging (`v0.7.3`) und Release/Publish (sowie Schließen/Bereinigen der nun abgedeckten PRs #80/#81).
 
-### G. Übergabe-Status 2026-12-30 15:55 CET – 0.7.3 releasefertig vorbereiten
+### G. Übergabe-Status 2026-12-30 15:52 CET – 0.7.3 releasefertig vorbereiten
 
 **Geprüfter Stand**
 - Arbeitsbranch: `ai/energy-handoff`
