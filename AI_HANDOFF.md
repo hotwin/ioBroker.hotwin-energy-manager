@@ -962,3 +962,15 @@ Zuerst PR #80 und #81 anhand ihrer aktuellen Diffs zusammenführen bzw. auf eine
 6. Erst nach Freigabe eine Kandidateninstallation, den frischen Objekt-Dump und die Ergänzung zu ioBroker.repositories #7613 vorbereiten. Kein Merge, Tag, Release oder npm-Publish ohne ausdrückliche Freigabe.
 
 **Grenze dieser Prüfung:** Alle oben als bestätigt bezeichneten Aussagen stammen aus den aktuell abgerufenen GitHub-Dateien und PR-/CI-Metadaten. Die lokalen Testergebnisse aus früheren Übergaben wurden in diesem Lauf nicht erneut ausgeführt.
+
+
+---
+
+### Nachtrag 2026-12-30 – Live-Objektprüfung für ioBroker.repositories #7613
+
+- **Produktivinstanz, ausschließlich lesend geprüft:** Host-Bezeichnung `iob`; Adapterinstanz `hotwin-energy-manager.0` aktiviert; `system.adapter.hotwin-energy-manager.0.common.version` und `installedVersion` melden beide `0.7.3`. Der Status-Datenpunkt `hotwin-energy-manager.0.info.connection` meldete bei der Abfrage `true` (acknowledged).
+- **Objektbestand:** Die aktuelle JSONL-Objektdatenbank enthält 2.101 Objekte mit IDs unter `hotwin-energy-manager.0.`. Eine lokale Export-Arbeitsdatei wurde unter `/tmp/hotwin-energy-manager.0.json` erstellt (1.244.202 Bytes); Live-State-Felder `val`, `ack`, `q`, `ts` und `lc` wurden bewusst entfernt. Diese Datei wurde noch nicht an GitHub übertragen.
+- **Wichtiger Abnahmeblocker – tatsächlich vorhandenes Objekt:** `hotwin-energy-manager.0.info.awattarAvailable.common.name` enthält in der laufenden Objekt-Datenbank weiterhin nur `de` und `en`. Das wurde direkt mit `iobroker object get hotwin-energy-manager.0.info.awattarAvailable` bestätigt. Dagegen enthält die installierte Instanzvorlage `system.adapter.hotwin-energy-manager.0.instanceObjects` für `info.awattarAvailable.common.name` alle elf Sprachen. Die Vorlagenkorrektur ist somit vorhanden, aber das bereits existierende Instanzobjekt wurde in der Live-Datenbank nicht entsprechend aktualisiert.
+- **Bewertung:** Ein unveränderter Export der tatsächlichen Laufzeitobjekte würde den früheren E6001-Befund voraussichtlich erneut enthalten. Deshalb wurde kein neuer Dump an ioBroker.repositories #7613 angehängt und kein Kommentar mit einem irreführenden „behoben“-Status veröffentlicht.
+- **Nächster Schritt:** Vor dem erneuten Dump muss die Laufzeit-Objektdefinition für `info.awattarAvailable` korrekt aktualisiert werden. Das kann durch eine gezielte, freigegebene Objektänderung oder durch eine Adapterkorrektur mit anschließendem kontrolliertem Update/Neustart erfolgen. Beides verändert die Produktivinstanz und bleibt bis zur ausdrücklichen Freigabe gesperrt. Danach den Dump erneut erzeugen, die elf Sprachschlüssel im exportierten Objekt verifizieren und erst dann an PR #7613 anhängen.
+- **Sicherheitsgrenze:** Keine Installation, kein Neustart, keine Objektänderung, keine Geräteaktion und keine Veröffentlichung durchgeführt.
