@@ -41,13 +41,13 @@ Local electricity monitoring, tariff and cost analysis, and solar and battery re
 
 ### Solar, battery and visualization
 - Optional live PV generation, grid feed-in and battery state of charge from mapped states; monitoring only.
-- Responsive German/English Admin and optional Web dashboard, automatic light/dark theme and native configuration tabs, including optional storage settings.
+- Responsive Admin and optional Web dashboard in all 11 supported ioBroker languages (`en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`), automatic light/dark theme and native `jsonConfig` configuration tabs, including optional storage settings.
 - Read-only states for scripts and Blockly, plus importable VIS Classic and VIS 2 widgets.
 - Optional legacy-instance migration with preview and backup.
 
 ## Screenshots
 
-Real captures of the running **0.6.0-beta.8** development build on 26 November 2026. Personal labels are redacted. Forecasts remain empty until sufficient recorded data is available.
+Historical UI captures of the **0.6.0-beta.8** development build on 26 November 2026 (retained as visual examples; not `0.7.3` captures). Personal labels are redacted. Forecasts remain empty until sufficient recorded data is available. Since `0.7.0`/`0.7.3`, instance settings use native `jsonConfig`, the dashboard supports all 11 ioBroker languages, and meter-overlap diagnostics include separated timestamps and uncertainty markers.
 
 ### Overview and energy flow
 
@@ -89,7 +89,7 @@ Real captures of the running **0.6.0-beta.8** development build on 26 November 2
 
 ## Installation
 
-Requires Node.js 22+, ioBroker Admin 7.6.20+ and js-controller 6.0.11+. Measurement states must be supplied by installed device adapters.
+Requires Node.js 22+, ioBroker Admin 7.6.20+ and js-controller 7.0.7+. Measurement states must be supplied by installed device adapters.
 
 Until the adapter is listed in an official ioBroker repository, install the published npm package from the ioBroker host:
 

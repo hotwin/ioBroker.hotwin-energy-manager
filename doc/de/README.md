@@ -39,12 +39,12 @@ Der Energy Manager erfasst Stromverbrauch, Leistung und variable Stromkosten lok
 
 ### PV, Speicher und Visualisierung
 - Optionale Live-Anzeige für PV-Erzeugung, Netzeinspeisung und Batterieladestand; keine Anlagensteuerung.
-- Responsives Dashboard in Deutsch und Englisch, automatischer Hell-/Dunkelmodus und einheitliche Konfigurationsreiter einschließlich Speicher-Einstellungen.
+- Responsives Admin- und optionales Web-Dashboard in allen 11 unterstützten ioBroker-Sprachen (`de`, `en`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`), automatischer Hell-/Dunkelmodus und native `jsonConfig`-Konfigurationsreiter einschließlich Speicher-Einstellungen.
 - Lesbare Datenpunkte für Skripte und Blockly, importierbare VIS-Classic- und VIS-2-Widgets sowie optionale Übernahme einer alten Instanz mit Probelauf und Sicherung.
 
 ## Screenshots
 
-Echte Aufnahmen der laufenden Entwicklungsversion **0.6.0-beta.8** vom 26. November 2026. Persönliche Bezeichnungen wurden abgedeckt. Prognosen fehlen, solange nicht genügend Messdaten vorliegen.
+Historische UI-Aufnahmen der Entwicklungsversion **0.6.0-beta.8** vom 26. November 2026 (als visuelle Beispiele beibehalten, keine Aufnahmen von `0.7.3`). Persönliche Bezeichnungen wurden abgedeckt. Prognosen fehlen, solange nicht genügend Messdaten vorliegen. Seit `0.7.0`/`0.7.3` nutzt die Instanzkonfiguration natives `jsonConfig`, das Dashboard unterstützt alle 11 ioBroker-Sprachen und die Zähleraufteilung zeigt getrennte Zeitstempel sowie Unsicherheits-Hinweise.
 
 ### Übersicht und Energiefluss
 
@@ -86,7 +86,7 @@ Echte Aufnahmen der laufenden Entwicklungsversion **0.6.0-beta.8** vom 26. Novem
 
 ## Installation
 
-Voraussetzungen: Node.js ab 22, Admin ab 7.6.20, js-controller ab 6.0.11 sowie vorhandene Messdatenpunkte.
+Voraussetzungen: Node.js ab 22, Admin ab 7.6.20, js-controller ab 7.0.7 sowie vorhandene Messdatenpunkte.
 
 Bis zur Aufnahme in ein offizielles ioBroker-Repository installiere das veröffentlichte npm-Paket auf dem ioBroker-Host:
 
@@ -113,11 +113,10 @@ Schließe überlappende Haupt- oder Unterzähler in den manuellen Energiequellen
 
 ## Weiterentwicklung
 
-Die automatischen Tests und der npm-Upload der Beta 8 waren erfolgreich. Der Adapter soll langfristig gepflegt und anhand von Rückmeldungen weiterentwickelt werden.
+Der Adapter wird laufend anhand von Rückmeldungen weiterentwickelt und für die offizielle Aufnahme in das ioBroker-Repository vorbereitet (aktueller Stand: `0.6.4` auf npm `latest`, Release-Kandidat `0.7.3` in Vorbereitung).
 
 - [Datenmigration](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/11): optional verfügbar, alte Instanz bitte behalten und Daten sichern.
-- [Aufnahme in ioBroker Latest](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues/10): in Vorbereitung.
-- [Main und Developer Portal](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/12): Zusammenführung noch nicht abgeschlossen.
+- [Aufnahme in ioBroker Latest](https://github.com/ioBroker/ioBroker.repositories/pull/7613): laufender Einreichungs-PR im offiziellen Repository.
 
 Fehler und Vorschläge: [GitHub Issues](https://github.com/hotwin/ioBroker.hotwin-energy-manager/issues) oder [ioBroker-Forum](https://forum.iobroker.net/topic/85923/test-adapter-energy-manager/4).
 

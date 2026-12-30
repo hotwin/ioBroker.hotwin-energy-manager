@@ -1,6 +1,6 @@
-# Dashboard screenshots — 0.6.0-beta.8
+# Dashboard screenshots — 0.6.0-beta.8 (historical)
 
-Genuine screenshots from a running development instance on 26 November 2026. Personal labels are redacted. These images show beta.8, not the final 0.6.0 release. Forecasts are empty until sufficient recorded data is available.
+Genuine historical screenshots from a running `0.6.0-beta.8` development instance on 26 November 2026. Personal labels are redacted. These images show `0.6.0-beta.8`, not `0.7.3` (later versions added native `jsonConfig` settings, 11-language dashboard translations, and meter-overlap uncertainty indicators). Forecasts are empty until sufficient recorded data is available.
 
 ## Overview and energy flow
 

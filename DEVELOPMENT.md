@@ -1,8 +1,8 @@
 # Development
 
-Run `npm ci`, `npm run lint`, `npm test`, `npm run test:integration` and `npm pack --dry-run`. The official integration suite uses a real ioBroker controller and a temporary object and state database. The official test tools require Node.js 22.19 or newer.
+Run `npm ci`, `npm run lint`, `npm run test:unit`, `npm run test:package`, `npm run test:integration`, `npm run check:dashboard`, and `npm pack --dry-run`. The official integration suite uses a real ioBroker controller and a temporary object and state database. The official test tools require Node.js 22.19 or newer.
 
-Edit the Admin dashboard in `admin/` and run `npm run sync:dashboard` to regenerate its optional Web adapter copy. CI verifies they match.
+Edit the Admin dashboard in `admin/` and run `npm run sync:dashboard` to regenerate its optional Web adapter copy in `www/`. CI verifies they match. Instance settings use native `jsonConfig` (`admin/jsonConfig.json`) and translations in `admin/i18n/*/translations.json` (11 ioBroker languages).
 
 The [ioBroker Adapter Checker](https://www.iobroker.dev/adapter-check) checks repository and release requirements. It requires signing in. Follow the [ioBroker adapter development guide](https://github.com/Jey-Cee/iobroker-ai-developer-guide) for repository submissions.
 
@@ -24,9 +24,15 @@ When **Compact dashboard updates** is explicitly enabled, the server writes a fu
 
 The adapter watches measurement enums, active source scopes, and exact objects needed to resolve meter configuration and aliases. Shelly discovery watches the Shelly namespace only when enabled. Object changes outside those scopes do not reach the discovery cache. The next poll reconciles subscriptions after a relevant enum or source change; meter state subscriptions are still handled separately.
 
-## Unreleased changes for 0.6.2
+## Current 0.7.3 release candidate status
 
-The following summarizes [PR #64](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/64), not a published version:
+- **Runtime and UI:** Requires `js-controller >= 7.0.7`, `admin >= 7.6.20`, and `Node.js >= 22`. Instance settings use native `jsonConfig`; the dashboard supports all 11 ioBroker languages (`en`, `de`, `es`, `fr`, `it`, `nl`, `pl`, `pt`, `ru`, `uk`, `zh-cn`).
+- **Meter overlap and freshness:** `lib/sources.js`, `lib/measurement-cache.js`, `lib/meter-overlap.js`, and `lib/consumption.js` separate measurement timestamp (`powerTs`), last value change (`powerLc`), and device communication (`powerCommTs`/`reachable`) without faking freshness via cache read times. Stale-but-communicating values (> 15 min up to 48 h) and unconfirmed `0 kWh` intervals are marked as uncertain.
+- **Official repository submission:** Tracked in [ioBroker/ioBroker.repositories#7613](https://github.com/ioBroker/ioBroker.repositories/pull/7613) (`objects ✔` and `auto-checked ✔` with 2,101 checked objects and 0 errors).
+
+## Historical notes: 0.6.2 preparation (2026-12-04)
+
+The following summarizes [PR #64](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/64) as a historical milestone before `0.6.4` and `0.7.x`:
 
 - Preserve measured energy at hourly boundaries and across recoverable gaps. Keep estimated allocation separate from measured totals and do not assign prices to unobserved intervals.
 - Ignore repeated and out-of-order polls. Confirm resets and quarantine suspect meter jumps when a per-meter power limit is configured.

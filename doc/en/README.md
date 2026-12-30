@@ -6,6 +6,8 @@ The adapter ID is now `hotwin-energy-manager`. ioBroker creates a new instance f
 
 ## Installation
 
+Requires Node.js 22+, ioBroker Admin 7.6.20+ and js-controller 7.0.7+. Measurement states must be supplied by installed device adapters.
+
 Until the adapter is listed in an official ioBroker repository, install the published npm package from the ioBroker host:
 
 ```sh
@@ -28,7 +30,7 @@ The adapter rejects duplicate readable state IDs, including aliases of the confi
 
 For a manually configured energy source, you may set a maximum meter load in watts. Leave it blank or set it to zero to disable the check. Allow for normal peaks and the resolution of the meter. Implausible counter jumps are not charged or added to measured usage.
 
-Select separate main-meter states for power (W or kW) and a cumulative reading (Wh or kWh). The overview distinguishes an unconfigured meter reading from an invalid one. Enable “Show unassigned power” only when all included power meters are downstream of the main meter and do not overlap. The difference requires valid power readings no more than 60 seconds old and no more than 30 seconds apart, with no duplicate states (including ioBroker aliases).
+Select separate main-meter states for power (W or kW) and a cumulative reading (Wh or kWh). The overview distinguishes an unconfigured meter reading from an invalid one. Enable “Show unassigned power” only when all included power meters are downstream of the main meter and do not overlap. The difference requires valid power readings within the freshness and skew tolerances (up to 15 minutes for fresh readings, or up to 48 hours for reachable devices with stable readings marked as uncertain) and no duplicate states (including ioBroker aliases).
 
 `info.connection` indicates whether the last local collection cycle succeeded. `info.awattarAvailable` indicates whether an aWATTar spot price is available for the current interval. During an API outage, a cached price can remain available until its interval ends. Failed requests are retried after a delay of between one and 15 minutes.
 

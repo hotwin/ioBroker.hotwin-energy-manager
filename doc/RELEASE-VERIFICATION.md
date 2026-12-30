@@ -2,18 +2,23 @@
 
 The official ioBroker test actions remain mandatory. See https://www.iobroker.com/docs/dev/adapterpublish.md and https://www.iobroker.com/docs/dev/adapternpm.md. This project policy is not an approval from the ioBroker maintainers.
 
-## Candidate 0.6.2
+## Candidate 0.7.3
 
-- **Preview:** Verify the exact source SHA and package identity. A missing npm candidate and the not-yet-published release news entry are expected before publication. Preview does not authorize tagging, merging, publishing, or installation.
-- **Prepublish:** Require the exact `v0.6.2` tag to identify the candidate commit, ancestry from `main`, all mandatory platform tests, and an unpublished npm candidate. The migration bootstrap is allowed only for this adapter when the stable candidate is strictly newer than the live npm `latest` and the candidate version is absent from the registry. The exact historical failed tag run #456 and the exact GitHub-tag/npm-latest mismatch may be deferred only in preview or in prepublish after the tag is verified. The exact candidate-vs-npm W2002 mismatch, missing candidate news entry, legacy migration findings, and #39/#43 review warnings are deferred only under the verified bootstrap conditions. Unknown errors, changed historical run IDs, identity mismatches, registry failures, and a candidate that is not newer than npm latest remain blocking.
-- **Postpublish:** Verify the candidate exists in npm and that stable `latest` equals the candidate version. For this release that means `0.6.2`. The W4001 repository-catalog finding is treated as a separate admission step, not as proof that the adapter is already listed. A failed post-check remains a failed release verification.
-- **Strict:** Do not apply migration, historical-run, or admission deferrals. The checker still reports explicit advisory items separately.
+- **Local and branch verification (before tagging):** Run `npm ci`, `npm run lint`, `npm run test:unit`, `npm run test:package`, `npm run test:integration`, `npm run check:dashboard`, and `npm pack --dry-run` on the exact candidate commit. Verify that internal files (`AI_HANDOFF.md`, `artifacts/`, local `.tgz` files) are excluded from the tarball.
+- **Workflow gates (`.github/workflows/test-and-release.yml`):**
+  1. `check-and-lint`: runs `ioBroker/testing-action-check@v2` (Node 22.x, ESLint), `npm run test:unit`, `npm run check:dashboard`, and `npm pack --dry-run`.
+  2. `adapter-tests`: runs `ioBroker/testing-action-adapter@v1` across all 9 matrix combinations (Node 22.x, 24.x, 26.x × Ubuntu, Windows, macOS).
+  3. `repository-check` (tag-triggered only, `refs/tags/v*`): verifies that the tag belongs to `origin/main` and matches `package.json` version, then runs `ioBroker/ioBroker.repochecker` (`5.24.3`, `REPOSITORY_CHECK_PHASE=prepublish`).
+  4. `deploy` (tag-triggered only, after `repository-check` succeeds): publishes to npm via Trusted Publishing (`environment: npm-beta`) and creates the GitHub release via `ioBroker/testing-action-deploy@v1`.
+  5. `repository-check-after-publish`: runs `REPOSITORY_CHECK_PHASE=postpublish` against the published npm version.
+- **Tagging warning:** Never create a `v*` release tag merely for testing. Pushing a `v*` tag triggers `repository-check` and, if green, `deploy` (npm + GitHub release publication).
+- **Postpublish (only after approved release):** Verify that `0.7.3` exists on npm (`npm view iobroker.hotwin-energy-manager version`) and that `W4001` (not yet in `latest` repository) is tracked separately in `ioBroker/ioBroker.repositories#7613`.
 
-## Explicitly accepted follow-up
+## Current checker advisories
 
-- W5022 is an advisory for this release: the existing HTML Admin UI remains unchanged in 0.6.2. Any jsonConfig/React migration belongs to a separately tested later release (planned 0.7.0).
-- W0062 development-tooling recommendations are follow-up items; lint, unit, package, dashboard, and integration tests remain required.
-- W4001 means the adapter is not yet in the latest ioBroker repository. npm publication and repository admission are separate steps. Never describe repository admission as completed until verified.
+- `W0062` (`@iobroker/adapter-dev`, `@iobroker/eslint-config`) and `S0065`–`S8913` are non-blocking warnings/suggestions in the official adapter checker.
+- `W4001` means the adapter is not yet listed in the official `latest` ioBroker repository (`ioBroker/ioBroker.repositories#7613`). Never describe repository admission as completed until the PR is merged.
+- Historical note: `W5022` (legacy HTML Admin UI in `0.6.x`) was resolved in `0.7.0+` by migrating instance configuration to native `jsonConfig`.
 
 No existing release tag may be moved or overwritten. Do not merge, publish, retag, deploy, or install on the productive ioBroker system without Horst's explicit release approval.
 
