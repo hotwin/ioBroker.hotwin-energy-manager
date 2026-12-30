@@ -72,4 +72,4 @@ Die Änderungen werden in [PR #80](https://github.com/hotwin/ioBroker.hotwin-ene
 - Optionale Anzeige von PV-Erzeugung, Netzeinspeisung und Batterieladestand.
 - VIS-Classic- und VIS-2-Vorlagen sowie responsive Dashboard-Ansichten.
 
-Weitere ältere Entwicklungsdetails sind in der Git-Historie nachvollziehbar.
+Weitere ältere Entwicklungsdetails stehen im [vollständigen zweisprachigen Entwicklungsarchiv](doc/RELEASE-HISTORY.md) und in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
