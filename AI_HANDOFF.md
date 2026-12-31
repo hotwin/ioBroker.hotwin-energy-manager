@@ -1217,3 +1217,37 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 - [ ] Unabhängigen Review des Diffs durchführen, bevor Änderungen als abgeschlossen gelten.
 
 **Status bei Aufnahme:** Alle fünf Punkte sind als offen zur Bearbeitung dokumentiert. Diese Ergänzung ändert noch keinen Adapter-Code und bestätigt keine Behebung. Kein Merge nach `main`, keine Veröffentlichung und keine Produktivinstallation ohne separate ausdrückliche Freigabe von Horst.
+
+
+## J. Tägliche Prüfung – 2026-12-31 08:48 CET
+
+**Geprüfter Handoff-Stand**
+- Branch: `ai/energy-handoff`.
+- Branch-Head zum Prüfzeitpunkt: `3c8f076cd02bd47c76b7cefc85220298df2030ab` (Commit vom 2026-12-30 16:02:22 UTC, Nachricht: `docs: add Bluefox forum review items to AI handoff`).
+- `AI_HANDOFF.md` wurde vollständig abgerufen und als Arbeitsplan verwendet. Diese Ergänzung dokumentiert nur neue, in diesem Lauf erneut abgerufene Befunde.
+
+**CI für den exakten Handoff-Commit**
+- GitHub Actions: [Test and Release – Run 52787033032](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52787033032).
+- Gesamtstatus: `completed / success` für `3c8f076cd02bd47c76b7cefc85220298df2030ab`.
+- `check-and-lint`: erfolgreich.
+- Alle neun Adapter-Test-Matrixjobs erfolgreich: Node 22, 24 und 26 jeweils auf Ubuntu, Windows und macOS.
+- `repository-check`, `deploy` und `repository-check-after-publish`: übersprungen. Der geprüfte Lauf war ein normaler Push und kein Release-Tag-Lauf; daher ist dies erwartungsgemäß und kein Release-/Publish-Nachweis.
+- Die Workflow-Datei führt weiterhin `test:unit`, `check:dashboard` und `npm pack --dry-run` in `check-and-lint` aus, jedoch **nicht** `npm run test:package` oder `npm run test:integration`. Diese beiden Testgruppen sind durch diesen CI-Lauf nicht bestätigt.
+
+**ioBroker.repositories PR #7613 – neuer Objektprüfungsnachweis**
+- PR: [Add hotwin-energy-manager to LATEST](https://github.com/ioBroker/ioBroker.repositories/pull/7613). Stand beim Abruf: `open`, nicht gemergt; zuletzt aktualisiert am 2026-12-31 07:32:58 UTC.
+- Der aktuelle Kommentarverlauf enthält den tatsächlichen GitHub-Dateianhang [hotwin-energy-manager.0.json](https://github.com/user-attachments/files/37007629/hotwin-energy-manager.0.json), eingestellt von `hotwin` am 2026-12-30 11:03:04 UTC. Damit ist der zuvor offene Punkt „Dump nicht nachweislich angehängt“ erledigt.
+- Der automatische Object Structure Check vom 2026-12-30 11:12:47 UTC bestätigt **2.101 geprüfte Objekte, keine Fehler und keine Warnungen**. Die PR-Labels enthalten entsprechend `objects ✔` und `auto-checked ✔`.
+- Der automatisierte Adapter-Checker vom 2026-12-30 11:11:13 UTC meldet `No errors found`. Er nennt weiterhin Empfehlungen/Warnungen (u. a. W0062 zu optionalen ioBroker-Entwicklungs-/ESLint-Paketen sowie W4001, dass der Adapter noch nicht im LATEST-Katalog gefunden wird; bei vorhandenem Aufnahme-PR soll W4001 ignoriert werden).
+- Die aktuellen PR-Labels zeigen `REVIEW pending (by mcm1957)`, `ai-check missing`, `rd-check missing`, `ai-precheck ?` und `⌛wip⌛`. Es liegen weiterhin keine eingereichten PR-Reviews vor. Die automatische Objektprüfung ist bestanden; die manuelle Maintainer-Prüfung ist nicht abgeschlossen.
+
+**Weitere PRs / Abgrenzung**
+- Adapter-PR #80 (`Fix missing aWATTar state translations`) und PR #81 (`Fix missing i18n keys in aWATTar availability object`) wurden erneut abgerufen; beide stehen weiterhin auf `open`. Sie sind nicht gemergt. Die bereits dokumentierte Konsolidierungsstrategie bleibt unverändert; keine PR-Aktion wurde ausgeführt.
+- Es wurden keine Dateien des Adaptercodes geändert, keine PRs kommentiert oder verändert und keine produktiven ioBroker-Aktionen ausgeführt.
+
+**Nächste Schritte**
+1. Auf die ausstehende Maintainer-Prüfung in PR #7613 warten; insbesondere AI-Precheck und Responsive-Design-Prüfung sind noch nicht als erledigt markiert.
+2. Falls der Maintainer weitere konkrete Befunde meldet, diese einzeln gegen den aktuellen Commit prüfen und dokumentieren.
+3. Die im Abschnitt I genannten Bluefox-Punkte (Snapshot/Kompaktmodus, Ledger-Persistenz, Live-History, Legacy-`display*`-States, README/Datenlücken) bleiben offen und sind unabhängig von der erfolgreichen CI- und Objektstrukturprüfung.
+4. `test:package` und `test:integration` für den endgültigen Kandidaten weiterhin separat und commitgenau nachweisen, sofern nicht bereits ein gültiger, identischer Commitnachweis vorliegt.
+5. Keine Installation, kein Neustart, keine Geräte-Schaltbefehle, kein Merge und keine Veröffentlichung ohne ausdrückliche Freigabe.
