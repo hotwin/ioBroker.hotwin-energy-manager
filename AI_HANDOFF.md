@@ -1251,3 +1251,51 @@ Die folgenden Punkte sollen als eigenständige spätere Arbeitspakete in den Roa
 3. Die im Abschnitt I genannten Bluefox-Punkte (Snapshot/Kompaktmodus, Ledger-Persistenz, Live-History, Legacy-`display*`-States, README/Datenlücken) bleiben offen und sind unabhängig von der erfolgreichen CI- und Objektstrukturprüfung.
 4. `test:package` und `test:integration` für den endgültigen Kandidaten weiterhin separat und commitgenau nachweisen, sofern nicht bereits ein gültiger, identischer Commitnachweis vorliegt.
 5. Keine Installation, kein Neustart, keine Geräte-Schaltbefehle, kein Merge und keine Veröffentlichung ohne ausdrückliche Freigabe.
+
+
+## K. Tägliche Prüfung – 2027-01-01 08:49 CET
+
+**Branch / Commit / Dokumentationsstand**
+- Branch: `ai/energy-handoff`.
+- Branch-Head zu Beginn: `b3e57e628ff3812a543ff4e3ea474041704528bd` (Commit-Nachricht: `docs: record Dec 31 daily verification results`).
+- Die beiden jüngsten Commits `3c8f076cd02bd47c76b7cefc85220298df2030ab` und `b3e57e628ff3812a543ff4e3ea474041704528bd` ändern laut GitHub-Commitdiff ausschließlich `AI_HANDOFF.md`; es wurden keine Adapter-Quelldateien verändert.
+- Diese Prüfung hat keine Adapterdateien, Produktivkonfiguration oder Geräte verändert.
+
+**CI – exakter aktueller Handoff-Commit**
+- GitHub Actions [Test and Release – Run 52926316279](https://github.com/hotwin/ioBroker.hotwin-energy-manager/actions/runs/52926316279), Run 641, Event `push`, Branch `ai/energy-handoff`, Head `b3e57e628ff3812a543ff4e3ea474041704528bd`.
+- Laufzeitstatus beim Abruf: `completed / success` (erstellt 2026-12-31 07:49:20 UTC, abgeschlossen/aktualisiert 07:58:29 UTC).
+- **10 Jobs erfolgreich:** `check-and-lint` plus alle neun Adapter-Test-Matrixjobs (Node 22/24/26 auf Ubuntu, Windows und macOS).
+- **3 Jobs übersprungen:** `repository-check`, `deploy` und `repository-check-after-publish`. Der Lauf war ein normaler Push, kein Tag-/Release-Lauf; daraus folgt kein Repository-Checker-, Publish- oder Release-Nachweis.
+- Die Workflow-Datei `.github/workflows/test-and-release.yml` wurde auf `ai/energy-handoff` erneut gelesen. `check-and-lint` führt `ioBroker/testing-action-check@v2`, `npm run test:unit`, `npm run check:dashboard` und `npm pack --dry-run` aus. `npm run test:package` und `npm run test:integration` sind nicht Teil dieses Workflows und werden durch Run 52926316279 nicht bestätigt.
+
+**ioBroker.repositories PR #7613 – aktueller Stand**
+- [PR #7613 – Add hotwin-energy-manager to LATEST](https://github.com/ioBroker/ioBroker.repositories/pull/7613) ist weiterhin `open` und nicht gemergt; GitHub meldet `updated_at: 2027-01-01T07:46:26Z`.
+- Aktuelle Labels: `new at LATEST`, `REVIEW pending (by mcm1957)`, `objects ✔`, `auto-checked ✔`, `31.12.2026`, `ai-check missing`, `rd-check missing`, `⌛wip⌛` und `ai-precheck ?`.
+- Die Review-Abfrage enthält weiterhin **keine eingereichten Reviews** und **keine Inline-Review-Threads**. Im Kommentarverlauf gibt es seit dem 2026-12-30 11:12:47 UTC keinen neuen Maintainer-Kommentar.
+- Der vorhandene automatische Objektcheck vom 2026-12-30 11:12:47 UTC prüfte 2.101 Objekte und meldete keine Fehler oder Warnungen. Der automatische Adapter-Checker vom 2026-12-30 11:11:13 UTC meldete `No errors found`; die dortigen Hinweise W0062 (optionale Entwicklungs-/ESLint-Pakete) und W4001 (noch nicht in LATEST, bei vorhandenem Aufnahme-PR erwartbar) sowie Vorschläge bleiben von der manuellen Aufnahmeentscheidung getrennt.
+- Der echte GitHub-Anhang `hotwin-energy-manager.0.json` ist weiterhin im PR-Kommentar vom 2026-12-30 11:03:04 UTC verlinkt. Die Objektprüfung ist damit nachweislich auf den angehängten Dump gelaufen.
+- Ergebnis: Objekt- und automatischer Adaptercheck sind bestanden; Maintainer-, AI-Precheck- und Responsive-Design-Prüfung bleiben offen. Der Adapter ist noch nicht offiziell in LATEST aufgenommen.
+
+**Offene Adapter-Pull-Requests**
+- PR [#80](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/80) (`fix/0.7.3-awattar-i18n`) weiterhin offen, nicht gemergt; Head `91f62a1eb40b113ad873dd84d8f233522dd69e2b`.
+- PR [#81](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/81) (`fix/awattar-object-i18n-7613`) weiterhin offen, nicht gemergt; Head `8cdb49d161b5acd9c4bd0f008d52ff719733ad89`. Inhaltliche Überschneidung mit #80 bleibt bestehen; keine der beiden PRs wurde geändert.
+- PR [#82](https://github.com/hotwin/ioBroker.hotwin-energy-manager/pull/82) zur Dokumentationsaktualisierung ist ebenfalls offen und nicht gemergt; Head `3cb7b21487804fa3597a3fcbdef33b7b6bc955cb`, Ziel `main`. Er ist von der Handoff-Codebasis getrennt.
+- In der aktuellen Liste offener PRs gibt es keinen PR mit Head-Branch `ai/energy-handoff`. Keine PR-Aktion wurde ausgeführt.
+
+**Produktivsystem – ausschließlich lesende Momentaufnahme**
+- Gerät `iob` war online. Verwendet wurden nur `iobroker state get` und `iobroker object get`; keine State-Schreibvorgänge, Schaltbefehle, Installationen oder Neustarts.
+- `system.adapter.hotwin-energy-manager.0.alive` wurde mit `val: true` gelesen (State-`ts` 2027-01-01 08:48:16.988 CET; `lc` 2026-12-29 22:38:10.760 CET). Die Instanzobjekt-Abfrage zur erneuten Versionsbestätigung wurde nicht erfolgreich abgeschlossen; daher wird hier keine aktuelle Adapterversion behauptet.
+- `hotwin-energy-manager.0.info.connection` lieferte `val: true`, der gespeicherte State-Zeitstempel lag jedoch bei 2026-12-29 22:38:35.472 CET. Dieser alte Zeitstempel ist kein frischer Verbindungsnachweis.
+- Wohnzimmer Terrarium: Hauptmessstelle `shelly.0.shellyplugsg3#907069423db0#1.Relay0.Power` = **170,3 W**, State-Zeitstempel 2027-01-01 08:47:00.126 CET; Heizungs-Messstelle `zigbee2mqtt.0.0xa4c138f02d255d0b.load_power` = **92 W**, Zeitstempel 08:42:15.595 CET.
+- Wohnzimmer Aquarium: Hauptmessstelle `shelly.0.shellyplugsg3#28372f275ee0#1.Relay0.Power` = **67,5 W**, Zeitstempel 2027-01-01 03:03:00.823 CET; Heizstab-Messstelle `zigbee2mqtt.0.0xa4c138c3cb1a3210.load_power` = **52 W**, Zeitstempel 08:25:30.784 CET.
+- **Wichtiger neuer Befund:** Beide in der Übergabe genannten Pumpen-Aliasobjekte `alias.0.Räume.Wohnzimmer.Terrarium_Pumpe_1.ELECTRIC_POWER` und `alias.0.Räume.Wohnzimmer.Aquarium_Pumpe.ELECTRIC_POWER` wurden mit `iobroker object get` als nicht vorhanden gemeldet. `iobroker state get` meldete jeweils `Alias ... has no target`. Die Pumpenwerte sind damit aktuell nicht über diese Alias-IDs lesbar.
+- Es liegt nur eine Momentaufnahme vor. Beim Aquarium ist der Hauptmesswert mehrere Stunden alt; der Heizstabwert ist älter als das 15-Minuten-Frischefenster. Beim Terrarium fehlt der Pumpenwert. Daher wurde **keine Restleistung berechnet** und kein belastbarer Praxisnachweis für die Überlappungslogik behauptet.
+- Die fehlenden Aliasobjekte sind ein Befund, keine Freigabe zur Reparatur. Keine Alias-/Produktivobjekte wurden verändert.
+
+**Nächste Schritte**
+1. PR #7613: Maintainer-Prüfung abwarten; insbesondere `ai-check missing`, `rd-check missing` und `ai-precheck ?` sind noch offen. Keine erneute Checker-Auslösung ohne neuen Anlass.
+2. Produktionsabgleich: Vor jeder Berechnung zuerst die fehlenden Pumpen-Aliasobjekte bzw. deren aktuelle Zuordnung rein lesend klären. Änderungen an Aliasen oder Geräten nur nach ausdrücklicher Freigabe.
+3. Danach mehrere zeitlich passende Haupt-/Unterzähler-Messreihen erfassen. Veraltete Werte, fehlende Pumpenwerte und alte `info.connection`-Zeitstempel nicht als aktuelle Messung behandeln.
+4. Die Bluefox-Punkte aus Abschnitt I bleiben offen; der grüne CI-Lauf ersetzt weder diese fachliche Prüfung noch den Live-Sprach-/Dashboard-Praxistest.
+5. `test:package` und `test:integration` bleiben separat vom CI-Workflow. Vor einer späteren Freigabe die vorhandenen lokalen Nachweise nur dann übernehmen, wenn die Codebasis seit dem geprüften Commit nachweislich unverändert ist.
+6. Keine Produktivänderungen, Installation, Neustarts, Geräte-Schaltbefehle, PR-Merges, Tags oder Veröffentlichungen ohne ausdrückliche Freigabe.
